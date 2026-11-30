@@ -1,5 +1,7 @@
-.layer{position:fixed;inset:0;z-index:1;background:transparent;color:#f6f7f6}
-.readingLayer{position:fixed;inset:0;z-index:4;background:transparent;pointer-events:none;color:#f6f7f6}
+/* Both also use the standalone .scene base. Keep viewport positioning and transparency
+   regardless of the order Next loads those CSS modules. */
+.layer[data-artwork-finale]{position:fixed;inset:0;z-index:1;background:transparent;color:#f6f7f6}
+.readingLayer[data-finale-mobile-reading-layer]{position:fixed;inset:0;z-index:4;background:transparent;pointer-events:none;color:#f6f7f6}
 /* Only the text viewport and real controls own input, not the full title-to-contact rectangle. */
 .readingLayer [data-finale-reading]{pointer-events:none}
 .readingLayer :is([data-finale-description],a,button){pointer-events:auto}
