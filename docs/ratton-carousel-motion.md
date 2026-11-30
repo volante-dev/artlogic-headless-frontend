@@ -58,3 +58,23 @@ variante générique est hors du périmètre de cette cinématique Ratton.
 
 Les données et images de ces scénarios sont locales. La recette ne constitue pas
 un essai sur un iPhone physique.
+
+## Préparation des images et finition, 30 novembre 2026
+
+Le bloc d’informations garde 20 px sous le trait sur desktop ; le padding mobile existant est conservé. Le compteur reste centré et les flèches occupent les deux extrémités du carrousel, sans fond ni ombre dans leurs états normal, survolé et désactivé. Les cibles tactiles restent de 44 px et le focus clavier reste visible.
+
+Les trois premières vues responsives sont annoncées dès la réponse serveur, avec priorité haute pour la première. Le survol, le toucher ou le focus d’une carte Ratton publique prépare également ces premières vues. À l’ouverture, la série entière est préchargée et décodée par trois opérations simultanées au maximum ; la taille correspond au carrousel normal ou agrandi, sans forcer la source HD. Le carrousel conserve au maximum trois photos dans le DOM. Fermer la visite arrête la file de préchargement ; une erreur spéculative ne consomme pas les retries du lecteur. Ces préchargements ne s’appliquent pas aux snapshots privés ni à la variante classique.
+
+Le contenu attend le décodage de sa première photo avant son fondu de 240 ms, ou 80 ms avec mouvement réduit. La fermeture et les langues restent disponibles pendant cette attente, avec l’indicateur de chargement existant. Une série vide ou un échec terminal affiche les informations et le repli existants. La fin de l’animation du cadre ne réécrit plus l’opacité du contenu ; le droit de révéler est consommé au démarrage réel du fondu, afin de supporter les remontages et les visites suivantes sans rejouer une revalidation de la même visite.
+
+La recette actuelle utilise `--short-addresses` pour respecter le contrat actif du checkout. Préférer le build de production local lorsque le panneau de diagnostic Next intercepte les clics de la notice :
+
+```sh
+TEST_ARTWORK_VIEW=lucas-ratton TEST_RESPONSIVE_IMAGES=true pnpm exec tsx scripts/test-gallery-browser.ts --ratton --short-addresses tests/gallery-ratton-loading.spec.ts tests/gallery-ratton-expansion.spec.ts tests/gallery-ratton-media.spec.ts --project=chromium
+```
+
+La recette retarde volontairement la première image, vérifie son décodage avant le fondu, le préchargement des douze vues de fixture, les réouvertures, les flèches transparentes et leur placement sur mobile et desktop. Les captures et fixtures restent locales.
+
+Qualification du 30 novembre : build Next de production local réussi, 20 tests unitaires réussis, 10 scénarios Chromium réussis en 26,1 s, types et lint ciblé réussis. Les captures 390 et 1440 px ont été relues avec la même composition et les mêmes tokens. Les premières tentatives en développement ont été bloquées par le panneau de diagnostic Next et, avant activation de la fixture, par le contrat d’adresses désormais actif ; les validateurs n’ont pas été contournés. La recette de production ci-dessus est la preuve retenue pour l’entrée, la disposition, l’agrandissement et les séries de 0/1/2/12 photos.
+
+Le scénario de photo voisine en échec puis réessayée passe également sur ce build. Le scénario historique de preview privée est bloqué avant l’iframe : la fenêtre d’aperçu se ferme pendant sa navigation dans le harnais réutilisé. Il n’est pas compté comme réussi ; aucun contrôle d’accès ni assertion n’a été affaibli pour le contourner.

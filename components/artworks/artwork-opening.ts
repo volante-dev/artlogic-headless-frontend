@@ -9,6 +9,7 @@ export class ArtworkOpening {
  readonly returning=new ArtworkClosing(()=>this.publish());
  private closingMotion:Promise<boolean>|null=null;
  private attachment=0;private sessionOpen=false;private contentRevealed=false;
+ get hasRevealedContent(){return this.contentRevealed;}
  claimContentReveal=()=>{if(this.contentRevealed)return false;this.contentRevealed=true;return true;};
  attach=()=>{const attachment=++this.attachment;return ()=>queueMicrotask(()=>{if(this.attachment===attachment)this.close();});};
  private state:OpeningState|null=null;private serial=0;private version=0;private listeners=new Set<()=>void>();private layers=new Map<HTMLElement,Layer>();private timers:ReturnType<typeof setTimeout>[]=[];
@@ -23,7 +24,8 @@ export class ArtworkOpening {
  close=()=>{this.returning.reset();this.closingMotion=null;this.finish();this.release();this.sessionOpen=false;this.publish();};
  startClosing=(retainSnapshot=false)=>{if(this.returning.phase!=='idle')return this.closingMotion??Promise.resolve(true);this.finish();this.closingMotion=this.returning.roll([...this.layers.values()].filter(l=>l.kind==='paper').map(l=>l.node),retainSnapshot);return this.closingMotion;};
  revealOrigin=async()=>{if(this.returning.phase==='rolling'&&this.closingMotion&&!await this.closingMotion)return false;const completed=await this.returning.reveal([...this.layers.values()].filter(l=>l.kind==='background').map(l=>l.node),[...this.layers.values()].filter(l=>l.kind==='backdrop').map(l=>l.node));if(completed)this.close();return completed;};
- finish=()=>{if(!this.state||this.state.completedAt!==null)return;this.state=completeOpening(this.state,performance.now());this.clearTimers();for(const layer of this.layers.values()){this.restore(layer);if(layer.kind==="background")layer.node.style.filter="blur(8px)";}this.publish();};
+ // The simple root owns its decoded-content fade independently of the shell clock.
+ finish=()=>{if(!this.state||this.state.completedAt!==null)return;this.state=completeOpening(this.state,performance.now());this.clearTimers();for(const layer of this.layers.values()){if(!(this.strategy==="simple"&&layer.kind==="root"))this.restore(layer);if(layer.kind==="background")layer.node.style.filter="blur(8px)";}this.publish();};
  private publish(){this.version++;for(const {node,kind}of this.layers.values())if(kind==="root"||kind==="paper"){
   node.dataset.artworkOpeningStrategy=this.strategy;node.dataset.artworkOpeningPhase=this.phase;node.dataset.artworkOpeningId=String(this.state?.id??0);node.dataset.entranceDuration=String(this.strategy==="simple"?simpleArtworkOpeningDuration:artworkOpeningDuration);node.dataset.artworkOpeningBackdropDuration=String(timing.backdrop);
   node.dataset.artworkClosePhase=this.returning.phase;

@@ -4,6 +4,10 @@ import type {HeroFocus} from "@/lib/artworks/focus";
 import {useArtworkFocus} from "./useArtworkFocus";
 import type {Artwork} from "@/lib/api/artworks";
 import {ArtworkImage} from "../ArtworkImage";
+import {useArtworkView} from './ArtworkViewProvider';
+import {useSiteContent} from '../SiteContentProvider';
+import {useMediaDisplayContext} from '../../lib/media/MediaDisplayProvider';
+import {preloadRattonArtworkImages} from '../../lib/artworks/ratton-artwork-preload';
 import styles from "./ArtworkCardMedia.module.css";
 
 interface Props {heroFocus?:HeroFocus|null;media:Artwork["media"];title:string|null;sizes?:string;eager?:boolean;previewOnHover?:boolean}
@@ -12,6 +16,12 @@ export function ArtworkCardMedia(props:Props){
 }
 function MediaPreview({heroFocus,media,title,sizes,eager=false,previewOnHover=true}:Props){
  const root=useRef<HTMLDivElement>(null),secondary=media[1];
+ const view=useArtworkView(),scope=useSiteContent().scope,responsive=useMediaDisplayContext()?.responsive;
+ useEffect(()=>{const link=root.current?.closest('a');if(!link||view!=='lucas-ratton'||scope!=='public'||!responsive)return;
+  let preload:ReturnType<typeof preloadRattonArtworkImages>|undefined;const warm=()=>{preload??=preloadRattonArtworkImages(media.slice(0,3));};
+  for(const event of ['pointerenter','pointerdown','focusin'])link.addEventListener(event,warm);
+  return()=>{for(const event of ['pointerenter','pointerdown','focusin'])link.removeEventListener(event,warm);preload?.dispose();};
+ },[media,view,scope,responsive]);
  useArtworkFocus(root,heroFocus?.mediaId===media[0]?.id?heroFocus:null,media[0]);
  const [requested,setRequested]=useState(false),[hovered,setHovered]=useState(false),[ready,setReady]=useState(false),[failed,setFailed]=useState(false),[previewSizes,setPreviewSizes]=useState(sizes);
  useEffect(()=>{

@@ -12,18 +12,22 @@ import {useRattonArtworkCarouselGesture} from "./useRattonArtworkCarouselGesture
 import {ViewProgress} from "../../navigation/ViewProgress";
 import type {RattonMobileExpansion} from "./useRattonMobileExpansion";
 import {rattonArtworkImageSizes,rattonArtworkExpandedImageSizes} from "../../../lib/artworks/ratton-artwork-image";
+import {preloadRattonArtworkImages} from '../../../lib/artworks/ratton-artwork-preload';
+import {useMediaDisplayContext} from '../../../lib/media/MediaDisplayProvider';
 import styles from "./RattonArtwork.module.css";
 function Arrow({next=false}:{next?:boolean}){return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true"><path d={next?"M4 12h16m-6-6 6 6-6 6":"M20 12H4m6-6-6 6 6 6"}/></svg>;}
 export function RattonArtworkCarousel({content,expansion}:{content:ArtworkContent;expansion:RattonMobileExpansion}){
  const text=useRuntimeText(content.locale);
  useArtworkOpeningPhase();
- const {messages:m}=useSiteContent(),{store,state}=useRattonArtworkVisit(),opening=useArtworkOpening(),container=useRef<HTMLDivElement>(null);
+ const {messages:m,scope}=useSiteContent(),{store,state}=useRattonArtworkVisit(),opening=useArtworkOpening(),container=useRef<HTMLDivElement>(null),responsive=useMediaDisplayContext()?.responsive;
  const media=content.artwork.media,ids=media.map(m=>m.id),signature=ids.join("|"),index=Math.max(0,ids.indexOf(state.selectedMediaId??"")),current=media[index],windowIds=rattonPhotoWindow(ids,current?.id??null),closing=Boolean(opening?.isClosing);
  useLayoutEffect(()=>{store.reconcile(signature?signature.split("|"):[]);},[store,signature]);
  const move=(delta:number)=>{if(opening?.isClosing||expansion.busy)return;store.move(signature?signature.split("|"):[],delta);};
  const gesture=useRattonArtworkCarouselGesture(move,Boolean(state.zoomMediaId)||closing||expansion.busy);
  const decode=useCallback((image:HTMLImageElement)=>{const source=image.currentSrc;if(!source||!image.complete||!image.naturalWidth)return;const frame=image.closest<HTMLElement>("[data-ratton-photo]");if(frame)frame.dataset.rattonDecoded="false";void image.decode().then(()=>{if(frame?.isConnected&&image.currentSrc===source)frame.dataset.rattonDecoded="true";},()=>{});},[]);
  useEffect(()=>{for(const image of container.current?.querySelectorAll<HTMLImageElement>("img")??[])decode(image);},[decode,signature,index]);
+ const expanded=expansion.mobile&&expansion.expanded;
+ useEffect(()=>{if(!responsive||scope!=='public')return;const preload=preloadRattonArtworkImages(media,expanded);return preload.dispose;},[media,expanded,responsive,scope]);
  const nextLabel=text("artwork.nextView"),previousLabel=text("artwork.previousView");
  return <div ref={container} className={styles.carousel} role="group" aria-label={m["gallery.progressLabel"]} data-ratton-carousel data-ratton-has-navigation={media.length>1} data-ratton-expanded={expansion.mobile&&expansion.expanded||undefined} onLoadCapture={event=>{if(event.target instanceof HTMLImageElement)decode(event.target);}} onKeyDown={event=>{if(state.zoomMediaId||closing||expansion.busy||event.altKey||event.ctrlKey||event.metaKey||!(event.target instanceof Element)||event.target.closest("input,textarea,select,[contenteditable=true]"))return;if(event.key==="ArrowLeft"||event.key==="ArrowRight"){event.preventDefault();move(event.key==="ArrowRight"?1:-1);}}}>
   <div className={styles.photos} {...gesture}>

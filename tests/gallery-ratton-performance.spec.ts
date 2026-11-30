@@ -36,7 +36,7 @@ test("qualification: exact decoded neighbors become visible within the frame bud
  await page.goto(site.siteOrigin+'/artworks/'+rattonWork(12));await ready(page);
  const initial=await page.locator('[data-ratton-photo]').count();expect(initial).toBe(2);
  await expect(page.locator('[data-ratton-photo]').nth(1)).toHaveAttribute('data-ratton-decoded','true');
- expect([...requested].sort()).toEqual(mediaIds.slice(0,2).sort());const initiallyRequested=[...requested];
+ await expect.poll(()=>requested.size).toBe(mediaIds.length);expect([...requested].sort()).toEqual([...mediaIds].sort());const initiallyRequested=[...requested];
  const samples:number[]=[],failures:string[]=[];let unprepared=0;
  for(let i=0;i<40;i++){
   const delta=i%2===0?1:-1,frames=page.locator('[data-ratton-photo]'),target=delta===1?frames.nth(1):frames.first();
@@ -48,5 +48,5 @@ test("qualification: exact decoded neighbors become visible within the frame bud
    return new Promise<number>((resolve,reject)=>{const tick=()=>{if(performance.now()-start>2000){reject(new Error('neighbor_transition_timeout'));return;}const current=document.querySelector<HTMLElement>('[data-ratton-current]'),visible=current?.querySelector<HTMLImageElement>('img');if(current===node&&visible===img&&visible.currentSrc===source&&getComputedStyle(node).opacity==='1'&&!node.getAnimations().some(a=>a.playState==='running'))requestAnimationFrame(()=>resolve(performance.now()-start));else requestAnimationFrame(tick);};requestAnimationFrame(tick);});
   },{id,delta});if(measured===null)unprepared++;else samples.push(measured);expect(await frames.count()).toBeLessThanOrEqual(3);}catch(error){failures.push(String(error));}
  }
- await writeFile('.runtime/ratton-neighbors.json',JSON.stringify({initial,initiallyRequested,totalRequested:requested.size,prepared:samples.length,unprepared,samples,p95:[...samples].sort((a,b)=>a-b)[Math.ceil(.95*samples.length)-1],under150:samples.filter(n=>n<150).length,failures},null,2));expect(failures).toEqual([]);expect(samples).toHaveLength(40);expect(requested.size).toBeLessThanOrEqual(3);expect(samples.filter(n=>n<150).length/samples.length).toBeGreaterThanOrEqual(.95);
+ await writeFile('.runtime/ratton-neighbors.json',JSON.stringify({initial,initiallyRequested,totalRequested:requested.size,prepared:samples.length,unprepared,samples,p95:[...samples].sort((a,b)=>a-b)[Math.ceil(.95*samples.length)-1],under150:samples.filter(n=>n<150).length,failures},null,2));expect(failures).toEqual([]);expect(samples).toHaveLength(40);expect(requested.size).toBeLessThanOrEqual(mediaIds.length);expect(samples.filter(n=>n<150).length/samples.length).toBeGreaterThanOrEqual(.95);
 });

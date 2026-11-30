@@ -24,7 +24,7 @@ async function Document({params}:ArtworkRouteProps){
   await connection();
   const {artworkRef}=await params,site=await loadSiteContent();let document;
   try{document=await resolveArtworkDocument(artworkRef,site.locale);}catch(error){if(error instanceof PublicApiError&&error.status===404)return <ArtworkRouteState status="unavailable"/>;throw error;}
-  const first=document.experience.artwork.media[0],sizes=first&&resolveArtworkView(loadConfig().PRESENTATION_ARTWORK_VIEW)==="lucas-ratton"?rattonArtworkImageSizes(first.width/first.height):undefined;
-  return <><PublicImagePreload media={first} sizes={sizes}/><ArtworkFreshnessBoundary initial={document.experience} presentation={document.presentation} siteName={site.siteName} demonstration={loadConfig().DATA_MODE==="mock"}/></>;
+  const ratton=resolveArtworkView(loadConfig().PRESENTATION_ARTWORK_VIEW)==="lucas-ratton",photos=document.experience.artwork.media.slice(0,ratton?3:1);
+  return <>{photos.map((photo,index)=><PublicImagePreload key={photo.id} media={photo} sizes={ratton?rattonArtworkImageSizes(photo.width/photo.height):undefined} fetchPriority={index===0?'high':'low'}/>)}<ArtworkFreshnessBoundary initial={document.experience} presentation={document.presentation} siteName={site.siteName} demonstration={loadConfig().DATA_MODE==="mock"}/></>;
 }
 export function ArtworkPage(props:ArtworkRouteProps){return <Suspense fallback={<ArtworkRouteState/>}><Document {...props}/></Suspense>;}

@@ -13,7 +13,7 @@ import styles from "./RattonArtwork.module.css";
 export function RattonArtworkExperience({id,content,supplementalContent}:{id:string;content:ArtworkContent;supplementalContent?:ReactNode}){
  const {messages:m}=useSiteContent(),generated=useId(),heading=useContext(ArtworkHeadingContext)??generated,{store,state}=useRattonArtworkVisit(),root=useRef<HTMLElement>(null),viewport=useRef<HTMLDivElement>(null),reading=useRef<HTMLDivElement>(null),scroll=useRef(store.read().informationScrollTop);
  const expansion=useRattonMobileExpansion(root,store,state),examining=expansion.mobile&&expansion.phase!=="collapsed";
- useRattonArtworkEntrance(root);
+ useRattonArtworkEntrance(root,state.visitKey);
  useLayoutEffect(()=>{const element=viewport.current?.clientHeight?viewport.current:reading.current;if(element){element.scrollTop=store.read().informationScrollTop;scroll.current=element.scrollTop;}return ()=>{store.patch({informationScrollTop:scroll.current});};},[store]);
  return <article id={id} ref={root} className={styles.experience} data-testid="artwork-experience" data-artwork-experience data-artwork-view="lucas-ratton" data-enhanced="true" data-ratton-expansion={expansion.mobile?expansion.phase:undefined} aria-labelledby={heading}>
   <div ref={viewport} className={styles.viewport} data-ratton-viewport onScroll={event=>{scroll.current=event.currentTarget.scrollTop;}}>
