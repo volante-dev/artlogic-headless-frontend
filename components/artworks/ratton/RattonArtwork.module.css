@@ -1,5 +1,6 @@
 /* This variant extends the configured gallery theme, without changing generic scenes. */
-.experience{position:relative;display:grid;grid-template-columns:minmax(0,64fr) minmax(320px,36fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"media identity" "media reading" "media actions";height:100dvh;min-height:0;isolation:isolate;background:transparent;color:var(--site-color-text);overflow:hidden}
+/* The opaque reader and its content share one decoded-image entrance. */
+.experience{position:relative;display:grid;grid-template-columns:minmax(0,64fr) minmax(320px,36fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"media identity" "media reading" "media actions";height:100dvh;min-height:0;isolation:isolate;background:var(--site-color-background);color:var(--site-color-text);overflow:hidden}
 .viewport{display:contents}
 .identity{grid-area:identity;min-width:0;padding:clamp(88px,10svh,120px) clamp(24px,3vw,48px) 28px}
 .identity h1{margin:0;font-family:var(--site-h1-fontFamily);font-size:clamp(1.8rem,2.5vw,3rem);font-weight:var(--site-h1-fontWeight);font-style:var(--site-h1-fontStyle);line-height:1.12;letter-spacing:var(--site-h1-letterSpacing);text-wrap:balance;overflow-wrap:anywhere}

@@ -1,7 +1,7 @@
 import {beginOpening,readyOpening,completeOpening,openingPhase,artworkOpeningTiming as timing,artworkOpeningDuration,type OpeningState} from "./artwork-opening-state";
 import {ArtworkClosing} from './artwork-closing';
 export const simpleArtworkOpeningDuration=360;
-type Kind="surface"|"root"|"paper"|"background"|"backdrop"|"media"|"controls"|"timeline"|"identity"|"identitySurface";
+type Kind="root"|"paper"|"background"|"backdrop"|"media"|"controls"|"timeline"|"identity"|"identitySurface";
 interface Layer {node:HTMLElement;kind:Kind;animation?:Animation;timer?:ReturnType<typeof setTimeout>;inert:boolean;opacity:string;willChange:string;filter:string;contentFilter:string}
 /** One document-owned entrance, surviving pending/canonical and freshness subtree replacement. */
 export class ArtworkOpening {
@@ -55,10 +55,10 @@ export class ArtworkOpening {
  }
  private animate(layer:Layer){
   const state=this.state;if(!state||layer.kind==="root"||layer.kind==="paper")return;if(state.completedAt!==null){if(layer.kind==="background")layer.node.style.filter="blur(8px)";return;}
-  if(this.strategy==="simple"&&!["background","backdrop","surface","controls"].includes(layer.kind)){this.restore(layer);return;}
+  if(this.strategy==="simple"&&!["background","backdrop","controls"].includes(layer.kind)){this.restore(layer);return;}
   layer.animation?.cancel();if(layer.timer)clearTimeout(layer.timer);
   const {node,kind}=layer,now=performance.now(),reveal=state.revealStartedAt;
-  const simple=this.strategy==="simple",atmosphere=kind==="backdrop"||kind==="background"||kind==="surface";
+  const simple=this.strategy==="simple",atmosphere=kind==="backdrop"||kind==="background";
   if(!atmosphere){node.style.opacity="0";if(kind!=="media"&&!simple)node.inert=true;}
   if(!atmosphere&&reveal===null)return;
   const start=atmosphere||simple?state.openedAt:reveal!+(kind==="media"?0:kind==="controls"?timing.media:timing.media+timing.controls);
@@ -67,7 +67,7 @@ export class ArtworkOpening {
   if(typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion:reduce)").matches){this.restore(layer);if(kind==="background")node.style.filter="blur(8px)";return;}
   let frames:Keyframe[];
   if(kind==="background")frames=[{filter:"blur(0px)"},{filter:"blur(8px)"}];
-  else if(kind==="surface"||simple&&kind==="controls")frames=[{opacity:0},{opacity:1}];
+  else if(simple&&kind==="controls")frames=[{opacity:0},{opacity:1}];
   else if(kind==="backdrop")frames=[{opacity:0},{opacity:1}];
   else if(kind==="media")frames=[{opacity:1,clipPath:"inset(0 0 0 100%)",transform:"translateX(16px)"},{opacity:1,clipPath:"inset(0)",transform:"none"}];
   else if(kind==="identitySurface")frames=[{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}];

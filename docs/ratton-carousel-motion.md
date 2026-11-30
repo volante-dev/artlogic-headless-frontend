@@ -78,3 +78,24 @@ La recette retarde volontairement la première image, vérifie son décodage ava
 Qualification du 30 novembre : build Next de production local réussi, 20 tests unitaires réussis, 10 scénarios Chromium réussis en 26,1 s, types et lint ciblé réussis. Les captures 390 et 1440 px ont été relues avec la même composition et les mêmes tokens. Les premières tentatives en développement ont été bloquées par le panneau de diagnostic Next et, avant activation de la fixture, par le contrat d’adresses désormais actif ; les validateurs n’ont pas été contournés. La recette de production ci-dessus est la preuve retenue pour l’entrée, la disposition, l’agrandissement et les séries de 0/1/2/12 photos.
 
 Le scénario de photo voisine en échec puis réessayée passe également sur ce build. Le scénario historique de preview privée est bloqué avant l’iframe : la fenêtre d’aperçu se ferme pendant sa navigation dans le harnais réutilisé. Il n’est pas compté comme réussi ; aucun contrôle d’accès ni assertion n’a été affaibli pour le contourner.
+
+
+## Ouverture sur le site flouté, 30 novembre 2026
+
+La surface opaque indépendante du cadre simple est supprimée. Elle pouvait remplir
+l’écran avant l’arrivée du contenu, puis disparaître au remplacement du cadre
+provisoire par le cadre définitif. Le fond opaque appartient désormais à la racine
+Ratton et partage exactement son fondu après décodage. Pendant la résolution de
+la route et le chargement de la première photo, le cadre reste transparent et le
+site d’origine reste flouté. Les langues, la fermeture et l’indicateur restent
+disponibles. Le préchargement des vues et la variante classique sont conservés.
+
+La recette `gallery-ratton-loading.spec.ts` retarde séparément la réponse de
+navigation puis la première photo aux largeurs 390 et 1440 px. Elle vérifie la
+transparence des cadres provisoire et définitif, la persistance du flou, puis le
+fondu du lecteur décodé et de son fond commun. Aucun contrat API n’est modifié ;
+le frontend reste livrable seul et le rollback revient au commit précédent.
+
+Qualification : build Next de production réussi, 20 tests unitaires et 12
+scénarios Chromium réussis (27,8 s), TypeScript et lint ciblé réussis. Les captures
+de l’attente sur le site flouté et du lecteur complet ont été relues.

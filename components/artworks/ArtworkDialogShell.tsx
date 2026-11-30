@@ -15,11 +15,10 @@ export function ArtworkDialogShell({children,title,artworkRef,locale,publicAddre
  const site=useSiteContent(),navigation=useArtworkNavigation(),opening=useArtworkOpening(),label=useId(),heading=useId(),activeLocale=locale??site.locale;
  useSyncExternalStore(opening?.subscribe??(()=>()=>{}),opening?.snapshot??(()=>0),()=>0);
  const [closeRequested,setCloseRequested]=useState(false),closing=(opening?opening.isClosing:closeRequested)||Boolean(navigation?.restoring);
- const handler=useRef<{run:()=>boolean}|null>(null),paperCleanup=useRef<(()=>void)|null>(null),controlsCleanup=useRef<(()=>void)|null>(null),surfaceCleanup=useRef<(()=>void)|null>(null);
+ const handler=useRef<{run:()=>boolean}|null>(null),paperCleanup=useRef<(()=>void)|null>(null),controlsCleanup=useRef<(()=>void)|null>(null);
  const controlsRef=useRef<HTMLDivElement>(null),coverage=useDialogControlsCoverage(controlsRef);
  const register=useCallback((run:()=>boolean)=>{const token={run};handler.current=token;return ()=>{if(handler.current===token)handler.current=null;};},[]);
  const paper=useCallback((node:HTMLDivElement|null)=>{paperCleanup.current?.();paperCleanup.current=node&&opening?opening.register("paper",node):null;},[opening]);
- const surface=useCallback((node:HTMLDivElement|null)=>{surfaceCleanup.current?.();surfaceCleanup.current=node&&opening?opening.register("surface",node):null;},[opening]);
  const controls=useCallback((node:HTMLDivElement|null)=>{controlsRef.current=node;controlsCleanup.current?.();controlsCleanup.current=node&&opening?opening.register("controls",node):null;},[opening]);
  useLayoutEffect(()=>{if(!suspended){opening?.ensure();}},[opening,suspended]);
  const frameReady=navigation?.frameReady;
@@ -30,7 +29,6 @@ export function ArtworkDialogShell({children,title,artworkRef,locale,publicAddre
  return <Dialog data-artwork-dialog-shell hideBackdrop={Boolean(opening)} open={!suspended} keepMounted fullScreen disablePortal lang={activeLocale} transitionDuration={0}
   aria-labelledby={label+" "+heading} onClose={(_event,reason)=>{if(reason==="escapeKeyDown"&&!handler.current?.run())close();}}
   slotProps={{paper:{className:styles.paper,ref:paper,sx:{backgroundColor:"transparent"}},backdrop:{className:styles.backdrop}}}>
-   {opening?.strategy==="simple"&&<div ref={surface} className={styles.surface} data-artwork-surface aria-hidden="true"/>}
    <div className={styles.loading} data-artwork-loading aria-hidden="true"><LoadingIndicator centered decorative/></div>
    <span id={label} className={styles.srOnly}>{title??site.messages["gallery.presentation"]}</span>
    <div ref={controls} className={styles.controls} data-artwork-dialog-controls>
