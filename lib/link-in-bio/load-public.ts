@@ -1,4 +1,3 @@
-import {addressCapability} from '../artworks/server';
 import {splitArtworkAddresses,attachArtworkAddresses} from '../artworks/addresses';
 import {readLinkInBioCapability,readLinkInBioJson as json} from './capabilities';
 import 'server-only';
@@ -13,7 +12,7 @@ export const loadLinkInBioCapabilities=cache(async()=>{
 });
 export const loadPublicLinkInBio=cache(async(locale:string,cursor?:string,addresses=true)=>{
  try{const query=new URLSearchParams({locale});if(cursor)query.set('cursor',cursor);
-  const negotiated=addresses&&await addressCapability(),response=await publicFetch('/v1/public/link-in-bio?'+query,undefined,{artworkAddresses:negotiated});if(await responseLanguagePolicyChanged(response))throw new PublicApiError(409,'language_policy_changed');const value=await json(response);
+  const negotiated=addresses,response=await publicFetch('/v1/public/link-in-bio?'+query,undefined,{artworkAddresses:negotiated});if(await responseLanguagePolicyChanged(response))throw new PublicApiError(409,'language_policy_changed');const value=await json(response);
   if(!response.ok)throw readLinkInBioError(response.status,value,retryAfter(response));
   const parts=splitArtworkAddresses(value,negotiated),feed=attachArtworkAddresses(decodeLinkInBio('LibPublicFeed',parts.body),parts.addresses);
   if(feed.locale!==locale)throw new LinkInBioError(503,'dependency_unavailable');

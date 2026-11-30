@@ -101,14 +101,9 @@ async function routePublicRequest(request:NextRequest,context:Headers,policy:Rou
     return NextResponse.rewrite(new URL("/"+route.locale+route.logicalPath,request.url),{status:503,headers:privateHeaders,request:{headers:context}});
   }
   if(route.kind==="artwork")try{
-    const {getGalleryExperience,resolveArtworkAddress}=await import("./lib/artworks/server");
+    const {resolveArtworkAddress}=await import("./lib/artworks/server");
     const resolution=await resolveArtworkAddress(route.artworkId!,route.locale);
-    if(resolution){if(resolution.redirect||route.explicitDefault)return NextResponse.redirect(new URL(resolution.address.canonicalPath,request.url),{status:resolution.redirectStatus??308,headers:privateHeaders});}
-    const {artwork}=resolution?{artwork:{slug:route.artworkId}}:await getGalleryExperience(route.artworkId!,route.locale);
-    if(route.artworkId!==artwork.slug||route.explicitDefault){
-      const canonical=new URL(localizedPath("/artworks/"+artwork.slug,route.locale,policy.defaultLocale),request.url);
-      return NextResponse.redirect(canonical,{status:308,headers:privateHeaders});
-    }
+    if(resolution.redirect||route.explicitDefault)return NextResponse.redirect(new URL(resolution.address.canonicalPath,request.url),{status:resolution.redirectStatus??308,headers:privateHeaders});
   }catch(error){if(isLanguagePolicyChanged(error))throw error;
     artworkStatus=error instanceof PublicApiError&&error.status===404?404:503;context.set("x-site-artwork-status",String(artworkStatus));
     if(artworkStatus===404){context.set("x-site-error","artwork");if(request.headers.get("rsc")!=="1")return NextResponse.rewrite(new URL("/_not-found",request.url),{status:404,headers:privateHeaders,request:{headers:context}});}

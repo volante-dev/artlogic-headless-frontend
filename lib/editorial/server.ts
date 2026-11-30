@@ -1,4 +1,3 @@
-import {addressCapability} from '../artworks/server';
 import {splitArtworkAddresses,attachArtworkAddresses} from '../artworks/addresses';
 import "server-only";
 import {publicFetch,PublicApiError,responseLanguagePolicyChanged,uuidPattern} from "../api/client";
@@ -6,7 +5,7 @@ import {parseArticlePage,parseArticleResolution,parseArticleFilters} from "./val
 import type {ArticleKind} from "./types";
 import {editorialQueryString,type EditorialQuery} from "./query";
 async function editorialJson(path:string,signal?:AbortSignal,addresses=true){
- const negotiated=addresses&&path.includes("/articles")&&await addressCapability();const response=await publicFetch(path,signal,{artworkAddresses:negotiated});if(!response.ok){const changed=await responseLanguagePolicyChanged(response);await response.body?.cancel();throw new PublicApiError([400,404,409,429].includes(response.status)?response.status:503,changed?"language_policy_changed":response.status===409?"catalog_changed":response.status===404?"not_found":response.status===400?"invalid_request":"service_unavailable");}if(response.headers.get("content-type")?.split(";")[0]!=="application/json"){await response.body?.cancel();throw new PublicApiError(503,"invalid_response");}
+ const negotiated=addresses&&path.includes("/articles");const response=await publicFetch(path,signal,{artworkAddresses:negotiated});if(!response.ok){const changed=await responseLanguagePolicyChanged(response);await response.body?.cancel();throw new PublicApiError([400,404,409,429].includes(response.status)?response.status:503,changed?"language_policy_changed":response.status===409?"catalog_changed":response.status===404?"not_found":response.status===400?"invalid_request":"service_unavailable");}if(response.headers.get("content-type")?.split(";")[0]!=="application/json"){await response.body?.cancel();throw new PublicApiError(503,"invalid_response");}
  const reader=response.body?.getReader();if(!reader)throw new PublicApiError(503,"invalid_response");try{let size=0;const chunks:Uint8Array[]=[];for(;;){const part=await reader.read();if(part.done)break;size+=part.value.byteLength;if(size>2097152)throw new Error();chunks.push(part.value);}const value:unknown=JSON.parse(Buffer.concat(chunks).toString("utf8"));if(negotiated)splitArtworkAddresses(value,true);return value;}catch{throw new PublicApiError(503,"invalid_response");}finally{await reader.cancel().catch(()=>undefined);reader.releaseLock();}
 }
 function kindLocale(kind:ArticleKind,locale:string){if(!["publication","news","exhibition"].includes(kind)||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/.test(locale)||locale.length>35)throw new PublicApiError(404,"not_found");return new URLSearchParams({kind,locale});}

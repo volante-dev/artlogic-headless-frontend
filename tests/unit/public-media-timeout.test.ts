@@ -19,7 +19,7 @@ function upstream(delay:number){
 it("waits for a 23-second cold media read while preserving private streaming and redirect guards",async()=>{
  const fetch=upstream(23000),read=publicFetch(media);await vi.advanceTimersByTimeAsync(23000);const r=await read;
  expect(r.status).toBe(200);expect(await r.text()).toBe("image");expect(fetch).toHaveBeenCalledTimes(1);
- expect(fetch.mock.calls[0]?.[1]).toMatchObject({cache:"no-store",redirect:"error"});
+ expect(fetch.mock.calls[0]?.[1]).toMatchObject({cache:"default",next:{revalidate:0},redirect:"error"});
  expect(AbortSignal.timeout).toHaveBeenCalledWith(45000);
 });
 it("lets page JSON survive a cold start within the configurable public deadline",async()=>{

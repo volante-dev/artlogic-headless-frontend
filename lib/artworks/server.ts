@@ -1,17 +1,6 @@
 import "server-only";
-import {cache} from 'react';
-import {loadConfig} from '../config/env';
-import {parseArtworkAddressCapability,parseArtworkAddressResolution,parseAddressedCatalog,parseAddressedExperience} from './addresses';
-export const addressCapability=cache(async()=>{
- const floor=String(loadConfig().ARTWORK_ADDRESSES_MINIMUM_CONTRACT_VERSION??'0')==='1';
- const response=await publicFetch('/v1/public/artwork-addresses/capabilities');
- if(response.status===404&&!floor){await response.body?.cancel();return false;}
- if(!response.ok){await response.body?.cancel();throw new PublicApiError(503,'service_unavailable');}
- let value:unknown;const reader=response.body?.getReader();if(!reader)throw new PublicApiError(503,'invalid_response');try{const chunks:Uint8Array[]=[];let size=0;for(;;){const p=await reader.read();if(p.done)break;size+=p.value.length;if(size>4096)throw new Error();chunks.push(p.value);}value=JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw new PublicApiError(503,'invalid_response');}finally{await reader.cancel().catch(()=>undefined);reader.releaseLock();}
- try{const c=parseArtworkAddressCapability(value);if(floor&&!c.available)throw new Error();return c.available;}catch{throw new PublicApiError(503,'invalid_response');}
-});
+import {parseArtworkAddressResolution,parseAddressedCatalog,parseAddressedExperience} from './addresses';
 export async function resolveArtworkAddress(reference:string,locale:string,signal?:AbortSignal,path=false){
- if(!await addressCapability())return null;
  const q=new URLSearchParams({locale,[path?'path':'reference']:reference});
  const result=await json('/v1/public/artwork-addresses/resolve?'+q,signal);
  try{return parseArtworkAddressResolution(result);}catch{throw new PublicApiError(503,'invalid_response');}
@@ -30,11 +19,9 @@ async function json(path:string,signal?:AbortSignal,cardFocus=false,saleAvailabi
 export async function getGalleryCatalog(input:GallerySearch={},plp=false,signal?:AbortSignal,cardFocus=true,addresses=true){
  const query=new URLSearchParams({includeTypes:"1"});for(const [key,value]of Object.entries(input))if(value!==undefined)query.set(key,String(value));
  if(plp)query.set("display","plp");
- const negotiated=addresses&&await addressCapability();
- const result=await json("/v1/public/artwork-catalog"+(query.size?"?"+query.toString():""),signal,plp&&cardFocus,false,negotiated);try{return addresses?parseAddressedCatalog(result,plp,negotiated):parseGalleryCatalog(result,plp);}catch{throw new PublicApiError(503,"invalid_response");}
+ const result=await json("/v1/public/artwork-catalog"+(query.size?"?"+query.toString():""),signal,plp&&cardFocus,false,addresses);try{return addresses?parseAddressedCatalog(result,plp,true):parseGalleryCatalog(result,plp);}catch{throw new PublicApiError(503,"invalid_response");}
 }
 export async function getGalleryExperience(reference:string,locale:string,signal?:AbortSignal,addresses=true){
  if(!/^[a-z0-9-]{1,113}$/i.test(reference)||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/.test(locale))throw new PublicApiError(404,"not_found");
- const negotiated=addresses&&await addressCapability();
- const result=await json("/v1/public/artwork-experiences/"+encodeURIComponent(artworkApiReference(reference))+"?locale="+encodeURIComponent(locale),signal,false,true,negotiated);try{const d=addresses?parseAddressedExperience(result,negotiated):parseGalleryExperience(result);if(d.locale!==locale)throw new Error();return d;}catch{throw new PublicApiError(503,"invalid_response");}
+ const result=await json("/v1/public/artwork-experiences/"+encodeURIComponent(artworkApiReference(reference))+"?locale="+encodeURIComponent(locale),signal,false,true,addresses);try{const d=addresses?parseAddressedExperience(result,true):parseGalleryExperience(result);if(d.locale!==locale)throw new Error();return d;}catch{throw new PublicApiError(503,"invalid_response");}
 }

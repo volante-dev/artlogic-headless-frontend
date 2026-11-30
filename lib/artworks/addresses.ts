@@ -6,37 +6,33 @@ import {parseGalleryCatalog,parseGalleryExperience} from './validate';
 export type ArtworkAddress=components['schemas']['Address'];
 export type ArtworkAddressSet=components['schemas']['AddressSet'];
 export type ArtworkAddressResolution=components['schemas']['Resolution'];
-export type ArtworkAddressCapability=components['schemas']['Capability'];
 const ajv=new Ajv2020({strict:true,strictTypes:false,coerceTypes:false,removeAdditional:false});
 (addFormats as unknown as (a:Ajv2020)=>void)(ajv);
-const validators={set:ajv.compile(artworkAddressSchemas.AddressSet),resolution:ajv.compile(artworkAddressSchemas.Resolution),capability:ajv.compile(artworkAddressSchemas.Capability)};
+const validators={set:ajv.compile(artworkAddressSchemas.AddressSet),resolution:ajv.compile(artworkAddressSchemas.Resolution)};
 const legacy=/^[a-z0-9]+(?:-[a-z0-9]+)*-[0-9a-f]{32}$/;
 function fail():never{throw new Error('invalid_artwork_address_response');}
-function validateAddress(a:ArtworkAddress,mode:'active'|'legacy'){
+function validateAddress(a:ArtworkAddress){
  const entries=[{locale:a.locale,slug:a.slug,path:a.canonicalPath},...a.alternates];
  const locales=new Set<string>();
  for(const e of entries){
-  if(mode==='active'&&(e.slug.length>80||legacy.test(e.slug)||/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(e.slug)))fail();
-  if(mode==='legacy'&&(!legacy.test(e.slug)||!e.slug.endsWith(a.artworkId.replaceAll('-','').toLowerCase())))fail();
+  if(e.slug.length>80||legacy.test(e.slug)||/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(e.slug))fail();
   if(e.path!=='/artworks/'+e.slug&&e.path!=='/'+e.locale+'/artworks/'+e.slug)fail();
  }
  for(const e of a.alternates){if(locales.has(e.locale))fail();locales.add(e.locale);if(e.locale===a.locale&&(e.path!==a.canonicalPath||e.slug!==a.slug))fail();}
 }
 export function parseArtworkAddressSet(value:unknown):ArtworkAddressSet{
- if(!validators.set(value))fail();const set=value as ArtworkAddressSet,ids=new Set<string>();
- for(const a of set.items){validateAddress(a,set.mode);if(ids.has(a.artworkId+':'+a.locale))fail();ids.add(a.artworkId+':'+a.locale);}return set;
+ if(!validators.set(value))fail();const set=value as ArtworkAddressSet,ids=new Set<string>();if(set.mode!=='active')fail();
+ for(const a of set.items){validateAddress(a);if(ids.has(a.artworkId+':'+a.locale))fail();ids.add(a.artworkId+':'+a.locale);}return set;
 }
 export function parseArtworkAddressResolution(value:unknown):ArtworkAddressResolution{
- if(!validators.resolution(value))fail();const r=value as ArtworkAddressResolution;validateAddress(r.address,r.mode);
+ if(!validators.resolution(value))fail();const r=value as ArtworkAddressResolution;if(r.mode!=='active')fail();validateAddress(r.address);
  if(r.decision==='canonical'?(r.redirect!==false||r.redirectStatus!==null||r.requestedLocale!==r.address.locale):r.redirect!==true||r.redirectStatus!==(r.decision==='locale_fallback'?307:308))fail();return r;
-}
-export function parseArtworkAddressCapability(value:unknown):ArtworkAddressCapability{
- if(!validators.capability(value))fail();const c=value as ArtworkAddressCapability;if(c.mode==='active'&&(!c.available||c.minimumContractVersion!==1))fail();if(!c.available&&(c.minimumContractVersion!==0||c.mode!=='legacy'||c.addressRevision!==null))fail();return c;
 }
 export function splitArtworkAddresses(value:unknown,expected?:boolean){
  if(!value||typeof value!=='object'||Array.isArray(value))fail();const {artworkAddresses,...body}=value as Record<string,unknown>;
  if(expected===true&&artworkAddresses===undefined||expected===false&&artworkAddresses!==undefined)fail();
- return {body,addresses:artworkAddresses===undefined?undefined:parseArtworkAddressSet(artworkAddresses)};
+ const addresses=artworkAddresses===undefined?undefined:parseArtworkAddressSet(artworkAddresses);
+ return {body,addresses};
 }
 export function attachArtworkAddresses<T>(value:T,set?:ArtworkAddressSet):T{
  if(!set)return value;const map=new Map(set.items.map(a=>[a.artworkId,a]));

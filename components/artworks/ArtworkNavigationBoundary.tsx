@@ -91,7 +91,7 @@ export function ArtworkNavigationBoundary({children,artwork,canonical}:{children
       }else router.replace(fallback,{scroll:false});
     })();
   },[fallback,isArtwork,route.artworkId,route.locale,router,saveCurrentVisual,opening,restoreOrigin,completeRestore]);
-  const changeLocale=useCallback((locale:string)=>{if(!site.locales.includes(locale))return;saveCurrentVisual();if(dynamic)dynamic.changeLocale(locale);else{const request=visits.current!.changeLocale(locale),href=publicAddress?artworkHref({id:publicAddress.artworkId,publicAddress},locale,site.defaultLocale):localizedPath("/artworks/"+request.reference,locale,site.defaultLocale);navigate(request,href);}},[navigate,site.locales,site.defaultLocale,publicAddress,saveCurrentVisual,dynamic]);
+  const changeLocale=useCallback((locale:string)=>{if(!site.locales.includes(locale))return;saveCurrentVisual();if(dynamic)dynamic.changeLocale(locale);else if(publicAddress){const request=visits.current!.changeLocale(locale),href=artworkHref({id:publicAddress.artworkId,publicAddress},locale,site.defaultLocale);navigate(request,href);}},[navigate,site.locales,site.defaultLocale,publicAddress,saveCurrentVisual,dynamic]);
 
   useLayoutEffect(()=>{
     if(isArtwork){

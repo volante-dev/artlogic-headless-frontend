@@ -36,7 +36,7 @@ async function languageGet(request:Request){
   }
   const originLocale=query.get("artworkLocale");
   if(originLocale&&(!addressOptIn||!reference||!policy.locales.some(l=>l.code===originLocale)||query.getAll("artworkLocale").length!==1))throw new PublicApiError(400,"invalid_request");
-  const resolvedReference=reference&&originLocale?(await resolveArtworkAddress(reference,originLocale,request.signal))?.address.artworkId??reference:reference;
+  const resolvedReference=reference&&originLocale?(await resolveArtworkAddress(reference,originLocale,request.signal)).address.artworkId:reference;
   const [site,presentation,artwork]=await Promise.all([getSiteContent(locale),localizedPresentation(),resolvedReference?getGalleryExperience(resolvedReference,locale,request.signal,addressOptIn):null]);
   if(site.policy.defaultLocale!==policy.defaultLocale||canonicalJson(site.policy.locales)!==canonicalJson(policy.locales)||artwork&&artwork.presentationReleaseId!==presentation.releaseId)throw new PublicApiError(503,"invalid_response");
   const navigation=await getPublicNavigation(locale,presentation.releaseId);

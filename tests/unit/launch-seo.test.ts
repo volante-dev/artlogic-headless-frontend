@@ -1,3 +1,4 @@
+import {publishedArtworkAddress} from '../fixtures/artwork-address';
 vi.mock('@/lib/i18n/runtime-policy',async()=>{const {managedLanguageRead}=await import('../fixtures/language-policy');return {readRuntimeLanguagePolicy:async()=>managedLanguageRead()};});
 import {beforeEach,expect,it,vi} from "vitest";
 import {getRedirectUrl,unstable_getResponseFromNextConfig} from "next/experimental/testing/server";
@@ -22,7 +23,7 @@ import sitemap from "../../app/sitemap";
 beforeEach(()=>{
  vi.clearAllMocks();state.config.LINK_IN_BIO_ENABLED="false";state.linkInBio.mockResolvedValue({schemaVersion:1,supported:true,enabled:true,published:true,routeClaimed:true,locales:["fr","en"]});
  state.presentation.mockResolvedValue({releaseId:"published-release",pageIdentity:{alternatePaths:{fr:"/lucas-ratton",en:"/en/lucas-ratton"}}});
- state.gallery.mockImplementation(async({page}:{page:number})=>({items:[{slug:page===1?"published-one":"published-two"}],page,pageSize:100,pageCount:2,totalItems:101,catalogRevision:9}));
+ state.gallery.mockImplementation(async({page}:{page:number})=>({items:[{id:"11111111-1111-4111-8111-111111111111",publicAddress:publishedArtworkAddress("11111111-1111-4111-8111-111111111111",page===1?"published-one":"published-two")}],page,pageSize:100,pageCount:2,totalItems:101,catalogRevision:9}));
  state.editorial.mockImplementation(async(kind:string,locale:string)=>({items:[{canonicalPath:(locale==="en"?"/en":"")+"/"+({publication:"publications",news:"news",exhibition:"exhibitions"}[kind])+"/published-article"}],pageSize:48,total:1,catalogRevision:"17"}));
 });
 

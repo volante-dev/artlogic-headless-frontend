@@ -1,4 +1,3 @@
-vi.mock('../../lib/artworks/server',()=>({addressCapability:async()=>false}));
 // Exercise the existing V0 diagnostic/timeout path with an explicitly admitted legacy request.
 vi.mock('../../lib/i18n/request-language',()=>({languageBusinessHeaders:async()=>({})}));
 import {beforeEach,afterEach,it,expect,vi} from 'vitest';
@@ -10,11 +9,12 @@ let info:ReturnType<typeof vi.spyOn>,error:ReturnType<typeof vi.spyOn>;
 beforeEach(()=>{info=vi.spyOn(console,'info').mockImplementation(()=>{});error=vi.spyOn(console,'error').mockImplementation(()=>{});});
 afterEach(()=>vi.restoreAllMocks());
 it('correlates a fresh read with the server-owned API identifier and preserves freshness',async()=>{
- const fetch=vi.spyOn(globalThis,'fetch').mockResolvedValue(Response.json({valid:true},{headers:{'x-request-id':'11111111-1111-4111-8111-111111111111','x-api-instance-id':'instance-test','x-api-initialization-id':'initialization-test'}}));
+ const fetch=vi.spyOn(globalThis,'fetch').mockResolvedValue(Response.json({valid:true,artworkAddresses:{schemaVersion:1,mode:'active',addressRevision:'1',contextRevision:'ctx.1',items:[]}},{headers:{'x-request-id':'11111111-1111-4111-8111-111111111111','x-api-instance-id':'instance-test','x-api-initialization-id':'initialization-test'}}));
  await getPublicPresentation('home','fr',undefined,'dub1::test-render');
  const start=JSON.parse(String(info.mock.calls[0]![0])),end=JSON.parse(String(info.mock.calls[1]![0]));expect(start.phase).toBe('start');expect(end).toMatchObject({phase:'complete',readId:start.readId,renderId:'dub1::test-render',apiRequestId:'11111111-1111-4111-8111-111111111111',apiInstanceId:'instance-test',apiInitializationId:'initialization-test'});
  for(const field of ['headersMs','bodyMs','jsonMs','validationMs'])expect(end[field]).toBeGreaterThanOrEqual(0);
- expect(fetch.mock.calls[0]![1]).toMatchObject({cache:'no-store',redirect:'error',headers:{'X-Presentation-Read-Id':start.readId}});
+ expect(fetch).toHaveBeenCalledTimes(1);
+ expect(fetch.mock.calls[0]![1]).toMatchObject({cache:'default',next:{revalidate:0},redirect:'error',headers:{'X-Artwork-Address-Contract':'1','X-Presentation-Read-Id':start.readId}});
 });
 it('distinguishes timeout, HTTP refusal, malformed JSON and invalid schema without logging payloads',async()=>{
  const fetch=vi.spyOn(globalThis,'fetch');

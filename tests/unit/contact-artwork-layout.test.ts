@@ -1,3 +1,4 @@
+import {publishedArtworkAddress} from '../fixtures/artwork-address';
 import {createElement} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import {expect,it,vi} from "vitest";
@@ -13,7 +14,7 @@ import {sectionDefinitions} from "../../page-composer/definitions";
 import type {PublicPresentation,PresentationSection} from "../../lib/presentation/types";
 import type {GalleryExperience} from "../../lib/artworks/types";
 const id="11111111-1111-4111-8111-111111111111",formId="22222222-2222-4222-8222-222222222222",blockId="33333333-3333-4333-8333-333333333333";
-const experience={scope:"public",locale:"fr",artwork:{id,slug:"synthetic",title:"Œuvre publique",artist:"Mali",year:null,medium:"Bois",dimensions:"30 cm",media:[{id:formId,width:800,height:1200,alt:"Sculpture",path:"/v1/public/media/"+formId}]},heroFocus:{mediaId:formId,x:.4,y:.2},description:null,descriptionLocale:null,presentationReleaseId:id,catalogRevision:1} as GalleryExperience;
+const experience={scope:"public",locale:"fr",artwork:{id,publicAddress:publishedArtworkAddress(id,"synthetic"),slug:"synthetic",title:"Œuvre publique",artist:"Mali",year:null,medium:"Bois",dimensions:"30 cm",media:[{id:formId,width:800,height:1200,alt:"Sculpture",path:"/v1/public/media/"+formId}]},heroFocus:{mediaId:formId,x:.4,y:.2},description:null,descriptionLocale:null,presentationReleaseId:id,catalogRevision:1} as GalleryExperience;
 const artwork=contactArtworkFromExperience(experience,"Sans titre","fr");
 function presentation(section:PresentationSection):PublicPresentation{return {releaseId:id,schemaVersion:1,profileId:"default",manifestFingerprint:manifestFingerprints.default,locale:"fr",pageKey:"contact",theme:projection as PublicPresentation["theme"],fontFiles:[],sections:[section]};}
 it("projects only public summary fields, preserves hidden year and uses a same-origin media reference",()=>{
