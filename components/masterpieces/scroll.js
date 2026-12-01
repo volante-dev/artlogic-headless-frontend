@@ -1,4 +1,4 @@
-/** Gesture-only ceiling. Keyboard, history, anchors and browser zoom stay native. */
+/** Gesture ceiling for the opening only. The collection keeps native scrolling. */
 export const masterpiecesScrollSpeed = viewport => Math.max(480, Math.min(1100, viewport * 0.95));
 export function masterpiecesScrollStep(remaining, elapsedMs, viewport) {
   const seconds = Math.max(0, Math.min(50, elapsedMs)) / 1000;
@@ -10,22 +10,32 @@ export function masterpiecesScrollStep(remaining, elapsedMs, viewport) {
 }
 export function mountMasterpiecesScroll(root, gsap, Observer, onIntent) {
   let target = scrollY, position = scrollY, lastWritten = scrollY, lastTick = 0, running = false;
+  let observer;
   const originalTouchAction = root.style.touchAction;
-  function syncZoom() {
-    const next = (window.visualViewport?.scale ?? 1) > 1.01 ? 'auto' : 'pan-x pinch-zoom';
+  function inOpening() {
+    const marker = root.querySelector('.date-node');
+    if (!marker) return false;
+    const rect = marker.getBoundingClientRect();
+    return rect.top + rect.height / 2 > innerHeight * 0.68;
+  }
+  function syncMode() {
+    const next = !inOpening() || (window.visualViewport?.scale ?? 1) > 1.01 ? 'auto' : 'pan-x pinch-zoom';
     if (root.style.touchAction === next) return;
     stop();
     root.style.touchAction = next;
+    if (next === 'auto') observer?.disable();
+    else observer?.enable();
   }
-  syncZoom();
-  window.visualViewport?.addEventListener('resize', syncZoom);
+  window.visualViewport?.addEventListener('resize', syncMode);
+  window.addEventListener('resize', syncMode);
+  document.addEventListener('scroll', syncMode, {passive: true, capture: true});
   function stop() {
     if (running) gsap.ticker.remove(tick);
     running = false;
     target = position = lastWritten = scrollY;
   }
   function blocked() {
-    return document.hidden || !root.isConnected || !(root.checkVisibility ? root.checkVisibility() : root.getClientRects().length) || root.closest('[inert]') ||
+    return !inOpening() || document.hidden || !root.isConnected || !(root.checkVisibility ? root.checkVisibility() : root.getClientRects().length) || root.closest('[inert]') ||
       getComputedStyle(document.documentElement).overflowY === 'hidden';
   }
   function tick() {
@@ -56,7 +66,7 @@ export function mountMasterpiecesScroll(root, gsap, Observer, onIntent) {
       gsap.ticker.add(tick);
     }
   }
-  const observer = Observer.create({
+  observer = Observer.create({
     target: document,
     capture: true,
     type: 'wheel,touch',
@@ -77,13 +87,16 @@ export function mountMasterpiecesScroll(root, gsap, Observer, onIntent) {
       add(self.deltaY * (self.event.type === 'wheel' ? 1 : -1));
     },
   });
+  syncMode();
   document.addEventListener('pointerdown', stop, true);
   window.addEventListener('keydown', stop, true);
   document.addEventListener('visibilitychange', stop);
   return {stop, destroy() {
     stop();
     observer.kill();
-    window.visualViewport?.removeEventListener('resize', syncZoom);
+    window.visualViewport?.removeEventListener('resize', syncMode);
+    window.removeEventListener('resize', syncMode);
+    document.removeEventListener('scroll', syncMode, true);
     root.style.touchAction = originalTouchAction;
     document.removeEventListener('pointerdown', stop, true);
     window.removeEventListener('keydown', stop, true);

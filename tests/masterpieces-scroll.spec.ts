@@ -9,10 +9,20 @@ async function open(page:Page){
  await page.getByRole('button',{name:'Compris',exact:true}).click();
 }
 async function startSamples(page:Page){
- await page.evaluate(()=>{
+ await page.evaluate(()=>new Promise<void>(resolve=>{
   const state=window as unknown as {scrollSamples:{y:number;t:number}[]};state.scrollSamples=[];
-  const start=performance.now();function frame(t:number){state.scrollSamples.push({y:scrollY,t});if(t-start<1600)requestAnimationFrame(frame);}requestAnimationFrame(frame);
- });
+  const start=performance.now();function frame(t:number){state.scrollSamples.push({y:scrollY,t});resolve();if(t-start<1600)requestAnimationFrame(frame);}requestAnimationFrame(frame);
+ }));
+}
+async function settleScroll(page:Page){
+ await page.evaluate(()=>new Promise<void>(resolve=>{
+  let previous=scrollY,since=performance.now();
+  function frame(now:number){
+   if(scrollY!==previous){previous=scrollY;since=now;}
+   if(now-since>250)resolve();else requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+ }));
 }
 async function result(page:Page,ceiling:number){
  await expect.poll(()=>page.evaluate(()=>(window as unknown as {scrollSamples:unknown[]}).scrollSamples.length)).toBeGreaterThan(30);
@@ -64,4 +74,41 @@ test('leaves reduced-motion scrolling native',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:1440,height:1000});await open(page);
  expect(await page.locator('[data-masterpieces]:visible').evaluate(n=>n.style.touchAction)).toBe('');
  await page.mouse.move(1000,600);await page.mouse.wheel(0,2000);await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(1500);
+});
+test('leaves desktop wheel scrolling native after the opening',async({page})=>{
+ await page.setViewportSize({width:1440,height:1000});await open(page);
+ const root=page.locator('[data-masterpieces]:visible');
+ await root.evaluate(r=>{const marker=r.querySelector('.date-node')!.getBoundingClientRect();scrollTo(0,marker.top+marker.height/2+scrollY-innerHeight*.68+180);});
+ await expect.poll(()=>root.evaluate(n=>n.style.touchAction)).toBe('auto');
+ const before=await page.evaluate(()=>scrollY);
+ await page.mouse.move(1000,600);await page.mouse.wheel(0,2000);
+ await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(before+1500);
+});
+test('releases real touch scrolling throughout the collection and reactivates only at the opening',async({browser},info)=>{
+ test.skip(info.project.name!=='chromium','CDP touch gesture uses Chromium');
+ const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ try{
+  const page=await context.newPage();await open(page);const root=page.locator('[data-masterpieces]:visible');
+  const cdp=await context.newCDPSession(page);
+  for(const chapter of [0,1]){
+   await root.evaluate((r,index)=>{const marker=r.querySelectorAll('.date-node')[index]!.getBoundingClientRect();scrollTo(0,marker.top+marker.height/2+scrollY-innerHeight*.68+180);},chapter);
+   await expect.poll(()=>root.evaluate(n=>n.style.touchAction)).toBe('auto');
+   expect(await root.evaluate(r=>{const event=new WheelEvent('wheel',{deltaY:8000,bubbles:true,cancelable:true});r.dispatchEvent(event);return event.defaultPrevented;})).toBe(false);
+   const before=await page.evaluate(()=>scrollY);
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:200,y:700}]});
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:200,y:80}]});
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(before+350);
+   // Let native inertia finish before the next programmatic reposition.
+   await settleScroll(page);
+  }
+  await page.keyboard.press('Home');
+  await expect.poll(()=>root.evaluate(n=>n.style.touchAction)).toBe('pan-x pinch-zoom');
+  await settleScroll(page);
+  const before=await page.evaluate(()=>scrollY);await startSamples(page);
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:200,y:700}]});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:200,y:80}]});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await result(page,801.8);expect(await page.evaluate(()=>scrollY)-before).toBeLessThan(260);
+ }finally{await context.close();}
 });
