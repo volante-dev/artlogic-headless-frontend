@@ -8,6 +8,7 @@ export type ConfigValue = string | number | string[] | Record<string, string>;
 export type Config = Readonly<Record<string, ConfigValue | undefined>> & { readonly role: Scope };
 type Rule = { scopes: string; kind: string; required?: boolean; optionalScopes?: string; default?: string; values?: string[]; min?: number; max?: number; secret?: boolean };
 export const variables: Readonly<Record<string, Rule>> = {
+  MCP_MASTERPIECES_ENABLED:{scopes:"AWM",kind:"enum",default:"false",values:["true","false"]},
   MASTERPIECES_RENDER_ENABLED:{scopes:"F",kind:"enum",default:"false",values:["true","false"]},
   PRESENTATION_ARTWORK_VIEW:{scopes:"F",kind:"string",default:"generic"},
   LINK_IN_BIO_ENABLED:{scopes:'AWMFB',kind:'enum',default:'false',values:['true','false']},
