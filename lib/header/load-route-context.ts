@@ -21,13 +21,13 @@ export const loadHeaderRouteContext=cache(async():Promise<HeaderRouteSnapshot>=>
  const context=await headers(),path=context.get('x-site-path')??'/',section=context.get('x-site-section');
  const [site,presentationRead]=await Promise.all([loadSiteContent(),context.get('x-site-error')==='page'?Promise.resolve(null):loadPublicPresentation().catch(()=>null)]);
  const result:HeaderRouteSnapshot={version:1,requestId:randomUUID(),scope:'public',site,locale:site.locale,hrefKey:localizedPath(path,site.locale,site.policy.defaultLocale)+(context.get('x-site-query')??''),pageKey:'unknown',section:sections.includes(section as Section)?section as Section:null,immersive:false,status:'ready'};
- result.masterpieces=loadMasterpiecesLink(site.locale,site.policy.defaultLocale);
+
  if(site.contentUnavailable){result.status='unavailable';return result;}
  const config=loadConfig();if(hasRuntimeModule(site.messages,site.locale,'store')&&context.get('x-site-language-unavailable')!=='1'&&(config.COMMERCE_ENABLED==='true'||config.COMMERCE_SERVICE_KEY))result.commerce=loadHeaderCommerce(site.locale);
  if(context.get('x-site-error')==='page'){result.status=context.get('x-site-page-status')==='404'?'not-found':'unavailable';return result;}
  try{
   const presentation=presentationRead;if(!presentation)throw new Error('presentation_unavailable');result.presentation=presentation;result.pageKey=presentation.pageKey;result.pageIdentity=presentation.pageIdentity;
-  const [navigation,article]=await Promise.all([loadPublicNavigation(site.locale,presentation.releaseId),context.get('x-site-article-id')&&!context.get('x-site-error')?loadPublicArticle():Promise.resolve(null)]);result.navigation=navigation;
+  const [navigation,article]=await Promise.all([loadPublicNavigation(site.locale,presentation.releaseId),context.get('x-site-article-id')&&!context.get('x-site-error')?loadPublicArticle():Promise.resolve(null)]);result.navigation=navigation;if(navigation.schemaVersion===1)result.masterpieces=loadMasterpiecesLink(site.locale,site.policy.defaultLocale);
   result.hrefKey=(presentation.pageIdentity?.canonicalPath??localizedPath(path,site.locale,site.policy.defaultLocale))+(context.get('x-site-query')??'');
   if(article){result.article={id:article.id,alternatePaths:article.alternatePaths};}
   if(['/legal','/terms','/privacy'].includes(path))result.pageKey='legal';

@@ -59,6 +59,24 @@ function ArchiveImage({
     </span>
   );
 }
+function MasterpieceDescription({item,viewLabel,locale}:{item:MasterpieceItem;viewLabel?:string;locale:string}) {
+  const paragraph=useRef<HTMLParagraphElement>(null),[truncated,setTruncated]=useState(false),site=useSiteContent();
+  useEffect(()=>{
+    const node=paragraph.current;if(!node)return;
+    let active=true;
+    const measure=()=>{if(active)setTruncated(node.scrollHeight>node.clientHeight+1);};
+    measure();const observer=new ResizeObserver(measure);observer.observe(node);
+    void document.fonts.ready.then(measure);
+    return()=>{active=false;observer.disconnect();};
+  },[item.description,locale]);
+  return <>
+    {item.description&&<p ref={paragraph} lang={locale} className="memory-description">{item.description}</p>}
+    <a className="link" href={item.publicAddress.canonicalPath}>
+      {truncated?site.messages["presentation.readMore"]:viewLabel}
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 12h18m-6-6 6 6-6 6"/></svg>
+    </a>
+  </>;
+}
 export function Masterpieces({ feed }: { feed: MasterpiecesFeed }) {
   const root = useRef<HTMLDivElement>(null),
     site = useSiteContent(),
@@ -191,22 +209,7 @@ export function Masterpieces({ feed }: { feed: MasterpiecesFeed }) {
                       {item.dimensions}
                     </p>
                   )}
-                  {item.description && (
-                    <p className="memory-description">{item.description}</p>
-                  )}
-                  <a className="link" href={item.publicAddress.canonicalPath}>
-                    {copy.viewLabel}
-                    <svg
-                      width="20"
-                      height="20"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      aria-hidden="true"
-                    >
-                      <path d="M3 12h18m-6-6 6 6-6 6" />
-                    </svg>
-                  </a>
+                  <MasterpieceDescription item={item} viewLabel={copy.viewLabel} locale={feed.locale}/>
                   <FreshLink className="similar-link" href={similar(item)}>
                     {copy.similarLabel}
                   </FreshLink>
