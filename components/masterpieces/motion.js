@@ -1,4 +1,15 @@
 /* Port of the owner-approved 040 prototype. All DOM queries are scoped to this route. */
+export function masterpiecesRailProgress({top,height,lastMarker,viewport,scroll,maxScroll}) {
+  if(height<=0)return 0;
+  const clamp=value=>Math.max(0,Math.min(1,value)),head=viewport*0.68;
+  if(lastMarker>head)return clamp((head-top)/height);
+  // Keep the pen aligned with every year marker. Only the final segment reaches
+  // the viewport's lower edge, so reading the last object also completes the rail.
+  const prefix=clamp((lastMarker-top)/height),start=scroll+lastMarker-head;
+  const end=Math.min(scroll+top+height-viewport+24,maxScroll);
+  const tail=end<=start?1:clamp((scroll-start)/(end-start));
+  return prefix+(1-prefix)*tail;
+}
 export function mountMasterpiecesMotion(
   root,
   gsap,
@@ -228,6 +239,7 @@ export function mountMasterpiecesMotion(
         axis.prepend(track);
       }
       const setProgress = gsap.quickSetter(progress, "scaleY");
+      let maxScroll=0;
       const markers = [];
       let nextMarker = 0;
       const retreat = !quiet ? ScrollTrigger.getById(retreatId) : null;
@@ -277,6 +289,7 @@ export function mountMasterpiecesMotion(
         };
       }
       function alignRail() {
+        maxScroll=ScrollTrigger.maxScroll(window);
         const node = drawings[0].node.getBoundingClientRect();
         const frame = root.querySelector(".chronicle").getBoundingClientRect();
         const top = retreat
@@ -350,7 +363,8 @@ export function mountMasterpiecesMotion(
       function updateRail() {
         const head = innerHeight * 0.68,
           rect = axis.getBoundingClientRect();
-        setProgress(gsap.utils.clamp(0, 1, (head - rect.top) / rect.height));
+        const last=drawings[drawings.length-1].node.getBoundingClientRect();
+        setProgress(masterpiecesRailProgress({top:rect.top,height:rect.height,lastMarker:last.top+last.height/2,viewport:innerHeight,scroll:scrollY,maxScroll}));
         while (nextMarker < markers.length) {
           const marker = markers[nextMarker];
           if (marker.chapter.dataset.yearReached === "true") {
@@ -498,7 +512,7 @@ export function mountMasterpiecesMotion(
       ScrollTrigger.create({
         trigger: root,
         start: "top top",
-        end: "bottom top",
+        end: "clamp(bottom top)",
         onUpdate: updateRail,
         onRefreshInit: alignRail,
         onRefresh: () => {
