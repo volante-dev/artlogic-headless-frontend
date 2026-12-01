@@ -1,3 +1,4 @@
+import {mountMasterpiecesScroll} from "./scroll";
 /* Port of the owner-approved 040 prototype. All DOM queries are scoped to this route. */
 export function masterpiecesRailProgress({top,height,lastMarker,viewport,scroll,maxScroll}) {
   if(height<=0)return 0;
@@ -15,8 +16,9 @@ export function mountMasterpiecesMotion(
   gsap,
   ScrollTrigger,
   ScrollToPlugin,
+  Observer,
 ) {
-  gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+  gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, Observer);
   const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const retreatId = "masterpieces-retreat-" + crypto.randomUUID();
   const scene = root.querySelector(".is-cinematic");
@@ -86,8 +88,18 @@ export function mountMasterpiecesMotion(
   const chapters = [...root.querySelectorAll(".memory-chapter")];
   const yearLinks = [...root.querySelectorAll(".index-years a")];
   const index = root.querySelector(".chronicle-index");
-  let navigationTween;
+  let navigationTween, scrollInput;
+  const inputMedia = gsap.matchMedia(root);
+  inputMedia.add("(prefers-reduced-motion: no-preference)", () => {
+    const input = mountMasterpiecesScroll(root, gsap, Observer, () => {
+      navigationTween?.kill();
+      navigationTween = null;
+    });
+    scrollInput = input;
+    return () => { input.destroy(); scrollInput = null; };
+  });
   function navigate(target) {
+    scrollInput?.stop();
     navigationTween?.kill();
     const node = target.querySelector(".date-node");
     const frameTop =
@@ -536,6 +548,7 @@ export function mountMasterpiecesMotion(
   return () => {
     alive = false;
     navigationTween?.kill();
+    inputMedia.revert();
     mm.revert();
     heroMedia.revert();
     off.forEach((cleanup) => cleanup());

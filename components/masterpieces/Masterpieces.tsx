@@ -4,6 +4,7 @@ import { useGSAP } from "@gsap/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
+import { Observer } from "gsap/Observer";
 import { ArtworkImage } from "../ArtworkImage";
 import { FreshLink } from "../FreshLink";
 import { useSiteContent } from "../SiteContentProvider";
@@ -89,6 +90,7 @@ export function Masterpieces({ feed }: { feed: MasterpiecesFeed }) {
           gsap,
           ScrollTrigger,
           ScrollToPlugin,
+          Observer,
         );
     },
     { scope: root, dependencies: [feed], revertOnUpdate: true },
