@@ -11,6 +11,7 @@ export interface HeaderRouteSnapshot {
  site:Awaited<ReturnType<typeof loadSiteContent>>;presentation?:PublicPresentation;navigation?:NavigationPublicProjection;
  pageIdentity?:PublicPresentation['pageIdentity'];article?:{id:string;alternatePaths:Record<string,string>};immersive:boolean;
  storeAvailable?:boolean;storeTrackingAvailable?:boolean;status:'ready'|'not-found'|'unavailable';
+ masterpieces?:Promise<{href:string;label:string}|null>;
  commerce?:Promise<HeaderCommerceAvailability>;
 }
 export interface HeaderHistoryEntry {version:1;entryId:string;hrefKey:string;lastRequestId?:string}

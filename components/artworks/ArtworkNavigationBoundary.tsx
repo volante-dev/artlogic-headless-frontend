@@ -19,9 +19,11 @@ const stateKey="artlogicArtworkVisit";
 type Pending={reference:string;locale:string;href:string};
 type Restore={origin:ArtworkOrigin};
 export function ArtworkNavigationBoundary({children,artwork,canonical}:{children:ReactNode;artwork:ReactNode;canonical:ReactNode}){
-  const opening=useArtworkOpening(),site=useSiteContent(),dynamic=useSiteLocale(),router=useRouter(),pathname=usePathname(),segments=useSelectedLayoutSegments("artwork"),slot=segments.join("|");
+  const opening=useArtworkOpening(),site=useSiteContent(),dynamic=useSiteLocale(),router=useRouter(),pathname=usePathname(),segments=useSelectedLayoutSegments("artwork"),canonicalSegments=useSelectedLayoutSegments(),slot=segments.join("|");
   const policy=useMemo(()=>({defaultLocale:site.defaultLocale,locales:site.locales.map(code=>({code,label:code}))}),[site.defaultLocale,site.locales]);
-  const route=classifyRoute(pathname,policy),isArtwork=route.kind==="artwork",intercepted=segments.some(segment=>segment==="(.)artworks"||segment==="artworks");
+  const route=classifyRoute(pathname,policy),isArtwork=route.kind==="artwork"||route.kind==="masterpiece",collection=route.kind==="masterpiece"?"masterpieces":"artworks",intercepted=segments.some(segment=>segment==="(.)artworks"||segment==="artworks"||segment==="(.)masterpieces"||segment==="masterpieces");
+  // A direct document retained by Next must never become the background of an intercepted document.
+  const canonicalDocument=canonicalSegments.some((segment,index)=>(segment==="artworks"||segment==="masterpieces")&&Boolean(canonicalSegments[index+1]));
   const visits=useRef<ArtworkVisits|null>(null);if(visits.current===null){visits.current=new ArtworkVisits();}
   const background=useRef<HTMLDivElement>(null),container=useRef<HTMLDivElement>(null),committing=useRef<{href:string;from:string;token:string}|null>(null);
   const [pending,setPending]=useState<Pending|null>(null),[restoring,setRestoring]=useState<Restore|null>(null),[activation,setActivation]=useState(0);
@@ -36,7 +38,7 @@ export function ArtworkNavigationBoundary({children,artwork,canonical}:{children
   const rememberMobileVisual=useCallback((mobile:MobileArtworkVisualSnapshot,provided?:string|null)=>{const token=provided===undefined?visits.current!.token:provided;if(token)visits.current!.rememberVisual(token,{mobile});},[]);
   const readMobileVisual=useCallback((provided?:string|null)=>{const token=provided===undefined?visits.current!.token:provided;return token?visits.current!.visual(token)?.mobile:undefined;},[]);
   const saveCurrentVisual=useCallback(()=>{const dialog=[...container.current?.querySelectorAll<HTMLElement>("[role=dialog]")??[]].find(node=>node.checkVisibility());if(dialog)rememberVisual(dialog.scrollTop);},[rememberVisual]);
-  const fallback=localizedPath("/artworks",pending?.locale??(dynamic?site.locale:route.locale),site.defaultLocale);
+  const fallback=localizedPath(pending?.href.includes("/masterpieces/")||collection==="masterpieces"?"/masterpieces":"/artworks",pending?.locale??(dynamic?site.locale:route.locale),site.defaultLocale);
   const navigate=useCallback((request:ArtworkActivation,href:string)=>{
     // The route already resolves canonical addresses and checks public visibility.
     const commit=visits.current!.complete(request.id,href);if(!commit)return;
@@ -91,7 +93,7 @@ export function ArtworkNavigationBoundary({children,artwork,canonical}:{children
       }else router.replace(fallback,{scroll:false});
     })();
   },[fallback,isArtwork,route.artworkId,route.locale,router,saveCurrentVisual,opening,restoreOrigin,completeRestore]);
-  const changeLocale=useCallback((locale:string)=>{if(!site.locales.includes(locale))return;saveCurrentVisual();if(dynamic)dynamic.changeLocale(locale);else if(publicAddress){const request=visits.current!.changeLocale(locale),href=artworkHref({id:publicAddress.artworkId,publicAddress},locale,site.defaultLocale);navigate(request,href);}},[navigate,site.locales,site.defaultLocale,publicAddress,saveCurrentVisual,dynamic]);
+  const changeLocale=useCallback((locale:string)=>{if(!site.locales.includes(locale))return;saveCurrentVisual();if(dynamic&&collection!=="masterpieces")dynamic.changeLocale(locale);else if(publicAddress){const request=visits.current!.changeLocale(locale),href=artworkHref({id:publicAddress.artworkId,publicAddress},locale,site.defaultLocale);navigate(request,href);}},[navigate,site.locales,site.defaultLocale,publicAddress,saveCurrentVisual,dynamic,collection]);
 
   useLayoutEffect(()=>{
     if(isArtwork){
@@ -127,7 +129,7 @@ export function ArtworkNavigationBoundary({children,artwork,canonical}:{children
       const target=event.target instanceof Element?event.target.closest("a[href]"):null;
       if(!(target instanceof HTMLAnchorElement)||target.hasAttribute("download")||target.target&&target.target!=="_self")return;
       const url=new URL(target.href,location.href);if(url.origin!==location.origin)return;
-      const next=classifyRoute(url.pathname,policy);if(next.kind!=="artwork")return;
+      const next=classifyRoute(url.pathname,policy);if(next.kind!=="artwork"&&next.kind!=="masterpiece")return;
       event.preventDefault();event.stopPropagation();
       const language=target.dataset.artworkLocale;
       if(language){if(language!==(pending?.locale??(dynamic?site.locale:route.locale)))changeLocale(language);return;}
@@ -153,12 +155,12 @@ export function ArtworkNavigationBoundary({children,artwork,canonical}:{children
     };
     const pop=()=>{
       const current=classifyRoute(location.pathname,policy);
-      if(current.kind==="artwork"){
+      if(current.kind==="artwork"||current.kind==="masterpiece"){
         if(![...document.querySelectorAll<HTMLElement>("[role=dialog]")].some(node=>node.checkVisibility()))opening?.begin();saveCurrentVisual();visits.current!.resume(typeof history.state?.[stateKey]==="string"?history.state[stateKey]:null,current.artworkId!,current.locale);setActivation(n=>n+1);return;
       }
       if(opening&&!closingRequest.current&&(opening.isOpen||visits.current!.state.kind!=="closed")){closingRequest.current=true;void opening.startClosing(true).then(completed=>{const restore=restoringRef.current;if(completed&&restore&&nonces.current.has(location.pathname+location.search))completeRestore(restore);});}
       if(visits.current!.state.kind!=="closed"){
-        saveCurrentVisual();const result=visits.current!.close(localizedPath("/artworks",current.locale,site.defaultLocale));setPending(null);
+        saveCurrentVisual();const result=visits.current!.close(localizedPath(collection==="masterpieces"?"/masterpieces":"/artworks",current.locale,site.defaultLocale));setPending(null);
         if(result.action==="back"){
           restoreOrigin(result.origin);
         }
@@ -167,7 +169,7 @@ export function ArtworkNavigationBoundary({children,artwork,canonical}:{children
     // Capture the visit before Next removes the intercepted route during browser Back.
     window.addEventListener("artwork-origin-ready",ready);window.addEventListener("popstate",pop,true);
     return ()=>{window.removeEventListener("artwork-origin-ready",ready);window.removeEventListener("popstate",pop,true);};
-  },[policy,site.defaultLocale,saveCurrentVisual,opening,restoreOrigin,completeRestore]);
+  },[policy,site.defaultLocale,saveCurrentVisual,opening,restoreOrigin,completeRestore,collection]);
   useEffect(()=>{if(!restoring)return;const timer=setTimeout(()=>window.location.replace(fallback),10000);return ()=>clearTimeout(timer);},[restoring,fallback]);
   const leaveForHeader=useCallback(()=>{opening?.close();visits.current!.dispose();committing.current=null;setPending(null);setRestoring(null);restoringRef.current=null;pendingRef.current=null;focusRestore.current=null;closingRequest.current=false;},[opening]);
   useEffect(()=>()=>visits.current!.dispose(),[]);
@@ -177,8 +179,8 @@ export function ArtworkNavigationBoundary({children,artwork,canonical}:{children
   const frameReady=useCallback(()=>{if(opening?.strategy==="simple"){setPending(null);}},[opening]);
   const handoff=opening?.strategy==="simple"&&pending?.href===pathname;
   const pendingShell=Boolean(pending&&(!isArtwork||pending.locale!==route.locale||pending.reference!==route.artworkId));
-  return <ArtworkNavigationContext value={{publicAddress,notePublicAddress,leaveForHeader,close,changeLocale,container,rememberVisual,readVisual,rememberMobileVisual,readMobileVisual,visitToken,activation,restoring:Boolean(restoring),frameReady,activeReference:pending?.reference??(isArtwork?route.artworkId:undefined),activeLocale:pending?.locale??(dynamic?site.locale:route.locale)}}><div ref={container} data-artwork-slot={slot??"none"} data-artwork-route={pathname}>
-    <div ref={background} className={styles.origin} data-editorial-layout data-artwork-background inert={active||undefined} aria-hidden={active||undefined}>{!(isArtwork&&!intercepted)&&children}</div>
+  return <ArtworkNavigationContext value={{collection:pending?.href.includes("/masterpieces/")?"masterpieces":collection,publicAddress,notePublicAddress,leaveForHeader,close,changeLocale,container,rememberVisual,readVisual,rememberMobileVisual,readMobileVisual,visitToken,activation,restoring:Boolean(restoring),frameReady,activeReference:pending?.reference??(isArtwork?route.artworkId:undefined),activeLocale:pending?.locale??(collection==="masterpieces"?route.locale:dynamic?site.locale:route.locale)}}><div ref={container} data-artwork-slot={slot??"none"} data-artwork-route={pathname}>
+    <div ref={background} className={styles.origin} data-editorial-layout data-artwork-background inert={active||undefined} aria-hidden={active||undefined}>{!canonicalDocument&&!(isArtwork&&!intercepted)&&children}</div>
     {(!pendingShell||handoff)&&isArtwork&&(!intercepted?canonical:artwork)}
     {pendingShell&&!restoring&&<ArtworkDialogShell transient artworkRef={pending?.reference} locale={pending?.locale}>
       <ArtworkRouteState/>

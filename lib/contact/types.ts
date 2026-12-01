@@ -4,6 +4,7 @@ export type ContactReceipt=components["schemas"]["ContactReceipt"];
 export type ContactSubmission=components["schemas"]["ContactSubmission"];
 export type ContactExecutionMode="live"|"captured"|"inert";
 export interface PublicContactArtwork{
+ inquiryCopy?:{subject:string;message:string};
  id:string;title:string;url:string;artist?:string|null;year?:string|null;medium?:string|null;dimensions?:string|null;
  photo?:{id:string;alt:string|null;width:number;height:number}|null;focalPoint?:{x:number;y:number}|null;
 }

@@ -1,4 +1,5 @@
 "use client";
+import {readMasterpieceExperience} from '../../lib/masterpieces/browser';
 import {useArtworkView} from "./ArtworkViewProvider";
 import {RattonArtworkVisitBoundary} from "./ratton/RattonArtworkVisitBoundary";
 import {ArtworkInitialDocument} from "./ArtworkInitialDocument";
@@ -17,7 +18,7 @@ import {useSiteLocale} from "../SiteLocaleBoundary";
 import {ArtworkInteractionBoundary} from "./ArtworkInteractionBoundary";
 type Reading={generation:number;data:GalleryExperience|null;status:number|null};
 /** Adopt the server-validated document; only history reactivation or an explicit retry rereads it. */
-function ArtworkFreshnessContent({initial,presentation,siteName,demonstration}:{initial:GalleryExperience;presentation:PublicPresentation;siteName:string;demonstration?:boolean}){
+function ArtworkFreshnessContent({initial,presentation,siteName,demonstration,collection="artworks"}:{collection?:"artworks"|"masterpieces";initial:GalleryExperience;presentation:PublicPresentation;siteName:string;demonstration?:boolean}){
   const router=useRouter(),navigation=useArtworkNavigation(),generation=useRef(0),content=useRef<HTMLDivElement>(null),restored=useRef(0),[attempt,retry]=useState(0);
   const notePublicAddress=navigation?.notePublicAddress;
   const rememberVisual=navigation?.rememberVisual,readVisual=navigation?.readVisual,visitToken=navigation?.visitToken,activation=navigation?.activation??0;
@@ -45,10 +46,10 @@ function ArtworkFreshnessContent({initial,presentation,siteName,demonstration}:{
       document.title=liveLocale.current.genericTitle;
       setReading({generation:current,data:null,status:null});
       try{
-        const data=await readArtworkExperience(initial.artwork.id,liveLocale.current.locale,signal);
+        const data=await (collection==="masterpieces"?readMasterpieceExperience(initial.artwork.slug,liveLocale.current.locale,signal):readArtworkExperience(initial.artwork.id,liveLocale.current.locale,signal));
         if(!alive||current!==generation.current)return;
         if(data.artwork.id!==initial.artwork.id)throw new ArtworkReadError(503);
-        if(data.presentationReleaseId!==presentation.releaseId){router.refresh();setReading({generation:current,data:null,status:503});return;}
+        if(collection!=="masterpieces"&&data.presentationReleaseId!==presentation.releaseId){router.refresh();setReading({generation:current,data:null,status:503});return;}
         hasData=true;if(data.artwork.publicAddress)notePublicAddress?.(data.artwork.publicAddress);setReading({generation:current,data,status:null});
       }catch(error){if(!alive||request.signal.aborted||current!==generation.current)return;setReading({generation:current,data:null,status:error instanceof ArtworkReadError?error.status:503});}
     };
@@ -57,7 +58,7 @@ function ArtworkFreshnessContent({initial,presentation,siteName,demonstration}:{
     if(reactivated||requested)void validate();else adopt(initial);
     const revalidate=()=>void validate();window.addEventListener("artwork-revalidate",revalidate);
     return ()=>{const dialog=wrapper?.closest<HTMLElement>("[role=dialog]");if(hasData&&dialog)rememberVisual?.(dialog.scrollTop,visualToken);alive=false;request?.abort();epoch.current++;if(wrapper)wrapper.style.visibility="hidden";window.removeEventListener("artwork-revalidate",revalidate);};
-  },[initial,presentation.releaseId,attempt,router,rememberVisual,visitToken,activation,notePublicAddress]);
+  },[initial,presentation.releaseId,attempt,router,rememberVisual,visitToken,activation,notePublicAddress,collection]);
   useLayoutEffect(()=>{
     if(!content.current)return;const valid=reading.data&&reading.generation===generation.current;content.current.style.visibility=valid?"visible":"hidden";
     document.title=valid?(visibleData!.artwork.title??untitled)+" — "+siteName:genericTitle;

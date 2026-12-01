@@ -50,6 +50,9 @@ async function routePublicRequest(request:NextRequest,context:Headers,policy:Rou
   const pathname=request.nextUrl.pathname;let route=classifyRoute(pathname,policy);
   const publicQuery=new URLSearchParams(request.nextUrl.searchParams);publicQuery.delete("_rsc");
   context.set("x-site-locale",route.locale);context.set("x-site-path",route.logicalPath);context.set("x-site-section",route.section??"");context.set("x-site-query",preservedQuery(route,publicQuery));
+  if((route.kind==='masterpieces'||route.kind==='masterpiece')&&loadConfig().MASTERPIECES_RENDER_ENABLED!=='true'){
+    return NextResponse.rewrite(new URL('/_not-found',request.url),{status:404,headers:{...privateHeaders,'X-Robots-Tag':'noindex, nofollow'},request:{headers:context}});
+  }
   const historyFallback=artworkHistoryFallback(pathname);
   if(historyFallback){
     const destination=(path:string)=>{const url=new URL(path,request.url);url.search=request.nextUrl.search;return url;};

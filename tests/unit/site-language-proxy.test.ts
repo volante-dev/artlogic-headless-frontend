@@ -40,3 +40,13 @@ describe('US4 retired route navigation',()=>{
  });
  it('closes on resolver failure and never falls back to a false not-found',async()=>{read.mockResolvedValue({kind:'runtime',policy,remainingMs:10000});resolveRetired.mockRejectedValue(new Error('dependency'));const result=await proxy(new NextRequest('https://frontend.example.test/en/contact'));expect(result.status).toBe(503);expect(result.headers.get('location')).toBeNull();});
 });
+
+describe('Masterpieces deployment visibility',()=>{
+ it.each(['/masterpieces','/it/masterpieces','/masterpieces/objet-de-test','/it/masterpieces/objet-de-test'])('returns a real not-found for hidden route %s',async path=>{
+  read.mockResolvedValue({kind:'runtime',policy,remainingMs:10000});
+  for(const headers of [{},{rsc:'1'}]){
+   const response=await proxy(new NextRequest('https://frontend.example.test'+path,{headers:new Headers(headers as Record<string,string>)}));
+   expect(response.status).toBe(404);expect(response.headers.get('x-middleware-rewrite')).toBe('https://frontend.example.test/_not-found');expect(response.headers.get('x-robots-tag')).toContain('noindex');
+  }
+ });
+});

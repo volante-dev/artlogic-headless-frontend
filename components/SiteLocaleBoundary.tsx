@@ -1,4 +1,5 @@
 "use client";
+import {useRouter} from "next/navigation";
 import {BrowserLanguagePolicy} from '../lib/i18n/browser-policy';
 import {decodeLanguagePolicy,type PublicLanguagePolicy} from '../lib/i18n/language-policy-protocol';
 import {validateTeamProjection} from "../lib/presentation/validate-team-response";
@@ -22,6 +23,7 @@ const Context=createContext<{changeLocale:(locale:string,restoring?:boolean)=>vo
 export function useSiteLocale(){return useContext(Context);}
 /** A locale change updates the mounted views atomically; normal visits stay fresh. */
 export function SiteLocaleBoundary({locale,messages,policy:initialPolicy,siteId,languagePolicy,profileId,siteName,children,article,pageIdentity,presentationReleaseId,contextIdentity,runtime}:{locale:string;messages:SiteMessages;policy:RoutingPolicy;siteId?:string;languagePolicy?:PublicLanguagePolicy;runtimeRequired?:boolean;profileId:string;siteName:string;children:ReactNode;article?:{id:string;alternatePaths:Record<string,string>};pageIdentity?:PublicPresentation["pageIdentity"];presentationReleaseId?:string;contextIdentity?:string;runtime?:RuntimeCatalogueContext}){
+ const router=useRouter();
  const [policy,setPolicy]=useState(initialPolicy),[retired,setRetired]=useState(false),policyReader=useRef<BrowserLanguagePolicy|null>(null);
  if(siteId&&!policyReader.current)policyReader.current=new BrowserLanguagePolicy({siteId,initial:languagePolicy,fetch:(...args)=>fetch(...args)});
  if(languagePolicy)policyReader.current?.note(languagePolicy);
@@ -43,6 +45,7 @@ export function SiteLocaleBoundary({locale,messages,policy:initialPolicy,siteId,
   if(!restoring&&next===(translation?.locale??locale)){setPending(false);setError(false);return;}
   const controller=new AbortController();request.current=controller;
   const route=classifyRoute(location.pathname,policy),path=route.logicalPath,source=location.pathname+location.search+location.hash;
+  if(route.kind==="masterpiece"||route.kind==="masterpieces"||route.section==="contact"&&new URLSearchParams(location.search).has("masterpiece")){if(!restoring)router.push(localizedPath(path,next,policy.defaultLocale)+preservedQuery(route,new URLSearchParams(location.search)),{scroll:false});return;}
   const galerist=route.kind==="unknown"&&Boolean(pageIdentity);
   if(route.kind==="unknown"&&!galerist)return;
   const pageKey=galerist?"galerist":route.kind==="home"?"home":route.kind==="artwork"?"artworkDetail":route.section!;

@@ -1,4 +1,5 @@
 "use client";
+import {useArtworkNavigation} from "./ArtworkNavigationContext";
 import {ArtworkFinaleDetails} from "./ArtworkFinaleDetails";
 import {ArtworkAvailability} from "./ArtworkAvailability";
 import {artworkConclusion} from "./ArtworkDocumentContent";
@@ -11,8 +12,8 @@ import {useContactExecutionMode} from "../../lib/contact/execution";
 export type ArtworkContent=Pick<GalleryExperience,"availableForSale"|"artwork"|"locale"|"description"|"descriptionLocale"|"heroFocus"|"importedDescription"|"importedDescriptionLocale"|"importedProvenance"|"importedProvenanceLocale">;
 export interface ArtworkInformationProps {content:ArtworkContent;headingId?:string;className?:string;headingComponent?:"h1"|"p";showIdentity?:boolean;showContact?:boolean;finaleActive?:boolean}
 export function ArtworkInquiryLink({id,locale}:{id:string;locale:string}){
-  const {messages,defaultLocale,scope}=useSiteContent(),mode=useContactExecutionMode("live"),inert=mode==="inert"||scope==="preview";
-  return <FreshLink href={localizedPath("/contact",locale,defaultLocale)+"?artwork="+id} aria-disabled={inert||undefined} onClick={event=>{if(inert)event.preventDefault();}}>{messages["contact.artworkCta"]}</FreshLink>;
+  const navigation=useArtworkNavigation(),{messages,defaultLocale,scope}=useSiteContent(),mode=useContactExecutionMode("live"),inert=mode==="inert"||scope==="preview";
+  return <FreshLink href={localizedPath("/contact",locale,defaultLocale)+(navigation?.collection==="masterpieces"?"?masterpiece="+encodeURIComponent(navigation.publicAddress?.slug??navigation.activeReference??id):"?artwork="+id)} aria-disabled={inert||undefined} onClick={event=>{if(inert)event.preventDefault();}}>{messages["contact.artworkCta"]}</FreshLink>;
 }
 export function ArtworkInformation({content,headingId,className,headingComponent="h1",showIdentity=true,showContact=true,finaleActive}:ArtworkInformationProps){
   const {messages:m}=useSiteContent(),{artwork:art,description}=content;

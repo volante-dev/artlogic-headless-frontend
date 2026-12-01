@@ -1,3 +1,4 @@
+import {loadMasterpieces} from '@/lib/masterpieces/server';
 import {artworkHref} from "@/lib/artworks/artwork-href";
 import {requestRoutingPolicy,withResolvedLanguageRequest} from '@/lib/i18n/request-language';
 import {loadLinkInBioCapabilities} from '@/lib/link-in-bio/load-public';
@@ -24,6 +25,7 @@ async function buildSitemapAttempt():Promise<MetadataRoute.Sitemap>{
  for(const locale of policy.locales){for(const path of ["/",...sections.map(section=>"/"+section),"/legal"]){const alternates=pageAlternates(path,locale.code,policy,origin);items.push({url:new URL(localizedPath(path,locale.code,policy.defaultLocale),origin).toString(),alternates:{languages:alternates.languages as Record<string,string>}});}
   if(linkInBioPublished(config.LINK_IN_BIO_ENABLED==='true',linkInBio,locale.code)){const availablePolicy={...policy,locales:policy.locales.filter(l=>linkInBio!.locales.includes(l.code))},alternates=pageAlternates('/link-in-bio',locale.code,availablePolicy,origin);items.push({url:new URL(localizedPath('/link-in-bio',locale.code,policy.defaultLocale),origin).href,alternates:{languages:alternates.languages as Record<string,string>}});}
   if(config.COMMERCE_ENABLED==='true'&&(await loadStoreCapabilities(locale.code)).enabled&&(await loadStoreCatalog(locale.code)).items.length){const alternates=pageAlternates('/store',locale.code,policy,origin);items.push({url:new URL(localizedPath('/store',locale.code,policy.defaultLocale),origin).href,alternates:{languages:alternates.languages as Record<string,string>}});}
+  if(config.MASTERPIECES_RENDER_ENABLED==='true')try{const archive=await loadMasterpieces(locale.code);items.push({url:new URL(localizedPath('/masterpieces',locale.code,policy.defaultLocale),origin).href});for(const item of archive.items)items.push({url:new URL(item.publicAddress.canonicalPath,origin).href,alternates:{languages:Object.fromEntries(item.publicAddress.alternates.map(a=>[a.locale,new URL(a.path,origin).href]))}});}catch(error){if(!(error instanceof PublicApiError)||![404,503].includes(error.status))throw error;}
   // The public projection excludes drafts and unpublished works. Pin pagination to
   // its revision rather than silently mixing two catalogues during a publication.
   let page=1,catalogRevision:number|undefined;

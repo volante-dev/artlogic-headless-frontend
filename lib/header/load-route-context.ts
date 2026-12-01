@@ -1,3 +1,4 @@
+import {loadMasterpiecesLink} from '../masterpieces/server';
 import {hasRuntimeModule} from '../i18n/site-messages';
 import 'server-only';
 import {cache} from 'react';
@@ -20,6 +21,7 @@ export const loadHeaderRouteContext=cache(async():Promise<HeaderRouteSnapshot>=>
  const context=await headers(),path=context.get('x-site-path')??'/',section=context.get('x-site-section');
  const [site,presentationRead]=await Promise.all([loadSiteContent(),context.get('x-site-error')==='page'?Promise.resolve(null):loadPublicPresentation().catch(()=>null)]);
  const result:HeaderRouteSnapshot={version:1,requestId:randomUUID(),scope:'public',site,locale:site.locale,hrefKey:localizedPath(path,site.locale,site.policy.defaultLocale)+(context.get('x-site-query')??''),pageKey:'unknown',section:sections.includes(section as Section)?section as Section:null,immersive:false,status:'ready'};
+ result.masterpieces=loadMasterpiecesLink(site.locale,site.policy.defaultLocale);
  if(site.contentUnavailable){result.status='unavailable';return result;}
  const config=loadConfig();if(hasRuntimeModule(site.messages,site.locale,'store')&&context.get('x-site-language-unavailable')!=='1'&&(config.COMMERCE_ENABLED==='true'||config.COMMERCE_SERVICE_KEY))result.commerce=loadHeaderCommerce(site.locale);
  if(context.get('x-site-error')==='page'){result.status=context.get('x-site-page-status')==='404'?'not-found':'unavailable';return result;}
@@ -30,6 +32,7 @@ export const loadHeaderRouteContext=cache(async():Promise<HeaderRouteSnapshot>=>
   if(article){result.article={id:article.id,alternatePaths:article.alternatePaths};}
   if(['/legal','/terms','/privacy'].includes(path))result.pageKey='legal';
   result.immersive=presentation.pageKey==='home'&&(!presentation.sections.length||presentation.sections[0]?.type==='heroMedia'&&presentation.sections[0].variant==='immersive');
+  if(path==='/masterpieces'){result.pageKey='masterpieces';result.immersive=false;}
   if(path==='/link-in-bio'&&context.get('x-site-page-key')!=='galerist'||path==='/store'||path.startsWith('/store/')||['/legal','/terms','/privacy'].includes(path)){
    result.pageKey=path==='/link-in-bio'?'link-in-bio':path.startsWith('/store')?'store':'legal';result.immersive=false;result.hrefKey=localizedPath(path,site.locale,site.policy.defaultLocale)+(context.get('x-site-query')??'');delete result.pageIdentity;
   }

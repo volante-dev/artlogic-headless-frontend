@@ -4,7 +4,7 @@ import {useArtworkView} from "./ArtworkViewProvider";
 import {RattonArtworkInitialDocument} from "./ratton/RattonArtworkInitialDocument";
 import {useMediaDisplayContext} from '../../lib/media/MediaDisplayProvider';
 import {useContext,useId} from 'react';
-import type {ArtworkContent} from './ArtworkInformation';
+import {ArtworkInquiryLink,type ArtworkContent} from './ArtworkInformation';
 import {ArtworkHeadingContext} from './ArtworkHeadingContext';
 import {useSiteContent} from '../SiteContentProvider';
 import {localizedPath} from '../../lib/i18n/routes';
@@ -25,7 +25,7 @@ function GenericArtworkInitialDocument({content}:{content:ArtworkContent}){
   {art.media.map((media,index)=>{const attributes=artworkDocumentImage(media,mediaContext?.responsive);return <figure key={media.id}><img {...attributes} src={attributes.src} width={media.width} height={media.height} alt={media.alt??text.title??site.messages['artwork.imageAlt']} loading="lazy" fetchPriority={index===0?'high':undefined}/></figure>;})}
   {rich.description&&<section data-document-description>{rich.description}</section>}
   {rich.provenance&&<section data-document-provenance><h2>{site.messages["artwork.provenance"]}</h2>{rich.provenance}</section>}
-  <a href={localizedPath('/contact',content.locale,site.defaultLocale)+'?artwork='+art.id}>{site.messages['contact.artworkCta']}</a>
+  <ArtworkInquiryLink id={art.id} locale={content.locale}/>
   <ArtworkAvailability availableForSale={content.availableForSale} locale={content.locale}/>
  </article>;
 }

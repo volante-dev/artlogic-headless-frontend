@@ -33,7 +33,7 @@ export function ArtworkDialogShell({children,title,artworkRef,locale,publicAddre
    <span id={label} className={styles.srOnly}>{title??site.messages["gallery.presentation"]}</span>
    <div ref={controls} className={styles.controls} data-artwork-dialog-controls>
     <div className={styles.deferredControls}>{(artworkRef??navigation?.activeReference)&&<ArtworkLanguageSelector publicAddress={publicAddress} artworkRef={(artworkRef??navigation?.activeReference)!} locale={activeLocale}/>}</div>
-    <a role="button" href={localizedPath("/artworks",activeLocale,site.defaultLocale)} data-control-surface="light" className={styles.close} aria-disabled={closing||undefined} tabIndex={closing?-1:0} onClick={event=>{event.preventDefault();close();}} onKeyDown={event=>{if(event.key===" "){event.preventDefault();close();}}} autoFocus aria-label={site.messages["gallery.closeArtwork"]}>
+    <a role="button" href={localizedPath(navigation?.collection==="masterpieces"?"/masterpieces":"/artworks",activeLocale,site.defaultLocale)} data-control-surface="light" className={styles.close} aria-disabled={closing||undefined} tabIndex={closing?-1:0} onClick={event=>{event.preventDefault();close();}} onKeyDown={event=>{if(event.key===" "){event.preventDefault();close();}}} autoFocus aria-label={site.messages["gallery.closeArtwork"]}>
      <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.25" fill="none" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
     </a>
    </div>

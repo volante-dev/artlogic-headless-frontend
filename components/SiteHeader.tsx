@@ -5,6 +5,7 @@ import type {NavigationProjection} from "../lib/navigation/types";
 import type {PublicPresentation} from "../lib/presentation/types";
 import{useEditorialSurface}from"./editorial/immersive/EditorialInteractionProvider";
 import {Suspense,useEffect,useLayoutEffect,useRef,useState,useSyncExternalStore,type CSSProperties} from "react";
+import {MasterpiecesHeaderBoundary} from "./header/MasterpiecesHeaderBoundary";
 import {HeaderCommerceBoundary} from "./header/HeaderCommerceBoundary";
 import type {HeaderCommerceAvailability} from "../lib/header/navigation-state";
 import {HeaderLink} from "./header/HeaderLink";
@@ -16,10 +17,10 @@ import {useSiteLocale} from "./SiteLocaleBoundary";
 const compactQuery="(max-width:1099px)";
 const subscribeCompact=(notify:()=>void)=>{const query=matchMedia(compactQuery);query.addEventListener("change",notify);return ()=>query.removeEventListener("change",notify);};
 const readCompact=()=>matchMedia(compactQuery).matches;
-export interface SiteHeaderProps{commerce?:Promise<HeaderCommerceAvailability>;storeHref?:string;storeActive?:boolean;navigation?:NavigationProjection;languageCount?:number;galeristNavigation?:PublicPresentation["galeristNavigation"];galeristActive?:boolean;siteName:string;locale:string;defaultLocale:string;messages:SiteMessages;section:Section|null;languageControl?:React.ReactNode;logo?:React.ReactNode;whiteLogo?:React.ReactNode;immersive?:boolean}
-export function SiteHeader({commerce,storeHref,storeActive=false,navigation,languageCount=2,galeristActive=false,siteName,locale:initialLocale,defaultLocale,messages:initialMessages,section,languageControl,logo,whiteLogo,immersive=false}:SiteHeaderProps){
+export interface SiteHeaderProps{masterpieces?:Promise<{href:string;label:string}|null>;masterpiecesActive?:boolean;commerce?:Promise<HeaderCommerceAvailability>;storeHref?:string;storeActive?:boolean;navigation?:NavigationProjection;languageCount?:number;galeristNavigation?:PublicPresentation["galeristNavigation"];galeristActive?:boolean;siteName:string;locale:string;defaultLocale:string;messages:SiteMessages;section:Section|null;languageControl?:React.ReactNode;logo?:React.ReactNode;whiteLogo?:React.ReactNode;immersive?:boolean}
+export function SiteHeader({masterpieces,masterpiecesActive=false,commerce,storeHref,storeActive=false,navigation,languageCount=2,galeristActive=false,siteName,locale:initialLocale,defaultLocale,messages:initialMessages,section,languageControl,logo,whiteLogo,immersive=false}:SiteHeaderProps){
   const site=useSiteContent(),dynamic=useSiteLocale(),locale=dynamic?site.locale:initialLocale,messages=dynamic?site.messages:initialMessages;
-  const menu=dynamic?.translation?.navigation??navigation,links=menu?.items??[],hasCompactContent=links.length>0||Boolean(storeHref||commerce)||languageCount>1;
+  const menu=dynamic?.translation?.navigation??navigation,links=menu?.items??[],hasCompactContent=links.length>0||Boolean(storeHref||commerce||masterpieces)||languageCount>1;
   const compact=useSyncExternalStore(subscribeCompact,readCompact,()=>false);
   const [phase,setPhase]=useState<"closed"|"open"|"closing">("closed");
   const header=useRef<HTMLElement>(null),frame=useRef<HTMLDivElement>(null),button=useRef<HTMLButtonElement>(null),controls=useRef<HTMLDivElement>(null);
@@ -84,7 +85,7 @@ export function SiteHeader({commerce,storeHref,storeActive=false,navigation,lang
         <span className={styles.menuIcon} data-menu-icon aria-hidden="true"><span/><span/></span>
       </button>}
       <div ref={controls} id="site-navigation" className={styles.controls} inert={compact&&!open||undefined} aria-hidden={compact&&!open||undefined}>
-        {(links.length>0||storeHref||commerce)&&<nav aria-label={messages["header.navigationLabel"]}><ul className={styles.links}>{links.map((item,index)=><li key={item.pageKey} data-menu-content style={{"--menu-item":index} as CSSProperties}><HeaderLink href={item.href} onAccepted={navigate} aria-current={(item.pageKey==="galerist"?galeristActive:section===item.pageKey)?"page":undefined}>{item.pageKey==="galerist"?item.name:messages[`nav.${item.pageKey}`]}</HeaderLink></li>)}{commerce?<Suspense fallback={null}><HeaderCommerceBoundary availability={commerce} render={value=>value.storeAvailable?storeEntry:null}/></Suspense>:storeHref&&storeEntry}</ul></nav>}
+        {(links.length>0||storeHref||commerce||masterpieces)&&<nav aria-label={messages["header.navigationLabel"]}><ul className={styles.links}>{links.map((item,index)=><li key={item.pageKey} data-menu-content style={{"--menu-item":index} as CSSProperties}><HeaderLink href={item.href} onAccepted={navigate} aria-current={(item.pageKey==="galerist"?galeristActive:section===item.pageKey)?"page":undefined}>{item.pageKey==="galerist"?item.name:messages[`nav.${item.pageKey}`]}</HeaderLink></li>)}{masterpieces&&<Suspense fallback={null}><MasterpiecesHeaderBoundary link={masterpieces} render={link=><li data-menu-content><HeaderLink href={link.href} onAccepted={navigate} aria-current={masterpiecesActive?"page":undefined}>{link.label}</HeaderLink></li>}/></Suspense>}{commerce?<Suspense fallback={null}><HeaderCommerceBoundary availability={commerce} render={value=>value.storeAvailable?storeEntry:null}/></Suspense>:storeHref&&storeEntry}</ul></nav>}
         <div className={styles.languageSlot} data-menu-content onClick={event=>{if(open&&(event.target as Element).closest("a"))close();}}>{languageControl}</div>
       </div>
     </div>
