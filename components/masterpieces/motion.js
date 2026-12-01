@@ -253,10 +253,10 @@ export function mountMasterpiecesMotion(
       const setProgress = gsap.quickSetter(progress, "scaleY");
       let maxScroll=0;
       const markers = [];
-      let nextMarker = 0;
+      let initialized = false;
       const retreat = !quiet ? ScrollTrigger.getById(retreatId) : null;
       let arrival = null;
-      if (retreat && chapters[0].dataset.yearReached !== "true") {
+      if (retreat) {
         const element = document.createElement("span");
         element.className = "chronicle-arrival";
         element.setAttribute("aria-hidden", "true");
@@ -309,6 +309,21 @@ export function mountMasterpiecesMotion(
           : -index.offsetHeight;
         axis.style.top = top + "px";
         axis.style.left = node.left + node.width / 2 - frame.left - 0.5 + "px";
+        // Mobile images and copy stack vertically. Anchor the rail to the last
+        // actual card, not a stale scroll range measured before its media loaded.
+        const lastCard = [...root.querySelectorAll(".memory-object")].at(-1);
+        if (innerWidth <= 700 && lastCard) {
+          let bottom = lastCard.offsetHeight, element = lastCard;
+          while (element && element !== axis.parentElement) {
+            bottom += element.offsetTop;
+            element = element.offsetParent;
+          }
+          axis.style.height = Math.max(0, bottom - top) + "px";
+          axis.style.bottom = "auto";
+        } else {
+          axis.style.removeProperty("height");
+          axis.style.removeProperty("bottom");
+        }
         track.style.top = node.top + node.height / 2 - frame.top - top + "px";
         if (arrival) {
           arrival.mobile = innerWidth <= 700;
@@ -340,13 +355,11 @@ export function mountMasterpiecesMotion(
             arrival.path.style.strokeDasharray = String(arrival.length);
           }
           arrival.start = retreat.start + (retreat.end - retreat.start) * 0.7;
-          // Extend the draw again, retaining the same start and circle handoff.
-          arrival.end = retreat.end + (retreat.end - retreat.start) * 0.9;
+          arrival.end = node.top + node.height / 2 + scrollY - innerHeight * 0.68;
         }
       }
       function updateArrival() {
-        if (!arrival || (arrival.arrived && arrival.fade.progress() === 1))
-          return;
+        if (!arrival) return;
         const head = innerHeight * 0.68;
         const rect = drawings[0].node.getBoundingClientRect();
         const anchor = arrival.arrived ? rect.top + rect.height / 2 : head;
@@ -377,48 +390,39 @@ export function mountMasterpiecesMotion(
           rect = axis.getBoundingClientRect();
         const last=drawings[drawings.length-1].node.getBoundingClientRect();
         setProgress(masterpiecesRailProgress({top:rect.top,height:rect.height,lastMarker:last.top+last.height/2,viewport:innerHeight,scroll:scrollY,maxScroll}));
-        while (nextMarker < markers.length) {
-          const marker = markers[nextMarker];
-          if (marker.chapter.dataset.yearReached === "true") {
-            nextMarker++;
-            continue;
-          }
+        let active = -1;
+        markers.forEach((marker, index) => {
           const r = marker.node.getBoundingClientRect();
-          if (r.top + r.height / 2 > head) break;
-          marker.reach();
-          nextMarker++;
-        }
+          const reached = r.top + r.height / 2 <= head;
+          marker.setReached(reached, !initialized);
+          if (reached) active = index;
+        });
+        yearLinks.forEach((link, index) => {
+          if (index === active) link.setAttribute("aria-current", "location");
+          else link.removeAttribute("aria-current");
+        });
+        initialized = true;
         updateArrival();
       }
       chapters.forEach((chapter, i) => {
-        const { heading, strokes, node, arc, ink } = drawings[i];
+        const { strokes, node, arc, ink } = drawings[i];
         const arcLength = arc.getTotalLength();
         gsap.set(arc, {
           strokeDasharray: arcLength,
           strokeDashoffset: arcLength,
         });
         gsap.set(ink, { scale: 0, svgOrigin: "16 16" });
-        const mark = () =>
-          yearLinks.forEach((link) => {
-            if (link.hash === "#" + chapter.id)
-              link.setAttribute("aria-current", "location");
-            else link.removeAttribute("aria-current");
-          });
-        ScrollTrigger.create({
-          trigger: chapter,
-          start: "top 45%",
-          end: "bottom 45%",
-          onEnter: mark,
-          onEnterBack: mark,
-        });
         const sequence = quiet
           ? null
           : gsap
               .timeline({
                 paused: true,
                 defaults: { ease: "power3.out" },
-                onStart: () => {
-                  chapter.dataset.yearState = "writing";
+                onUpdate: function () {
+                  chapter.dataset.yearState = this.progress() === 0 ? "waiting" : this.progress() === 1 ? "complete" : this.reversed() ? "erasing" : "writing";
+                },
+                onReverseComplete: () => {
+                  chapter.dataset.yearState = "waiting";
                 },
                 onComplete: () => {
                   chapter.dataset.yearState = "complete";
@@ -473,52 +477,38 @@ export function mountMasterpiecesMotion(
           );
           penTime += duration + 0.035;
         });
-        if (!quiet)
-          gsap.from(chapter.querySelector(".memory-object"), {
-            y: 20,
-            opacity: 0,
-            duration: 0.7,
-            ease: "power3.out",
-            clearProps: "transform",
-            scrollTrigger: {
-              trigger: chapter.querySelector(".memory-object"),
-              start: "top 94%",
-              once: true,
-            },
+        if (!quiet) chapter.querySelectorAll(".memory-object").forEach(card => {
+          gsap.fromTo(card, {y: 20, opacity: 0}, {
+            y: 0, opacity: 1, duration: 0.7, ease: "power3.out",
+            scrollTrigger: {trigger: card, start: "top 94%", toggleActions: "play none none reverse"},
           });
-        function reach() {
-          if (chapter.dataset.yearReached === "true") return;
+        });
+        let reachedState;
+        function setReached(reached, immediate) {
+          if (reachedState === reached) return;
+          reachedState = reached;
+          chapter.dataset.yearReached = String(reached);
+          yearLinks.find(link => link.hash === "#" + chapter.id)?.classList.toggle("is-reached", reached);
           if (i === 0 && arrival) {
-            arrival.arrived = true;
+            arrival.arrived = reached;
             arrival.dot.style.opacity = "0";
-            gsap.set(ink, { scale: 4 / 6.8, svgOrigin: "16 16" });
-            arrival.fade.play();
+            if (immediate) arrival.fade.progress(reached ? 1 : 0).pause();
+            else if (reached) arrival.fade.play();
+            else arrival.fade.reverse();
           }
-          chapter.dataset.yearReached = "true";
-          yearLinks
-            .find((link) => link.hash === "#" + chapter.id)
-            ?.classList.add("is-reached");
           if (quiet) {
-            gsap.set(arc, { strokeDashoffset: 0 });
-            gsap.set(ink, { scale: 1, svgOrigin: "16 16" });
+            gsap.set(arc, {strokeDashoffset: reached ? 0 : arcLength});
+            gsap.set(ink, {scale: reached ? 1 : 0, svgOrigin: "16 16"});
             chapter.dataset.yearState = "complete";
-          } else if (
-            heading.getBoundingClientRect().bottom < index.offsetHeight
-          ) {
-            sequence.progress(1);
-            chapter.dataset.yearState = "complete";
-          } else sequence.play();
+          } else if (immediate) {
+            sequence.progress(reached ? 1 : 0).pause();
+            chapter.dataset.yearState = reached ? "complete" : "waiting";
+          } else if (reached) sequence.play();
+          else sequence.reverse();
         }
         chapter.dataset.yearState = "waiting";
-        if (chapter.dataset.yearReached === "true") {
-          if (sequence) sequence.progress(1);
-          else {
-            gsap.set(arc, { strokeDashoffset: 0 });
-            gsap.set(ink, { scale: 1, svgOrigin: "16 16" });
-          }
-          chapter.dataset.yearState = "complete";
-        }
-        markers.push({ chapter, node, reach });
+        markers.push({chapter, node, setReached});
+
       });
       alignRail();
       ScrollTrigger.create({
@@ -537,16 +527,34 @@ export function mountMasterpiecesMotion(
         arrival?.element.remove();
         axis.style.removeProperty("top");
         axis.style.removeProperty("left");
+        axis.style.removeProperty("height");
+        axis.style.removeProperty("bottom");
+        drawings.forEach((_drawing, index) => {
+          delete chapters[index].dataset.yearReached;
+          delete chapters[index].dataset.yearState;
+          yearLinks[index]?.classList.remove("is-reached");
+        });
         track.style.removeProperty("top");
       };
     },
   );
-  let alive = true;
+  let alive = true, refreshFrame = 0;
+  const chronicle = root.querySelector(".chronicle");
+  let width = chronicle.offsetWidth, height = chronicle.offsetHeight;
+  const resize = new ResizeObserver(() => {
+    if (width === chronicle.offsetWidth && height === chronicle.offsetHeight) return;
+    width = chronicle.offsetWidth; height = chronicle.offsetHeight;
+    cancelAnimationFrame(refreshFrame);
+    refreshFrame = requestAnimationFrame(() => { if (alive) ScrollTrigger.refresh(); });
+  });
+  resize.observe(chronicle);
   document.fonts.ready.then(() => {
     if (alive) ScrollTrigger.refresh();
   });
   return () => {
     alive = false;
+    resize.disconnect();
+    cancelAnimationFrame(refreshFrame);
     navigationTween?.kill();
     inputMedia.revert();
     mm.revert();

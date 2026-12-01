@@ -1,11 +1,11 @@
 /** Gesture-only ceiling. Keyboard, history, anchors and browser zoom stay native. */
-export const masterpiecesScrollSpeed = viewport => Math.max(280, Math.min(520, viewport * 0.45));
+export const masterpiecesScrollSpeed = viewport => Math.max(480, Math.min(1100, viewport * 0.95));
 export function masterpiecesScrollStep(remaining, elapsedMs, viewport) {
   const seconds = Math.max(0, Math.min(50, elapsedMs)) / 1000;
   return Math.sign(remaining) * Math.min(
     Math.abs(remaining),
     masterpiecesScrollSpeed(viewport) * seconds,
-    Math.abs(remaining) * (1 - Math.exp(-seconds / 0.1)),
+    Math.abs(remaining) * (1 - Math.exp(-seconds / 0.13)),
   );
 }
 export function mountMasterpiecesScroll(root, gsap, Observer, onIntent) {
@@ -25,7 +25,7 @@ export function mountMasterpiecesScroll(root, gsap, Observer, onIntent) {
     target = position = lastWritten = scrollY;
   }
   function blocked() {
-    return document.hidden || !root.isConnected || root.closest('[inert]') ||
+    return document.hidden || !root.isConnected || !(root.checkVisibility ? root.checkVisibility() : root.getClientRects().length) || root.closest('[inert]') ||
       getComputedStyle(document.documentElement).overflowY === 'hidden';
   }
   function tick() {
@@ -46,7 +46,7 @@ export function mountMasterpiecesScroll(root, gsap, Observer, onIntent) {
     const current = scrollY, remaining = running ? target - current : 0;
     // Reversing a gesture responds immediately; never queue whole pages of momentum.
     const next = remaining && Math.sign(remaining) !== Math.sign(delta) ? delta : remaining + delta;
-    const buffer = innerHeight * 0.6;
+    const buffer = innerHeight * 0.3;
     const limit = Math.max(0, document.documentElement.scrollHeight - innerHeight);
     target = Math.max(0, Math.min(limit, current + Math.max(-buffer, Math.min(buffer, next))));
     position = lastWritten = current;
@@ -57,17 +57,18 @@ export function mountMasterpiecesScroll(root, gsap, Observer, onIntent) {
     }
   }
   const observer = Observer.create({
-    target: root,
+    target: document,
+    capture: true,
     type: 'wheel,touch',
     preventDefault: true,
     allowClicks: true,
     debounce: false,
     dragMinimum: 6,
     ignoreCheck(event) {
-      const skip = event.ctrlKey || event.metaKey || event.touches?.length > 1 ||
+      const horizontalYear = event.type === 'wheel' && Math.abs(event.deltaY) < 1 && event.target.closest?.('.index-years');
+      const skip = horizontalYear || event.ctrlKey || event.metaKey || event.touches?.length > 1 ||
         (window.visualViewport?.scale ?? 1) > 1.01 || blocked() ||
-        !root.contains(event.target) || event.target.closest?.('input,textarea,select,[contenteditable="true"]') ||
-        event.type === 'wheel' && Math.abs(event.deltaX) > Math.abs(event.deltaY);
+        event.target.closest?.('input,textarea,select,[contenteditable="true"],[role="dialog"],[data-artwork-dialog-shell]');
       if (skip) stop();
       return Boolean(skip);
     },
@@ -76,7 +77,7 @@ export function mountMasterpiecesScroll(root, gsap, Observer, onIntent) {
       add(self.deltaY * (self.event.type === 'wheel' ? 1 : -1));
     },
   });
-  root.addEventListener('pointerdown', stop, true);
+  document.addEventListener('pointerdown', stop, true);
   window.addEventListener('keydown', stop, true);
   document.addEventListener('visibilitychange', stop);
   return {stop, destroy() {
@@ -84,7 +85,7 @@ export function mountMasterpiecesScroll(root, gsap, Observer, onIntent) {
     observer.kill();
     window.visualViewport?.removeEventListener('resize', syncZoom);
     root.style.touchAction = originalTouchAction;
-    root.removeEventListener('pointerdown', stop, true);
+    document.removeEventListener('pointerdown', stop, true);
     window.removeEventListener('keydown', stop, true);
     document.removeEventListener('visibilitychange', stop);
   }};

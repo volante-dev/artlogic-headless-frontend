@@ -5,7 +5,7 @@ test.skip(!file,'Requires isolated Masterpieces gallery fixture');
 async function open(page:Page){
  const fixture=JSON.parse(readFileSync(file!,'utf8')).sites[0];
  await page.goto(fixture.siteOrigin+'/masterpieces');
- await page.locator('[data-masterpieces] .node-drawing').first().waitFor({state:'attached'});
+ await page.locator('[data-masterpieces]:visible .node-drawing').first().waitFor({state:'attached'});
  await page.getByRole('button',{name:'Compris',exact:true}).click();
 }
 async function startSamples(page:Page){
@@ -21,16 +21,18 @@ async function result(page:Page,ceiling:number){
  const distance=samples.at(-1)!.y-samples[0]!.y;
  expect(distance).toBeGreaterThan(100);expect(distance).toBeLessThan(700);
  for(let i=1;i<samples.length;i++){
-  const dt=samples[i]!.t-samples[i-1]!.t,dy=samples[i]!.y-samples[i-1]!.y;
+  // GSAP's ticker may write immediately after the sampler in the same frame.
+  // Attribute that step to either adjacent frame interval, rather than a shorter following frame.
+  const dt=Math.max(samples[i]!.t-samples[i-1]!.t,i>1?samples[i-1]!.t-samples[i-2]!.t:0),dy=samples[i]!.y-samples[i-1]!.y;
   expect(Math.abs(dy)).toBeLessThanOrEqual(ceiling*dt/1000+3);
  }
  return distance;
 }
 test('caps a large desktop wheel gesture and keeps reversal, zoom and keyboard native',async({page})=>{
  await page.setViewportSize({width:1440,height:1000});await open(page);
- await page.mouse.move(1000,600);await startSamples(page);await page.mouse.wheel(0,8000);await result(page,450);
+ await page.mouse.move(1000,600);await startSamples(page);await page.mouse.wheel(0,8000);await result(page,950);
  const before=await page.evaluate(()=>scrollY);await page.mouse.wheel(0,-2000);await expect.poll(()=>page.evaluate(()=>scrollY)).toBeLessThan(before-50);
- expect(await page.locator('[data-masterpieces]').evaluate(root=>{
+ expect(await page.locator('[data-masterpieces]:visible').evaluate(root=>{
   const event=new WheelEvent('wheel',{deltaY:100,ctrlKey:true,cancelable:true,bubbles:true});root.dispatchEvent(event);return event.defaultPrevented;
  })).toBe(false);
  await page.keyboard.press('End');await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(2000);
@@ -44,14 +46,22 @@ test('caps a fast real touch swipe and preserves the timeline link',async({brows
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:200,y:700}]});
   await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:200,y:80}]});
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-  await result(page,379.8);
+  await result(page,801.8);
   await page.keyboard.press('Home');await expect.poll(()=>page.evaluate(()=>scrollY)).toBeLessThan(2);
   await page.getByRole('link',{name:'Remonter le temps',exact:true}).tap();
-  await expect(page.locator('[data-masterpieces] .memory-chapter').first()).toHaveAttribute('data-year-reached','true');
+  await expect(page.locator('[data-masterpieces]:visible .memory-chapter').first()).toHaveAttribute('data-year-reached','true');
  }finally{await context.close();}
+});
+test('caps header and diagonal trackpad gestures without a long queued tail',async({page})=>{
+ await page.setViewportSize({width:1440,height:1000});await open(page);
+ await page.mouse.move(300,40);await startSamples(page);await page.mouse.wheel(0,8000);await result(page,950);
+ expect(await page.evaluate(()=>scrollY)).toBeLessThan(305);
+ await page.keyboard.press('Home');await expect.poll(()=>page.evaluate(()=>scrollY)).toBeLessThan(2);
+ await page.mouse.move(1000,600);await startSamples(page);await page.mouse.wheel(9000,8000);await result(page,950);
+ expect(await page.evaluate(()=>scrollY)).toBeLessThan(305);
 });
 test('leaves reduced-motion scrolling native',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width:1440,height:1000});await open(page);
- expect(await page.locator('[data-masterpieces]').evaluate(n=>n.style.touchAction)).toBe('');
+ expect(await page.locator('[data-masterpieces]:visible').evaluate(n=>n.style.touchAction)).toBe('');
  await page.mouse.move(1000,600);await page.mouse.wheel(0,2000);await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(1500);
 });
