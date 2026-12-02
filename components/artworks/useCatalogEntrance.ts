@@ -30,7 +30,7 @@ export function useCatalogEntrance(root:RefObject<HTMLElement|null>){
    const finish=(card:HTMLElement,animate=true)=>{
     if(!alive)return;
     if(seen.current.has(card))return;seen.current.add(card);observer.unobserve(card);
-    context.add(()=>{if(animate)gsap.to(card,{opacity:1,x:0,y:0,duration:desktop?0.55:0.4,delay:desktop?(ranks.get(card)??0)*.12:0,ease:"power3.out",clearProps:"opacity,transform"});else gsap.set(card,{clearProps:"opacity,transform"});});
+    context.add(()=>{if(animate)gsap.to(card,{opacity:1,x:0,y:0,...(!desktop?{scale:1}:{}),duration:desktop?0.55:0.65,delay:desktop?(ranks.get(card)??0)*.12:0,ease:desktop?"power3.out":"power2.out",clearProps:"opacity,transform"});else gsap.set(card,{clearProps:"opacity,transform"});});
    };
    const reveal=(card:HTMLElement)=>{
     if(!alive||seen.current.has(card)||pending.has(card))return;
@@ -56,7 +56,7 @@ export function useCatalogEntrance(root:RefObject<HTMLElement|null>){
      if(tracked.has(card))continue;tracked.add(card);preload.observe(card);
      if(!motion){seen.current.add(card);continue;}
      if(seen.current.has(card))continue;if(card.getBoundingClientRect().bottom<0){seen.current.add(card);continue;}
-     gsap.set(card,{opacity:0,y:desktop?24:12});observer.observe(card);
+     gsap.set(card,{opacity:0,y:desktop?24:28,...(!desktop?{scale:0.97}:{})});observer.observe(card);
     }
    });
    let width=list.clientWidth;const resize=new ResizeObserver(()=>{const next=list.clientWidth;if(next!==width){width=next;scan();}});resize.observe(list);
