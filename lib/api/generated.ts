@@ -5775,6 +5775,8 @@ export interface components {
             warnings: string[];
             /** @description feed_data.generated from the first artwork feed page, preserved without timezone conversion. Null when unavailable. On the list, from the latest successful import. */
             sourceGeneratedAt?: string | null;
+            /** @description Optional detail-only report, version 1. Its absence on an older API does not prevent reading the run. Withdrawals are historical; visibility and section references reflect the time of consultation. */
+            report?: components["schemas"]["SyncReport"];
         };
         SyncRunPage: {
             items: components["schemas"]["SyncRun"][];
@@ -5974,6 +5976,31 @@ export interface components {
             artwork: components["schemas"]["AdminArtwork"];
             catalogRevision: number;
             changed: boolean;
+        };
+        SyncReport: {
+            /** @enum {integer} */
+            version: 1;
+            withdrawnTotal: number;
+            /** @description First 100 withdrawn artworks, ordered by source ID. withdrawnTotal includes all withdrawals. */
+            withdrawnArtworks: {
+                /** Format: uuid */
+                id: string;
+                sourceId: string;
+                title: string | null;
+                publicVisible: boolean;
+            }[];
+            /** @description Current draft and published selections referencing artworks withdrawn by this run that are still unavailable publicly. Null when the presentation module is absent. */
+            sections: {
+                /** @enum {string} */
+                scope: "published" | "draft";
+                pageKey: string;
+                sectionId: string;
+                heading: string | null;
+                hidden: boolean;
+                withdrawnArtworkIds: string[];
+                selectedCount: number;
+                visibleCount: number;
+            }[] | null;
         };
         EditorialRichText: {
             /** @constant */
@@ -72610,4 +72637,4 @@ export interface operations {
     };
 }
 
-export const sourceSha256 = "09b924e883c07b1414616e58448ccab8c42fc4a87a8cadfa5e3ca113d0caf03b";
+export const sourceSha256 = "14441eb3f1097366c26ec9328cfec67dd4bd22a5f2822e21731b8aac177aa7fc";
