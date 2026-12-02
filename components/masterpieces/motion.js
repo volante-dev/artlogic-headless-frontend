@@ -443,7 +443,7 @@ export function mountMasterpiecesMotion(
                 },
                 0,
               );
-        let penTime = 0.3;
+        let penTime = 0.12;
         strokes.forEach(({ path, nib }) => {
           const length = path.getTotalLength();
           gsap.set(path, {
@@ -453,7 +453,7 @@ export function mountMasterpiecesMotion(
           });
           gsap.set(nib, { opacity: 0 });
           if (quiet) return;
-          const duration = gsap.utils.clamp(0.14, 0.58, length / 380);
+          const duration = gsap.utils.clamp(0.11, 0.46, length / 480);
           sequence.to(
             path,
             {
@@ -475,7 +475,7 @@ export function mountMasterpiecesMotion(
             },
             penTime,
           );
-          penTime += duration + 0.035;
+          penTime += duration + 0.025;
         });
         if (!quiet) chapter.querySelectorAll(".memory-object").forEach(card => {
           gsap.fromTo(card, {y: 20, opacity: 0}, {
