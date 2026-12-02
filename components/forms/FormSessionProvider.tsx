@@ -20,7 +20,7 @@ export function FormSessionsProvider({children}:{children:ReactNode}){const[stor
 interface Runtime{updateExpertise:(change:Partial<ExpertiseTabDraft>)=>void;uploads:FormUploadStore|null;entry:FormSessionEntry;inert:boolean;locale:string;notice:string|null;submit:()=>void;recover:()=>void;restart:()=>void;step:(index:number)=>void}
 const Context=createContext<Runtime|null>(null);
 export function useFormSession(){const value=useContext(Context);if(!value)throw new Error("form_session_provider_missing");return value;}
-export function FormSessionProvider({formId,placement,locale,mode="live",inquiryArtwork,children}:{formId:string;placement:components["schemas"]["FormsPlacement"];locale:string;mode?:FormExecutionMode;inquiryArtwork?:Pick<PublicContactArtwork,'title'|'artist'>;children:ReactNode}){
+export function FormSessionProvider({formId,placement,locale,mode="live",inquiryArtwork,children}:{formId:string;placement:components["schemas"]["FormsPlacement"];locale:string;mode?:FormExecutionMode;inquiryArtwork?:Pick<PublicContactArtwork,'title'|'artist'|'inquiryCopy'|'stockNumber'>;children:ReactNode}){
  const text=useRuntimeText();
  const {messages}=useSiteContent(),available=hasRuntimeModule(messages,locale,'forms'),contact=placement.ownerType==='artwork'||placement.ownerType==='page'&&placement.ownerId==='contact';
  const inherited=useContext(StoreContext),[local]=useState(createFormSessionStore),store=inherited??local,key=formTabKey(formId,placement),inert=useFormExecutionMode(mode)==="inert",entry=useSyncExternalStore(store.subscribe,()=>store.get(key),store.server);

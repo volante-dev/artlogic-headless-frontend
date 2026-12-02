@@ -29,3 +29,15 @@ describe('artwork inquiry defaults and tab-scoped identity',()=>{
   expect(readContactIdentity({getItem:()=>'{broken'})).toBeNull();expect(readContactIdentity({getItem:()=>JSON.stringify({email:'invalid',name:'Someone'})})).toBeNull();
  });
 });
+
+it.each(['fr','en'])('includes the Artlogic stock number in the %s subject and body without replacing entered answers',locale=>{
+ const messages=legacyRuntimeMessages(initialMessages(locale),locale),copy=artworkInquiryCopy({...artwork,stockNumber:'LR0123'},locale,'Sujet',messages);
+ expect(copy.subject).toContain('Figure de reliquaire (LR0123)');expect(copy.message).toContain('Figure de reliquaire (LR0123) (Gabon)');
+ const doc=createFormTemplate('contact',['fr','en']),subject=doc.fields[2]!,message=doc.fields[3]!;
+ const answers={[subject.id]:'Mon sujet',[message.id]:'Mon message'};
+ expect(prefillContactAnswers(doc,answers,null,{...artwork,stockNumber:'LR0123'},locale,'Sujet',messages)).toEqual(answers);
+ expect(artworkInquiryCopy({...artwork,stockNumber:null},locale,'Sujet',messages)).toEqual(artworkInquiryCopy(artwork,locale,'Sujet',messages));
+ expect(artworkInquiryCopy({...artwork,title:'x'.repeat(300),stockNumber:'LR0123'},locale,'Sujet',messages).subject).toMatch(/\(LR0123\)$/);
+ const inquiryCopy={subject:'Objet similaire',message:'Mon texte éditorial'};
+ expect(artworkInquiryCopy({...artwork,stockNumber:'LR0123',inquiryCopy},locale,'Sujet',messages)).toEqual(inquiryCopy);
+});

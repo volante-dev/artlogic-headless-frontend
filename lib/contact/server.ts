@@ -2,6 +2,7 @@ import "server-only";
 import {randomUUID} from "node:crypto";
 import {loadConfig,stringValue,numberValue} from "../config/env";
 import {privateHeaders,uuidPattern} from "../api/client";
+import {readArtworkStockNumber} from "./stock-reference";
 import {visitorIp} from "./network-context";
 import {acceptsPublicOrigin} from "./public-origin";
 import type {ContactConfiguration} from "./types";
@@ -45,5 +46,8 @@ export async function relayContact(request:Request,path:"inquiries"|"receipt"){
 
 export async function readContactArtwork(id:string,locale:string,defaultLocale:string,untitled:string){
  if(!isContactArtworkId(id))return null;
- try{const {getGalleryExperience}=await import("../artworks/server");return contactArtworkFromExperience(await getGalleryExperience(id,locale),untitled,defaultLocale);}catch{return null;}
+ try{const {getGalleryExperience}=await import("../artworks/server"),c=loadConfig();
+  const [experience,stockNumber]=await Promise.all([getGalleryExperience(id,locale),readArtworkStockNumber({id,backendUrl:stringValue(c,"BACKEND_URL"),key:stringValue(c,"CONTACT_SERVICE_KEY"),timeoutMs:numberValue(c,"REQUEST_TIMEOUT_MS")})]);
+  return {...contactArtworkFromExperience(experience,untitled,defaultLocale),...(stockNumber?{stockNumber}:{})};
+ }catch{return null;}
 }
