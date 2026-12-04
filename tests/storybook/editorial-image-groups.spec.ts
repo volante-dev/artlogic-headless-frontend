@@ -14,3 +14,32 @@ test('long captions remain keyboard-scrollable without advancing the immersive v
 
 for(const width of [390,1980])test('classic portrait media and every block stay bounded at '+width,async({page})=>{await page.setViewportSize({width,height:700});await page.goto('/iframe.html?id=editorial-image-groups-reader--classic-portraits&viewMode=story');const groups=page.locator('[data-editorial-image-group]');await expect(groups).toHaveCount(2);await expect(groups.first()).toHaveAttribute('data-layout',width<900?'mobile':'desktop');const measurements=await groups.first().evaluate(group=>{const parent=group.parentElement!,header=parent.closest('[data-editorial-layout]')?.querySelector('header');return{available:innerHeight-(header?.getBoundingClientRect().height??0),widths:Array.from(parent.children).map(n=>n.getBoundingClientRect().width),heights:Array.from(parent.querySelectorAll('[data-editorial-media-viewport], [data-editorial-media-viewport] img')).map(n=>n.getBoundingClientRect().height)};});for(const w of measurements.widths)expect(w).toBeLessThanOrEqual(1440);for(const h of measurements.heights)expect(h).toBeLessThanOrEqual(measurements.available*.8+2);});
 for(const width of [390,1440])test('immersive media and carousel fill the useful screen at '+width,async({page})=>{await page.emulateMedia({reducedMotion:'reduce'});await page.setViewportSize({width,height:900});await page.goto('/iframe.html?id=editorial-article--controlled-immersive&viewMode=story');const reader=page.locator('[data-editorial-immersive=true]');await expect(reader).toBeVisible();const steps=reader.getByRole('navigation',{name:'Parcours de lecture'}).getByRole('button');for(const index of [2,4]){await steps.nth(index).click();await expect(reader).toHaveAttribute('data-reader-state','ready');const geometry=await reader.evaluate(element=>{const r=element.getBoundingClientRect(),v=element.querySelector('[data-state=active] [data-editorial-media-viewport]')!.getBoundingClientRect();return{dx:v.x-r.x,dy:v.y-r.y,dw:v.width-r.width,dh:v.height-r.height};});expect(Math.abs(geometry.dx)+Math.abs(geometry.dy)+Math.abs(geometry.dw)+Math.abs(geometry.dh)).toBeLessThan(2);}});
+
+for(const width of [390,1440])test('classic contain keeps full photographs and frameless zoom at '+width,async({page})=>{
+ await page.setViewportSize({width,height:900});
+ await page.goto('/iframe.html?id=editorial-image-groups-reader--classic-contain&viewMode=story&globals=locale:fr');
+ const reader=page.locator('[data-editorial-document]');
+ await expect(reader).toBeVisible();
+ const frames=reader.locator('[data-editorial-media-viewport]:has(img)');
+ if(width===1440){await page.waitForTimeout(11000);await expect(reader.getByRole('alert')).toHaveCount(0);}
+ await expect(frames.first()).toBeVisible();
+ for(const frame of await frames.all()){
+  await expect(frame).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  await expect(frame.locator('img')).toHaveCSS('object-fit','contain');
+ }
+ const zoom=reader.locator('[data-editorial-image-group]').first().locator('[data-editorial-image-zoom]').first();
+ await zoom.scrollIntoViewIfNeeded();
+ await expect(zoom).toBeEnabled();
+ await expect(zoom).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+ await expect(zoom).toHaveCSS('color','rgb(255, 255, 255)');
+ await expect(zoom).toHaveCSS('box-shadow','none');
+ await expect(zoom.locator('svg')).toHaveCSS('filter',/drop-shadow/);
+ await expect(zoom.locator('circle')).toHaveCount(0);
+ await zoom.click();
+ const dialog=page.getByRole('dialog');
+ await expect(dialog).toBeVisible();
+ await expect(dialog.locator('img')).toHaveCSS('object-fit','contain');
+ await page.keyboard.press('Escape');
+ await expect(dialog).toHaveCount(0);
+ await expect(zoom).toBeFocused();
+});

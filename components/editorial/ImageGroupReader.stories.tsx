@@ -15,3 +15,9 @@ export const LongCaption:Story={args:{article:long}};
 const classic=structuredClone(article);classic.readingMode='classic';classic.blocks=[...editorialBlocks(),imageGroupBlock('diptych'),imageGroupBlock('triptych')];
 for(const block of classic.blocks){const medias=block.type==='media'||block.type==='textMedia'?[block.media]:block.type==='carousel'?block.slides.map(s=>s.media):block.type==='imageGroup'?block.items.map(s=>s.media):[];for(const media of medias){media.render.desktop.aspect='natural';media.render.mobile.aspect='natural';if(media.source?.kind==='image'){media.source.srcPath='/demo/gallery/glass-full.png';media.source.width=400;media.source.height=2000;}}}
 export const ClassicPortraits:Story={args:{article:classic}};
+
+// Classic photographs configured like the contain-mode images of an exhibition.
+const contained=structuredClone(classic);
+contained.blocks.forEach((block,index)=>{block.id=eid(9850+index);});
+for(const block of contained.blocks){const medias=block.type==='media'||block.type==='textMedia'?[block.media]:block.type==='carousel'?block.slides.map(s=>s.media):block.type==='imageGroup'?block.items.map(s=>s.media):[];for(const media of medias){media.render.desktop.fit='contain';media.render.mobile.fit='contain';}}
+export const ClassicContain:Story={args:{article:contained}};
