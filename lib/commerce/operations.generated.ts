@@ -268,7 +268,8 @@ export const commerceOperations=[
     },
     "query": [],
     "headers": [
-      "idempotency-key"
+      "idempotency-key",
+      "x-footer-location-contract"
     ],
     "statuses": [
       200,

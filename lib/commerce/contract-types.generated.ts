@@ -2503,7 +2503,9 @@ export interface operations {
             query: {
                 locale: components["parameters"]["CommerceLocale"];
             };
-            header?: never;
+            header?: {
+                "X-Footer-Location-Contract"?: "1";
+            };
             path?: never;
             cookie?: never;
         };
@@ -3769,6 +3771,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["CommerceIdempotency"];
+                "X-Footer-Location-Contract"?: "1";
             };
             path?: never;
             cookie?: never;
@@ -9999,4 +10002,4 @@ export interface operations {
     };
 }
 
-export const commerceSourceSha256="74a1f6ea725a1a463ad22d8fa31b3b78edccebffe4b4e2c5fb68fc6afb40c267";
+export const commerceSourceSha256="9ea519b86ce1ca95b30958ab0f274e573c8aaed3b1ab6471165de92a8e57e253";

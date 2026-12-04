@@ -7611,6 +7611,7 @@ export interface components {
             credit?: {
                 [key: string]: components["schemas"]["PresentationFooterRichText"];
             } | null;
+            location?: components["schemas"]["PresentationFooterLocation"] | null;
         };
         PresentationFooterRead: {
             /** @constant */
@@ -7673,6 +7674,7 @@ export interface components {
             address?: components["schemas"]["PresentationFooterRichText"] | null;
             /** @description Optional footer credit. Localized rich text in the draft, resolved to the requested locale in public and preview snapshots. Empty or absent content is hidden; there is no brand default. */
             credit?: components["schemas"]["PresentationFooterRichText"] | null;
+            location?: components["schemas"]["PresentationFooterLocationResolved"];
         };
         PresentationFooterCapability: {
             /** @constant */
@@ -7690,6 +7692,11 @@ export interface components {
                 socialLinks: 8;
                 /** @constant */
                 documentBytes: 262144;
+            };
+            location?: {
+                /** @constant */
+                contractVersion: 1;
+                writable: boolean;
             };
         };
         PresentationFooterRichText: {
@@ -7749,6 +7756,36 @@ export interface components {
             /** @enum {string} */
             mimeType: "image/webp" | "image/jpeg" | "image/png" | "image/gif" | "image/svg+xml";
             byteSize?: number;
+        };
+        PresentationFooterLocationAddress: {
+            street: string;
+            complement: string | null;
+            postalCode: string | null;
+            city: string;
+            region: string | null;
+            country: string;
+        };
+        PresentationFooterLocationPrecision: {
+            latitude: number;
+            longitude: number;
+        };
+        PresentationFooterLocation: {
+            /** @constant */
+            contractVersion: 1;
+            enabled: boolean;
+            showMap: boolean;
+            address: components["schemas"]["PresentationFooterLocationAddress"];
+            precision: components["schemas"]["PresentationFooterLocationPrecision"] | null;
+            confirmedDestination: string | null;
+        };
+        PresentationFooterLocationResolved: {
+            /** @constant */
+            contractVersion: 1;
+            addressLines: string[];
+            query: string;
+            precision: components["schemas"]["PresentationFooterLocationPrecision"] | null;
+            showMap: boolean;
+            confirmed: boolean;
         };
         ContactError: {
             error: {
@@ -24795,7 +24832,9 @@ export interface operations {
     getPresentationCapabilities: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Footer-Location-Contract"?: "1";
+            };
             path?: never;
             cookie?: never;
         };
@@ -24883,7 +24922,9 @@ export interface operations {
     getPresentationDraft: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Footer-Location-Contract"?: "1";
+            };
             path?: never;
             cookie?: never;
         };
@@ -25374,6 +25415,7 @@ export interface operations {
             header: {
                 "X-CSRF-Token": string;
                 "If-Match": string;
+                "X-Footer-Location-Contract"?: "1";
             };
             path?: never;
             cookie?: never;
@@ -25614,6 +25656,7 @@ export interface operations {
             header: {
                 "X-CSRF-Token": string;
                 "If-Match": string;
+                "X-Footer-Location-Contract"?: "1";
             };
             path?: never;
             cookie?: never;
@@ -25766,6 +25809,7 @@ export interface operations {
             header: {
                 "X-CSRF-Token": string;
                 "If-Match": string;
+                "X-Footer-Location-Contract"?: "1";
             };
             path: {
                 releaseId: string;
@@ -26797,6 +26841,7 @@ export interface operations {
             header?: {
                 /** @description Opt in to the centered hero overlay and global loader assets. Omission preserves the previous response shape. */
                 "X-Presentation-Animated-Webp"?: "1";
+                "X-Footer-Location-Contract"?: "1";
             };
             path?: never;
             cookie?: never;
@@ -27412,6 +27457,7 @@ export interface operations {
             header?: {
                 /** @description Opt in to the centered hero overlay and global loader assets. Omission preserves the previous response shape. */
                 "X-Presentation-Animated-Webp"?: "1";
+                "X-Footer-Location-Contract"?: "1";
             };
             path?: never;
             cookie?: never;
@@ -28679,6 +28725,7 @@ export interface operations {
             header?: {
                 /** @description Opt in to the centered hero overlay and global loader assets. Omission preserves the previous response shape. */
                 "X-Presentation-Animated-Webp"?: "1";
+                "X-Footer-Location-Contract"?: "1";
             };
             path?: never;
             cookie?: never;
@@ -28745,7 +28792,9 @@ export interface operations {
     getPresentationFooter: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Footer-Location-Contract"?: "1";
+            };
             path?: never;
             cookie?: never;
         };
@@ -28838,6 +28887,8 @@ export interface operations {
             header: {
                 "X-CSRF-Token": string;
                 "If-Match": string;
+                "X-Footer-Location-Contract"?: "1";
+                "X-Footer-Location-Confirm"?: "1";
             };
             path?: never;
             cookie?: never;
@@ -47948,7 +47999,9 @@ export interface operations {
             query: {
                 locale: components["parameters"]["CommerceLocale"];
             };
-            header?: never;
+            header?: {
+                "X-Footer-Location-Contract"?: "1";
+            };
             path?: never;
             cookie?: never;
         };
@@ -49214,6 +49267,7 @@ export interface operations {
             query?: never;
             header: {
                 "Idempotency-Key": components["parameters"]["CommerceIdempotency"];
+                "X-Footer-Location-Contract"?: "1";
             };
             path?: never;
             cookie?: never;
@@ -72637,4 +72691,4 @@ export interface operations {
     };
 }
 
-export const sourceSha256 = "14441eb3f1097366c26ec9328cfec67dd4bd22a5f2822e21731b8aac177aa7fc";
+export const sourceSha256 = "d72f78723d9ccc79b7da85cad42d477471722fa097f30dc64ca6966f8834b4ff";

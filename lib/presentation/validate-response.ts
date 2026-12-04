@@ -43,7 +43,7 @@ export function validatePublicPresentation(value:unknown,expected:{profileId:str
       Object.values(record).forEach(scope);
     }
   }
-  if(data.footer&&(data.footer.scope!=="public"||data.footer.locale!==data.locale))throw new Error("invalid_footer_scope");
+  if(data.footer&&(data.footer.scope!=="public"||data.footer.locale!==data.locale||data.footer.location&&!data.footer.location.confirmed))throw new Error("invalid_footer_scope");
   scope(data);return data;
 }
 

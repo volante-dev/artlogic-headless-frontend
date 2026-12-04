@@ -18,6 +18,7 @@ export async function relayCommerce(request:NextRequest,segments:readonly string
  if(!config.COMMERCE_SERVICE_KEY)return failure(503,'checkout_unavailable');
  const headers=new Headers({Accept:'application/json','x-commerce-key':stringValue(config,'COMMERCE_SERVICE_KEY'),'x-commerce-origin':stringValue(config,'SITE_ORIGIN'),'x-request-id':randomUUID()});
  if((op.headers as readonly string[]).includes('x-commerce-visitor-ip')){try{headers.set('X-Commerce-Visitor-IP',visitorIp(request));}catch{return failure(403,'forbidden');}}
+ const profile=request.headers.get('x-footer-location-contract');if(profile!==null){if(profile!=='1'||op.id!=='commerceRecordConsent')return failure(400,'validation_failed');headers.set('X-Footer-Location-Contract','1');}
  const secure=new URL(stringValue(config,'SITE_ORIGIN')).protocol==='https:',withdrawal=op.id==='commerceSubmitWithdrawal',cookieName=(secure?'__Host-':'dev-')+(withdrawal?'store-withdrawal':'store-guest');
  if((op.headers as readonly string[]).includes('x-commerce-capability')){
   const capability=request.cookies.get(cookieName)?.value??'';if(!/^[A-Za-z0-9_-]{43}$/.test(capability))return failure(401,'unauthorized');headers.set('x-commerce-capability',capability);

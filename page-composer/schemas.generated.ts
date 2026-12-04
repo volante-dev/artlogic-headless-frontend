@@ -14048,6 +14048,16 @@ export const presentationSchemas = {
               }
             ],
             "description": "Optional footer credit. Localized rich text in the draft, resolved to the requested locale in public and preview snapshots. Empty or absent content is hidden; there is no brand default."
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/PresentationFooterLocation"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -14500,6 +14510,132 @@ export const presentationSchemas = {
             ]
           }
         ]
+      },
+      "PresentationFooterLocation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contractVersion",
+          "enabled",
+          "showMap",
+          "address",
+          "precision",
+          "confirmedDestination"
+        ],
+        "properties": {
+          "contractVersion": {
+            "const": 1
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "showMap": {
+            "type": "boolean"
+          },
+          "address": {
+            "$ref": "#/$defs/PresentationFooterLocationAddress"
+          },
+          "precision": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/PresentationFooterLocationPrecision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confirmedDestination": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "PresentationFooterLocationAddress": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "street",
+          "complement",
+          "postalCode",
+          "city",
+          "region",
+          "country"
+        ],
+        "properties": {
+          "street": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "complement": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "postalCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "country": {
+            "type": "string",
+            "maxLength": 120
+          }
+        }
+      },
+      "PresentationFooterLocationPrecision": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        }
       }
     }
   },
@@ -18786,6 +18922,9 @@ export const presentationSchemas = {
               }
             ],
             "description": "Optional footer credit. Localized rich text in the draft, resolved to the requested locale in public and preview snapshots. Empty or absent content is hidden; there is no brand default."
+          },
+          "location": {
+            "$ref": "#/$defs/PresentationFooterLocationResolved"
           }
         },
         "required": [
@@ -19135,6 +19274,73 @@ export const presentationSchemas = {
             ]
           }
         ]
+      },
+      "PresentationFooterLocationResolved": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contractVersion",
+          "addressLines",
+          "query",
+          "precision",
+          "showMap",
+          "confirmed"
+        ],
+        "properties": {
+          "contractVersion": {
+            "const": 1
+          },
+          "addressLines": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 810
+          },
+          "precision": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/PresentationFooterLocationPrecision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "showMap": {
+            "type": "boolean"
+          },
+          "confirmed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PresentationFooterLocationPrecision": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        }
       }
     }
   },
@@ -19962,6 +20168,22 @@ export const presentationSchemas = {
               "socialLinks",
               "documentBytes"
             ]
+          },
+          "location": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "contractVersion",
+              "writable"
+            ],
+            "properties": {
+              "contractVersion": {
+                "const": 1
+              },
+              "writable": {
+                "type": "boolean"
+              }
+            }
           }
         },
         "required": [
@@ -22263,6 +22485,9 @@ export const presentationSchemas = {
               }
             ],
             "description": "Optional footer credit. Localized rich text in the draft, resolved to the requested locale in public and preview snapshots. Empty or absent content is hidden; there is no brand default."
+          },
+          "location": {
+            "$ref": "#/$defs/PresentationFooterLocationResolved"
           }
         },
         "required": [
@@ -22612,6 +22837,73 @@ export const presentationSchemas = {
             ]
           }
         ]
+      },
+      "PresentationFooterLocationResolved": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contractVersion",
+          "addressLines",
+          "query",
+          "precision",
+          "showMap",
+          "confirmed"
+        ],
+        "properties": {
+          "contractVersion": {
+            "const": 1
+          },
+          "addressLines": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 810
+          },
+          "precision": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/PresentationFooterLocationPrecision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "showMap": {
+            "type": "boolean"
+          },
+          "confirmed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PresentationFooterLocationPrecision": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        }
       }
     }
   },
@@ -25609,6 +25901,9 @@ export const presentationSchemas = {
               }
             ],
             "description": "Optional footer credit. Localized rich text in the draft, resolved to the requested locale in public and preview snapshots. Empty or absent content is hidden; there is no brand default."
+          },
+          "location": {
+            "$ref": "#/$defs/PresentationFooterLocationResolved"
           }
         },
         "required": [
@@ -25958,6 +26253,73 @@ export const presentationSchemas = {
             ]
           }
         ]
+      },
+      "PresentationFooterLocationResolved": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contractVersion",
+          "addressLines",
+          "query",
+          "precision",
+          "showMap",
+          "confirmed"
+        ],
+        "properties": {
+          "contractVersion": {
+            "const": 1
+          },
+          "addressLines": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 810
+          },
+          "precision": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/PresentationFooterLocationPrecision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "showMap": {
+            "type": "boolean"
+          },
+          "confirmed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PresentationFooterLocationPrecision": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        }
       }
     }
   },
@@ -27179,6 +27541,16 @@ export const presentationSchemas = {
           }
         ],
         "description": "Optional footer credit. Localized rich text in the draft, resolved to the requested locale in public and preview snapshots. Empty or absent content is hidden; there is no brand default."
+      },
+      "location": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/PresentationFooterLocation"
+          },
+          {
+            "type": "null"
+          }
+        ]
       }
     },
     "required": [
@@ -27645,6 +28017,132 @@ export const presentationSchemas = {
             ]
           }
         ]
+      },
+      "PresentationFooterLocation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contractVersion",
+          "enabled",
+          "showMap",
+          "address",
+          "precision",
+          "confirmedDestination"
+        ],
+        "properties": {
+          "contractVersion": {
+            "const": 1
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "showMap": {
+            "type": "boolean"
+          },
+          "address": {
+            "$ref": "#/$defs/PresentationFooterLocationAddress"
+          },
+          "precision": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/PresentationFooterLocationPrecision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confirmedDestination": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "PresentationFooterLocationAddress": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "street",
+          "complement",
+          "postalCode",
+          "city",
+          "region",
+          "country"
+        ],
+        "properties": {
+          "street": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "complement": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "postalCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "country": {
+            "type": "string",
+            "maxLength": 120
+          }
+        }
+      },
+      "PresentationFooterLocationPrecision": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        }
       }
     }
   },
@@ -27746,6 +28244,16 @@ export const presentationSchemas = {
               }
             ],
             "description": "Optional footer credit. Localized rich text in the draft, resolved to the requested locale in public and preview snapshots. Empty or absent content is hidden; there is no brand default."
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/PresentationFooterLocation"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -28212,6 +28720,132 @@ export const presentationSchemas = {
             ]
           }
         ]
+      },
+      "PresentationFooterLocation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contractVersion",
+          "enabled",
+          "showMap",
+          "address",
+          "precision",
+          "confirmedDestination"
+        ],
+        "properties": {
+          "contractVersion": {
+            "const": 1
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "showMap": {
+            "type": "boolean"
+          },
+          "address": {
+            "$ref": "#/$defs/PresentationFooterLocationAddress"
+          },
+          "precision": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/PresentationFooterLocationPrecision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confirmedDestination": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "PresentationFooterLocationAddress": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "street",
+          "complement",
+          "postalCode",
+          "city",
+          "region",
+          "country"
+        ],
+        "properties": {
+          "street": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "complement": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "postalCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "country": {
+            "type": "string",
+            "maxLength": 120
+          }
+        }
+      },
+      "PresentationFooterLocationPrecision": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        }
       }
     }
   },
@@ -28757,6 +29391,9 @@ export const presentationSchemas = {
           }
         ],
         "description": "Optional footer credit. Localized rich text in the draft, resolved to the requested locale in public and preview snapshots. Empty or absent content is hidden; there is no brand default."
+      },
+      "location": {
+        "$ref": "#/$defs/PresentationFooterLocationResolved"
       }
     },
     "required": [
@@ -29120,6 +29757,73 @@ export const presentationSchemas = {
             ]
           }
         ]
+      },
+      "PresentationFooterLocationResolved": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contractVersion",
+          "addressLines",
+          "query",
+          "precision",
+          "showMap",
+          "confirmed"
+        ],
+        "properties": {
+          "contractVersion": {
+            "const": 1
+          },
+          "addressLines": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 810
+          },
+          "precision": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/PresentationFooterLocationPrecision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "showMap": {
+            "type": "boolean"
+          },
+          "confirmed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PresentationFooterLocationPrecision": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        }
       }
     }
   },
@@ -29160,6 +29864,22 @@ export const presentationSchemas = {
           "socialLinks",
           "documentBytes"
         ]
+      },
+      "location": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contractVersion",
+          "writable"
+        ],
+        "properties": {
+          "contractVersion": {
+            "const": 1
+          },
+          "writable": {
+            "type": "boolean"
+          }
+        }
       }
     },
     "required": [
@@ -29705,6 +30425,269 @@ export const presentationSchemas = {
             "type": "boolean"
           }
         }
+      }
+    }
+  },
+  "PresentationFooterLocationAddress": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "street",
+      "complement",
+      "postalCode",
+      "city",
+      "region",
+      "country"
+    ],
+    "properties": {
+      "street": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "complement": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 200
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "postalCode": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 40
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "city": {
+        "type": "string",
+        "maxLength": 120
+      },
+      "region": {
+        "anyOf": [
+          {
+            "type": "string",
+            "maxLength": 120
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "country": {
+        "type": "string",
+        "maxLength": 120
+      }
+    }
+  },
+  "PresentationFooterLocationPrecision": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "latitude",
+      "longitude"
+    ],
+    "properties": {
+      "latitude": {
+        "type": "number",
+        "minimum": -90,
+        "maximum": 90
+      },
+      "longitude": {
+        "type": "number",
+        "minimum": -180,
+        "maximum": 180
+      }
+    }
+  },
+  "PresentationFooterLocation": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "contractVersion",
+      "enabled",
+      "showMap",
+      "address",
+      "precision",
+      "confirmedDestination"
+    ],
+    "properties": {
+      "contractVersion": {
+        "const": 1
+      },
+      "enabled": {
+        "type": "boolean"
+      },
+      "showMap": {
+        "type": "boolean"
+      },
+      "address": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "street",
+          "complement",
+          "postalCode",
+          "city",
+          "region",
+          "country"
+        ],
+        "properties": {
+          "street": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "complement": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "postalCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "country": {
+            "type": "string",
+            "maxLength": 120
+          }
+        }
+      },
+      "precision": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "latitude",
+              "longitude"
+            ],
+            "properties": {
+              "latitude": {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              }
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "confirmedDestination": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "PresentationFooterLocationResolved": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "contractVersion",
+      "addressLines",
+      "query",
+      "precision",
+      "showMap",
+      "confirmed"
+    ],
+    "properties": {
+      "contractVersion": {
+        "const": 1
+      },
+      "addressLines": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 5,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "query": {
+        "type": "string",
+        "maxLength": 810
+      },
+      "precision": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "latitude",
+              "longitude"
+            ],
+            "properties": {
+              "latitude": {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              }
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "showMap": {
+        "type": "boolean"
+      },
+      "confirmed": {
+        "type": "boolean"
       }
     }
   }

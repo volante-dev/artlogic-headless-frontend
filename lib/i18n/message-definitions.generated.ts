@@ -1,7 +1,7 @@
 // Generated from the canonical feature038 runtime registry. Legacy002 is unchanged.
-export const runtimeMessageCatalogueId="runtime-038-ed22df152e1b8acd9a85ada5fe541c7ff496442d29dbd60925c89c972e9162a9";
+export const runtimeMessageCatalogueId="runtime-038-342785c3b5be843d6881a6365929dac7fea11cabaa5d7d02d5e71730305b96f8";
 export const legacyMessageCatalogueId="legacy-002-aa17cfc4c0b45e997717fde5d5ed96b0170694c90911f5885ab34292027b1de1";
-export const runtimeSupportedCatalogueIds=["runtime-038-ed22df152e1b8acd9a85ada5fe541c7ff496442d29dbd60925c89c972e9162a9","runtime-038-3362a556ff6b9eb683731f6c39feb651a37f010ce14a8c34b8b896bf2a70d23e"] as const;
+export const runtimeSupportedCatalogueIds=["runtime-038-342785c3b5be843d6881a6365929dac7fea11cabaa5d7d02d5e71730305b96f8","runtime-038-ed22df152e1b8acd9a85ada5fe541c7ff496442d29dbd60925c89c972e9162a9","runtime-038-3362a556ff6b9eb683731f6c39feb651a37f010ce14a8c34b8b896bf2a70d23e"] as const;
 export const runtimeMessageDefinitions=[
   {
     "id": "artwork.artist",
@@ -6608,5 +6608,95 @@ export const runtimeMessageDefinitions=[
     "parameters": {},
     "fallback": "none",
     "label": "Film indisponible"
+  },
+  {
+    "id": "footerLocation.label",
+    "module": "footer_location",
+    "group": "footer_location",
+    "maxLength": 200,
+    "parameters": {},
+    "fallback": "none",
+    "label": "Cartes externes"
+  },
+  {
+    "id": "footerLocation.description",
+    "module": "footer_location",
+    "group": "footer_location",
+    "maxLength": 2000,
+    "parameters": {},
+    "fallback": "none",
+    "label": "Autoriser Google Maps à charger la carte. Google peut recevoir des données de connexion."
+  },
+  {
+    "id": "footerLocation.banner",
+    "module": "footer_location",
+    "group": "footer_location",
+    "maxLength": 2000,
+    "parameters": {},
+    "fallback": "none",
+    "label": "Google Maps peut recevoir des données de connexion si vous autorisez les cartes externes."
+  },
+  {
+    "id": "footerLocation.interact",
+    "module": "footer_location",
+    "group": "footer_location",
+    "maxLength": 200,
+    "parameters": {},
+    "fallback": "none",
+    "label": "Interagir avec la carte"
+  },
+  {
+    "id": "footerLocation.exit",
+    "module": "footer_location",
+    "group": "footer_location",
+    "maxLength": 200,
+    "parameters": {},
+    "fallback": "none",
+    "label": "Quitter la carte"
+  },
+  {
+    "id": "footerLocation.title",
+    "module": "footer_location",
+    "group": "footer_location",
+    "maxLength": 200,
+    "parameters": {},
+    "fallback": "none",
+    "label": "Plan Google Maps"
+  },
+  {
+    "id": "footerLocation.revoke",
+    "module": "footer_location",
+    "group": "footer_location",
+    "maxLength": 200,
+    "parameters": {},
+    "fallback": "none",
+    "label": "Retirer l’autorisation"
+  },
+  {
+    "id": "footerLocation.previewDisclosure",
+    "module": "footer_location",
+    "group": "footer_location",
+    "maxLength": 2000,
+    "parameters": {},
+    "fallback": "none",
+    "label": "Afficher le plan transmet l’adresse du brouillon à Google."
+  },
+  {
+    "id": "footerLocation.show",
+    "module": "footer_location",
+    "group": "footer_location",
+    "maxLength": 200,
+    "parameters": {},
+    "fallback": "none",
+    "label": "Afficher le plan"
+  },
+  {
+    "id": "footerLocation.preferences",
+    "module": "footer_location",
+    "group": "footer_location",
+    "maxLength": 200,
+    "parameters": {},
+    "fallback": "none",
+    "label": "Préférences pour afficher le plan"
   }
 ] as const;

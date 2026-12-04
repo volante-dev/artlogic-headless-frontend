@@ -9,16 +9,16 @@ import {PublicApiError,responseLanguagePolicyChanged} from "../api/client";
 import {pageKeys,type PageKey} from "./types";
 import {validatePresentationAddress,validatePublicPresentation} from "./validate-response";
 
-async function getPublicBasePresentation(pageKey:PageKey,locale:string,expectedReleaseId?:string,renderId?:string,addresses=true){
+async function getPublicBasePresentation(pageKey:PageKey,locale:string,expectedReleaseId?:string,renderId?:string,addresses=true,location=true){
   const config=loadConfig();
   if(!pageKeys.includes(pageKey)||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/.test(locale)||locale.length>35)throw new PublicApiError(400,"invalid_request");
   const query=new URLSearchParams({pageKey,locale});if(expectedReleaseId)query.set("expectedReleaseId",expectedReleaseId);
-  return presentationJson("presentation",query,locale,raw=>validatePublicPresentation(raw,{profileId:stringValue(config,"SITE_PROFILE"),pageKey,locale}),pageKey,renderId,addresses);
+  return presentationJson("presentation",query,locale,raw=>validatePublicPresentation(raw,{profileId:stringValue(config,"SITE_PROFILE"),pageKey,locale}),pageKey,renderId,addresses,location);
 }
 
-export async function getPublicPresentation(pageKey:PageKey,locale:string,expectedReleaseId?:string,renderId?:string,addresses=true){const load=()=>getPublicBasePresentation(pageKey,locale,expectedReleaseId,renderId,addresses);return withPublicTeam(await load(),load);}
+export async function getPublicPresentation(pageKey:PageKey,locale:string,expectedReleaseId?:string,renderId?:string,addresses=true,location=true){const load=()=>getPublicBasePresentation(pageKey,locale,expectedReleaseId,renderId,addresses,location);return withPublicTeam(await load(),load);}
 
-async function presentationJson<T>(operation:'presentation'|'page-address',query:URLSearchParams,locale:string,validate:(raw:unknown)=>T,pageKey?:string,renderId?:string,addresses=true):Promise<T>{
+async function presentationJson<T>(operation:'presentation'|'page-address',query:URLSearchParams,locale:string,validate:(raw:unknown)=>T,pageKey?:string,renderId?:string,addresses=true,location=true):Promise<T>{
  const config=loadConfig(),readId=crypto.randomUUID(),timeoutMs=numberValue(config,"PUBLIC_PAGE_REQUEST_TIMEOUT_MS"),started=performance.now();
  const base={readId,operation,timeoutMs,pageKey,locale,renderId:diagnosticId(renderId)};
  const log=(phase:PresentationReadEvent['phase'],extra:Partial<PresentationReadEvent>={})=>presentationReadLog({...base,phase,durationMs:performance.now()-started,...extra});
@@ -26,7 +26,7 @@ async function presentationJson<T>(operation:'presentation'|'page-address',query
  const languageHeaders=await languageBusinessHeaders().catch(()=>{throw new PublicApiError(503,'language_policy_unavailable');});
  log('start');
  let response:Response;
- try{response=await fetch(stringValue(config,"BACKEND_URL").replace(/\/$/,"")+"/v1/public/presentation"+(operation==='page-address'?"/page-address":"")+"?"+query,{headers:{...languageHeaders,...(artworkAddresses?{"X-Artwork-Address-Contract":"1"}:{}),Accept:"application/json","X-Presentation-Read-Id":readId,"X-Presentation-Animated-Webp":"1"},...publicReadCache,redirect:"error",signal:AbortSignal.timeout(timeoutMs)});}
+ try{response=await fetch(stringValue(config,"BACKEND_URL").replace(/\/$/,"")+"/v1/public/presentation"+(operation==='page-address'?"/page-address":"")+"?"+query,{headers:{...languageHeaders,...(location?{"X-Footer-Location-Contract":"1"}:{}),...(artworkAddresses?{"X-Artwork-Address-Contract":"1"}:{}),Accept:"application/json","X-Presentation-Read-Id":readId,"X-Presentation-Animated-Webp":"1"},...publicReadCache,redirect:"error",signal:AbortSignal.timeout(timeoutMs)});}
  catch(error){log('fetch',failureKind(error));throw new PublicApiError(503,"presentation_unavailable");}
  const headersMs=performance.now()-started;
  const upstream={headersMs,apiDataCache:diagnosticId(response.headers.get('x-public-read-cache')),apiInstanceId:diagnosticId(response.headers.get('x-api-instance-id')),apiInitializationId:diagnosticId(response.headers.get('x-api-initialization-id')),status:response.status,apiRequestId:diagnosticId(response.headers.get('x-request-id')),apiEdgeId:diagnosticId(response.headers.get('x-vercel-id'))};

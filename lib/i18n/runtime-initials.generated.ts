@@ -666,7 +666,17 @@ export const runtimeMessageInitialValues={
     "video.play": "Lire le film",
     "video.playLabel": "Lecture",
     "video.reducedMotion": "Le film est arrêté selon vos préférences de mouvement.",
-    "video.unavailable": "Le film est indisponible."
+    "video.unavailable": "Le film est indisponible.",
+    "footerLocation.label": "Cartes externes",
+    "footerLocation.description": "Autoriser Google Maps à charger la carte. Google peut recevoir des données de connexion.",
+    "footerLocation.banner": "Google Maps peut recevoir des données de connexion si vous autorisez les cartes externes.",
+    "footerLocation.interact": "Interagir avec la carte",
+    "footerLocation.exit": "Quitter la carte",
+    "footerLocation.title": "Plan Google Maps",
+    "footerLocation.revoke": "Retirer l’autorisation",
+    "footerLocation.previewDisclosure": "Afficher le plan transmet l’adresse du brouillon à Google.",
+    "footerLocation.show": "Afficher le plan",
+    "footerLocation.preferences": "Préférences pour afficher le plan"
   },
   "en": {
     "artwork.artist": "Artist",
@@ -1334,6 +1344,16 @@ export const runtimeMessageInitialValues={
     "video.play": "Play film",
     "video.playLabel": "Play",
     "video.reducedMotion": "The film is paused according to your motion preferences.",
-    "video.unavailable": "The film is unavailable."
+    "video.unavailable": "The film is unavailable.",
+    "footerLocation.label": "External maps",
+    "footerLocation.description": "Allow Google Maps to load the map. Google may receive connection data.",
+    "footerLocation.banner": "Google Maps may receive connection data when external maps are allowed.",
+    "footerLocation.interact": "Interact with map",
+    "footerLocation.exit": "Exit map",
+    "footerLocation.title": "Google Maps location",
+    "footerLocation.revoke": "Revoke permission",
+    "footerLocation.previewDisclosure": "Showing the map sends the draft address to Google.",
+    "footerLocation.show": "Show map",
+    "footerLocation.preferences": "Preferences to show map"
   }
 } as const;

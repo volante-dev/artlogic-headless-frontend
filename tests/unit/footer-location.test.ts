@@ -1,0 +1,10 @@
+import {describe,it,expect} from 'vitest';
+import {appleMapsLink,googleMapsLink,googleEmbedLink,isAppleMobile,plusCode,type Location} from '../../lib/presentation/footer-location';
+const location:Location={contractVersion:1,confirmed:true,addressLines:['25 rue Exemple','Paris','France'],query:'25 rue Exemple, Paris, France',precision:null,showMap:true};
+describe('footer location URLs',()=>{
+ it('keeps a safe encoded Google link for each address, independent of consent',()=>{const url=new URL(googleMapsLink({...location,query:'Été & 館 #?+'}));expect(url.origin).toBe('https://www.google.com');expect(url.searchParams.get('query')).toBe('Été & 館 #?+');expect(url.searchParams.get('api')).toBe('1');});
+ it('uses Apple modern and old URL forms with the same coordinates',()=>{const p={...location,precision:{latitude:48.86,longitude:2.35}};expect(isAppleMobile('iPhone')).toBe(true);expect(isAppleMobile('Android')).toBe(false);expect(new URL(appleMapsLink(p,'iPhone OS 18_3')).searchParams.get('ll')).toBe('48.86,2.35');expect(new URL(appleMapsLink(p,'iPhone OS 18_4')).searchParams.get('coordinate')).toBe('48.86,2.35');expect(new URL(googleMapsLink(p)).searchParams.get('query')).toBe('48.86,2.35');});
+ it('encodes a full plus code including grid for Embed',()=>{expect(plusCode(47.36559,8.524997)).toBe('8FVC9G8F+6XQ');expect(plusCode(0,0)).toBe('6FG22222+222');expect(plusCode(90,180)).toBe(plusCode(90,-180));expect(plusCode(-90,-180)).toBe('22222222+222');expect(()=>plusCode(91,0)).toThrow();const url=new URL(googleEmbedLink({...location,precision:{latitude:47.36559,longitude:8.524997}},'synthetic'));expect(url.searchParams.get('q')).toBe('8FVC9G8F+6XQ');});
+});
+// Published 11-digit boundary vectors: google/open-location-code/test_data/encoding.csv.
+it.each([[20.3701125,2.782234375,'7FG49QCJ+2VX'],[1,1,'6FH32222+222'],[2.5,-64.23,'67JQGQ2C+222'],[35.019,148.827,'8R7C2R9G+JR2'],[50.2,-162.8,'922V6622+222'],[-68.54504,-62.81725,'373VF53M+X4J'],[-30.3,76.5,'4JXRPG22+222']])('matches official OLC vector %s, %s',(lat,lon,expected)=>expect(plusCode(Number(lat),Number(lon))).toBe(expected));
