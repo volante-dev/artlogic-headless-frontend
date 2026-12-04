@@ -32,3 +32,11 @@ if(entranceText.type==='textMedia'){
  if(entranceText.media.source?.kind==='image')entranceText.media.source.srcPath='/demo/gallery/glass-full.png?entrance=split';
 }
 export const ClassicScrollEntrance:Story={args:{article:{...contained,blocks:[editorialBlocks()[0]!,entranceGroup,entranceText]}}};
+
+const zoomGroup=imageGroupBlock('diptych');
+zoomGroup.immersiveAnimation='group-fade';
+for(const [index,item] of zoomGroup.items.entries()){
+ if(item.media.source?.kind==='image')item.media.source={...item.media.source,srcPath:index===0?'/demo/gallery/glass-reading.png':'/demo/gallery/glass-full.png',width:index===0?1086:1586,height:index===0?1448:992};
+ for(const render of Object.values(item.media.render)){render.fit='contain';render.aspect='natural';render.focalPoint={x:.25,y:.75};}
+}
+export const ClassicZoomAnchors:Story={args:{article:{...contained,blocks:[zoomGroup]}}};
