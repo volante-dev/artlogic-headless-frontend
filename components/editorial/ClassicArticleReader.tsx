@@ -2,7 +2,7 @@
 import{articleKindDescriptors}from"../../lib/editorial/article-kind";
 import{ExhibitionPeriod}from"./ExhibitionPeriod";
 import {PublicationDate} from "./PublicationDate";
-import {useState,useEffect,type ComponentType} from "react";
+import {useState,useEffect,useRef,type ComponentType} from "react";
 import {EditorialImage as Image} from "./EditorialImage";
 import type {components} from "../../lib/api/generated";
 import {useSiteContent} from "../SiteContentProvider";
@@ -12,16 +12,19 @@ import {EditorialBlocks,type EditorialBlocksProps} from "./EditorialBlocks";
 import {ArticleCard,type ArticleCardProps} from "./ArticleCard";
 import {FreshLink} from "../FreshLink";
 import styles from "./ArticleReader.module.css";
+import {useClassicHeaderParallax} from "./useClassicHeaderParallax";
 export type ArticleReaderProps={termsInHeading?:boolean;appearanceFactory?:typeof import("./immersive/motion").createEditorialAppearance;imageTimeoutMs?:number;blockRegistry?:typeof import("../../lib/editorial/immersive/registry").editorialBlockRegistry;article:Omit<components["schemas"]["EditorialPreviewArticle"],"diagnostics">;BlocksView?:ComponentType<EditorialBlocksProps>;AuthorView?:ComponentType<AuthorProfileProps>;CardView?:ComponentType<ArticleCardProps>};
 /** Shared reader: the server supplies only the currently authorized projection. */
-export function ClassicArticleReader({article,blockRegistry,imageTimeoutMs,termsInHeading=false,BlocksView=EditorialBlocks,AuthorView=AuthorProfile,CardView=ArticleCard}:ArticleReaderProps){
+export function ClassicArticleReader({article,blockRegistry,imageTimeoutMs,termsInHeading=false,headerParallax=true,BlocksView=EditorialBlocks,AuthorView=AuthorProfile,CardView=ArticleCard}:ArticleReaderProps&{headerParallax?:boolean}){
  const {locale,defaultLocale,messages}=useSiteContent(),[failed,setFailed]=useState<string|null>(null),[coverLoaded,setCoverLoaded]=useState<string|null>(null),[attempt,setAttempt]=useState(0);
+ const hero=useRef<HTMLElement>(null),heading=useRef<HTMLDivElement>(null);
+ useClassicHeaderParallax(hero,heading,headerParallax,article.id);
  useEffect(()=>{const path=article.cover?.srcPath;if(!path||!imageTimeoutMs||coverLoaded===path||failed===path)return;const timer=setTimeout(()=>setFailed(path),imageTimeoutMs);return()=>clearTimeout(timer);},[article.cover,imageTimeoutMs,coverLoaded,failed,attempt]);
  const terms=article.terms.length>0&&<nav className={styles.terms} aria-label={messages["editorial.filters"]}>{article.terms.map(term=><FreshLink key={term.id} href={(locale===defaultLocale?"":"/"+locale)+"/"+articleKindDescriptors[article.kind].section+"?termIds="+term.id}>{term.label}</FreshLink>)}</nav>;
  return <article data-editorial-document className={styles.article}>
-  <header className={`${styles.hero} ${article.cover?styles.withCover:styles.withoutCover}`}>
+  <header ref={hero} data-editorial-header-parallax={headerParallax||undefined} className={`${styles.hero} ${article.cover?styles.withCover:styles.withoutCover}`}>
    {article.cover&&failed!==article.cover.srcPath&&<Image key={article.cover.srcPath+":"+attempt} fill priority sizes="100vw" image={article.cover.image} src={article.cover.srcPath} alt={article.cover.alt} className={styles.cover} onLoad={()=>setCoverLoaded(article.cover!.srcPath)} onError={()=>setFailed(article.cover!.srcPath)}/>}
-   <div className={styles.heading}>
+   <div ref={heading} data-editorial-header-copy className={styles.heading}>
     {article.title&&<Typography component="h1" variant="h1" className={styles.title}>{article.title}</Typography>}
     {article.exhibitionPeriod&&<ExhibitionPeriod value={article.exhibitionPeriod} locale={locale} className={styles.period}/>}
     {article.summary&&<Typography component="p" className={styles.summary}>{article.summary}</Typography>}

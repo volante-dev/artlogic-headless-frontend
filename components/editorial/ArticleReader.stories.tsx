@@ -23,3 +23,7 @@ export const ImmersiveMaximum:Story={...ControlledImmersive,args:{article:{...ar
 
 const unavailableAppearance:NonNullable<ArticleReaderProps['appearanceFactory']>=()=>{throw new Error('Animation engine unavailable in this controlled fixture');};
 export const ImmersiveEngineFailure:Story={...ControlledImmersive,args:{article:{...article,readingMode:'immersive'},appearanceFactory:unavailableAppearance}};
+
+export const ParallaxPublication:Story={args:{article:{...article,readingMode:'classic'}}};
+export const ParallaxExhibition:Story={args:{article:{...article,readingMode:'classic',kind:'exhibition',canonicalPath:'/exhibitions/demonstration',exhibitionPeriod:{startsOn:'2026-09-01',endsOn:'2026-10-31'}}}};
+export const ParallaxNews:Story={args:{article:{...article,readingMode:'classic',kind:'news',canonicalPath:'/news/demonstration'}}};
