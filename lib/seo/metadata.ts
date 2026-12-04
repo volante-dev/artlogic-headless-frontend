@@ -12,3 +12,11 @@ export function sectionDescription(section:Section|"home",locale:string,siteName
  const ids={home:'seo.section.home',artworks:'seo.section.artworks',news:'seo.section.news',exhibitions:'seo.section.exhibitions',publications:'seo.section.publications',expertise:'seo.section.expertise',contact:'seo.section.contact'} as const;
  return runtimeText(messages,locale,ids[section],{siteName});
 }
+
+/** The galerist's name may already be part of the gallery brand. Avoid repeating it in the page title. */
+export function galeristTitle(name:string|null|undefined,siteName:string):string{
+ const label=name?.trim();
+ if(!label)return siteName;
+ const normalizedLabel=label.normalize('NFC').toLowerCase(),normalizedSite=siteName.trim().normalize('NFC').toLowerCase();
+ return normalizedSite===normalizedLabel||normalizedSite.endsWith(' '+normalizedLabel)?label:label+" — "+siteName;
+}
