@@ -21,3 +21,14 @@ const contained=structuredClone(classic);
 contained.blocks.forEach((block,index)=>{block.id=eid(9850+index);});
 for(const block of contained.blocks){const medias=block.type==='media'||block.type==='textMedia'?[block.media]:block.type==='carousel'?block.slides.map(s=>s.media):block.type==='imageGroup'?block.items.map(s=>s.media):[];for(const media of medias){media.render.desktop.fit='contain';media.render.mobile.fit='contain';}}
 export const ClassicContain:Story={args:{article:contained}};
+
+const entranceGroup=imageGroupBlock('triptych');
+entranceGroup.immersiveAnimation='group-reveal';
+for(const item of entranceGroup.items)if(item.media.source?.kind==='image')item.media.source.srcPath+='?entrance=group';
+const entranceText=editorialBlocks().find(block=>block.type==='textMedia')!;
+if(entranceText.type==='textMedia'){
+ entranceText.immersiveAnimation='split-stagger';
+ entranceText.media=structuredClone(entranceGroup.items[0]!.media);
+ if(entranceText.media.source?.kind==='image')entranceText.media.source.srcPath='/demo/gallery/glass-full.png?entrance=split';
+}
+export const ClassicScrollEntrance:Story={args:{article:{...contained,blocks:[editorialBlocks()[0]!,entranceGroup,entranceText]}}};

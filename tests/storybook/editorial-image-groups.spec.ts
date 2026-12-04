@@ -41,5 +41,11 @@ for(const width of [390,1440])test('classic contain keeps full photographs and f
  await expect(dialog.locator('img')).toHaveCSS('object-fit','contain');
  await page.keyboard.press('Escape');
  await expect(dialog).toHaveCount(0);
+ // Safari does not transfer focus on pointer clicks. Verify restoration from the keyboard path.
+ await zoom.focus();
+ await page.keyboard.press('Enter');
+ await expect(dialog).toBeVisible();
+ await page.keyboard.press('Escape');
+ await expect(dialog).toHaveCount(0);
  await expect(zoom).toBeFocused();
 });

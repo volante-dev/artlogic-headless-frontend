@@ -7,7 +7,7 @@ export const editorialRenderCapabilities = {
     "formsContractVersion": 1,
     "supportsClassic": true,
     "supportsImmersive": true,
-    "sourceFingerprint": "85e451161b457298b46e9904fa8cda3440f1c6ad2ba688ee23a2b65d9e87707a",
+    "sourceFingerprint": "7216875fd860e602b35d76d81932fff4f06b63bcdd11961c29152e4ffd1def29",
     "animationsByBlock": {
       "text": [
         "text-fade",
@@ -53,7 +53,7 @@ export const editorialRenderCapabilities = {
     "formsContractVersion": 1,
     "supportsClassic": true,
     "supportsImmersive": true,
-    "sourceFingerprint": "85e451161b457298b46e9904fa8cda3440f1c6ad2ba688ee23a2b65d9e87707a",
+    "sourceFingerprint": "7216875fd860e602b35d76d81932fff4f06b63bcdd11961c29152e4ffd1def29",
     "animationsByBlock": {
       "text": [
         "text-fade",
