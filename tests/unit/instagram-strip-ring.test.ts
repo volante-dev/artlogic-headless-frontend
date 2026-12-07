@@ -1,8 +1,8 @@
 import {describe,it,expect} from "vitest";
 import {makeRing,ringPosition,ringPhase,ringSpeed,focusPhase} from "../../components/instagram-strip/ring";
 describe("Instagram strip geometry",()=>{
- it("moves a single vignette width in 7.5 seconds",()=>{
-  const ring=makeRing(15,300,12,1440,false);expect(ring.canMove).toBe(true);expect(ringSpeed(ring)*7.5).toBeCloseTo(300);expect(ring.period).toBe(15*312);
+ it("moves a single vignette width in 15 seconds",()=>{
+  const ring=makeRing(15,300,12,1440,false);expect(ring.canMove).toBe(true);expect(ringSpeed(ring)*15).toBeCloseTo(300);expect(ring.period).toBe(15*312);
  });
  it("maintains both offset rows for odd counts across the actual period",()=>{
   const ring=makeRing(15,270,10,390,true);expect(ring.period).toBe(30*140);

@@ -25,12 +25,14 @@ export function InstagramStrip({placement,manual=false}:{placement:InstagramPlac
  if(!enabled)return null;
  if(!items.length)return scope==="preview"?<section ref={region} className={styles.section} data-instagram-preview-empty aria-label={text("region")}><p className={styles.diagnostic} role="status">{text("empty")}</p></section>:null;
  const onFocus=(id:string)=>{setPaused(true);motion.focus(id);};
- return <section id={placement.id} ref={region} className={styles.section} data-instagram-strip data-instagram-occurrence={placement.id} aria-label={text("region")} onPointerEnter={e=>{if(e.pointerType==="mouse")setHover(true);}} onPointerLeave={()=>setHover(false)}>
-  {motion.available&&<div className={styles.controls}><button type="button" className={styles.pause} aria-pressed={paused} data-instagram-control onClick={()=>setPaused(v=>!v)}>{paused?<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5 13 8 4 13.5Z"/></svg>:<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zm5 0h3v10H9z"/></svg>}{text(paused?"resume":"pause")}</button></div>}
+ return <section id={placement.id} ref={region} className={styles.section} data-instagram-strip data-instagram-occurrence={placement.id} aria-label={text("region")} onPointerLeave={()=>setHover(false)}>
+  <div className={styles.viewport}>
+  {motion.available&&<button type="button" className={styles.pause} aria-pressed={paused} aria-label={text(paused?"resume":"pause")} data-instagram-control onClick={()=>setPaused(v=>!v)}>{paused?<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5 13 8 4 13.5Z"/></svg>:<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zm5 0h3v10H9z"/></svg>}</button>}
   <ul ref={list} className={styles.list} data-instagram-track data-instagram-ring={String(motion.ring)} data-instagram-single={String(items.length===1)} {...pointer}>
    {items.map((item,index)=>{const kind=item.mediaType==="video"?"reel":item.mediaType==="carousel"?"carousel":"photo",date=new Intl.DateTimeFormat(locale,{dateStyle:"long"}).format(new Date(item.postedAt));const label=(item.image.alt?.trim()||text(kind)+" · "+date)+" · "+text("external");
-    return <li className={styles.item} key={item.id} data-instagram-item={item.id}><a href={item.permalink} data-instagram-post={item.id} target="_blank" rel="noopener noreferrer" aria-label={label} draggable={false} onFocus={e=>{if(e.currentTarget.matches(":focus-visible"))onFocus(item.id);}} onClick={e=>{if(feed?.projection.feed?.validUntil&&Date.parse(feed.projection.feed.validUntil)<=Date.now())e.preventDefault();}}><InstagramThumbnail key={item.image.assetId+":"+(feed?.retry(item.id)??0)} item={item} priority={index<6} failed={onMissing}/></a></li>;
+    return <li className={styles.item} key={item.id} data-instagram-item={item.id}><a href={item.permalink} data-instagram-post={item.id} target="_blank" rel="noopener noreferrer" aria-label={label} draggable={false} onPointerEnter={e=>{if(e.pointerType==="mouse")setHover(true);}} onPointerLeave={e=>{if(e.pointerType==="mouse")setHover(false);}} onFocus={e=>{if(e.currentTarget.matches(":focus-visible"))onFocus(item.id);}} onClick={e=>{if(feed?.projection.feed?.validUntil&&Date.parse(feed.projection.feed.validUntil)<=Date.now())e.preventDefault();}}><InstagramThumbnail key={item.image.assetId+":"+(feed?.retry(item.id)??0)} item={item} priority={index<6} failed={onMissing}/></a></li>;
    })}
   </ul>
+  </div>
  </section>;
 }

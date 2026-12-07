@@ -4,7 +4,7 @@ export function makeRing(count:number,width:number,gap:number,viewport:number,mo
  return {count,width,gap,viewport,mobile,pitch,step,period,canMove:count>1&&width>0&&gap>=0&&viewport>0&&count*step>=viewport+width+gap};
 }
 export function ringPhase(ring:RingGeometry,phase:number){return ring.period>0?((phase%ring.period)+ring.period)%ring.period:0;}
-export function ringSpeed(ring:RingGeometry){return ring.width/7.5;}
+export function ringSpeed(ring:RingGeometry){return ring.width/15;}
 export function ringPosition(ring:RingGeometry,index:number,phase:number){
  phase=ringPhase(ring,phase);
  const k=ring.count>0&&ring.step>0?index+ring.count*Math.ceil((phase-ring.width-index*ring.step)/(ring.count*ring.step)):index;
