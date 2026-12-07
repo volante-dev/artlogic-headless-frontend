@@ -108,7 +108,7 @@ export const variables: Readonly<Record<string, Rule>> = {
   ARTWORK_ADDRESS_PROBE_KEYS_JSON:{scopes:"AFM",kind:"json",default:"[]",secret:true},
   PRESENTATION_TEAM_ENABLED:{scopes:"AWM",kind:"enum",default:"false",values:["true","false"]},
   PRESENTATION_INSTAGRAM_STRIP_READ_ENABLED:{scopes:"A",kind:"enum",default:"false",values:["true","false"]},
-  PRESENTATION_INSTAGRAM_STRIP_WRITES_ENABLED:{scopes:"A",kind:"enum",default:"false",values:["true","false"]},
+  PRESENTATION_INSTAGRAM_STRIP_WRITES_ENABLED:{scopes:"AW",kind:"enum",default:"false",values:["true","false"]},
   PRESENTATION_INSTAGRAM_STRIP_RENDER_ENABLED:{scopes:"F",kind:"enum",default:"false",values:["true","false"]},
   PRESENTATION_FOOTER_LOCATION_WRITES_ENABLED:{scopes:"A",kind:"enum",default:"false",values:["true","false"]},
   GOOGLE_MAPS_EMBED_PUBLIC_KEY:{scopes:"F",kind:"string"},
