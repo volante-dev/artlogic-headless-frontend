@@ -12,5 +12,5 @@ export function InstagramThumbnail({item,priority,failed}:{item:InstagramStripIt
  },[failed,item.id])
  useEffect(()=>{if(img.current)decoded(img.current);},[largest?.url,decoded]);
  if(!largest)return null;
- return <img ref={img} src={largest.url} srcSet={variants.map(v=>v.url+" "+v.width+"w").join(", ")} sizes="(max-width: 767px) and (orientation: portrait) 33svh, (max-width: 767px) 200px, (min-width: 1360px) 340px, (min-width: 800px) 25vw, 200px" width={item.image.width} height={item.image.height} alt="" draggable={false} referrerPolicy="no-referrer" loading={priority?"eager":"lazy"} fetchPriority={priority?"high":"auto"} decoding="async" onLoad={e=>decoded(e.currentTarget)} onError={()=>failed(item.id)}/>;
+ return <img ref={img} src={largest.url} srcSet={variants.map(v=>v.url+" "+v.width+"w").join(", ")} sizes="(max-width: 767px) and (orientation: portrait) 26.4svh, (max-width: 767px) clamp(96px,28svh,160px), (min-width: 1360px) 340px, (min-width: 800px) 25vw, 200px" width={item.image.width} height={item.image.height} alt="" draggable={false} referrerPolicy="no-referrer" loading={priority?"eager":"lazy"} fetchPriority={priority?"high":"auto"} decoding="async" onLoad={e=>decoded(e.currentTarget)} onError={()=>failed(item.id)}/>;
 }

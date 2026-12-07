@@ -19,7 +19,7 @@ test("desktop full bleed and one slow ring; pause retains phase",async({page})=>
   await page.setViewportSize({width,height:900});await page.goto("/");const strip=await scrollStrip(page),track=strip.locator("[data-instagram-track]");
   await expect(track).toHaveAttribute("data-instagram-ring","true");const b=await track.boundingBox();expect(b!.width).toBeCloseTo(width,0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-  const item=track.locator("[data-instagram-item]").first(),start=await item.boundingBox();await page.waitForTimeout(750);const end=await item.boundingBox();expect(start!.x-end!.x).toBeGreaterThan(start!.width*.025);expect(start!.x-end!.x).toBeLessThan(start!.width*.085);
+  const item=track.locator("[data-instagram-item]").first(),start=await item.boundingBox();expect(start!.width/start!.height).toBeCloseTo(.8,2);await page.waitForTimeout(750);const end=await item.boundingBox();expect(start!.x-end!.x).toBeGreaterThan(start!.width*.025);expect(start!.x-end!.x).toBeLessThan(start!.width*.085);
   const pause=strip.locator("[data-instagram-control]");await pause.click();await page.mouse.move(1,1);const frozen=await item.boundingBox();await page.waitForTimeout(500);expect((await item.boundingBox())!.x).toBeCloseTo(frozen!.x,0);
  }
 });

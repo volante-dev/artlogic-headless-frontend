@@ -22,7 +22,7 @@ export function useInstagramRing({list,region,ids,visible,hold,manual=false,onMi
   const ring=geometry.current;if(!ring||!ring.canMove)return;
   for(let i=0;i<items.current.length;i++){
    const li=items.current[i]!,p=ringPosition(ring,i,phase.current);
-   positionTile(li,p.x,p.row*ring.pitch,p.row);
+   positionTile(li,p.x,p.y,p.row);
   }
  },[]);
  useLayoutEffect(()=>{
@@ -37,8 +37,8 @@ export function useInstagramRing({list,region,ids,visible,hold,manual=false,onMi
   for(const stale of oldNodes)if(!newItems.includes(stale))clearTile(stale);
   const measure=()=>{
    const first=items.current[0];if(!first)return;
-   const style=getComputedStyle(node),gap=Number.parseFloat(style.columnGap)||0,mobile=style.getPropertyValue("--instagram-rows").trim()==="2",width=first.getBoundingClientRect().width;
-   const next=makeRing(items.current.length,width,gap,node.clientWidth,mobile);
+   const style=getComputedStyle(node),gap=Number.parseFloat(style.columnGap)||0,rowGap=Number.parseFloat(style.rowGap)||0,mobile=style.getPropertyValue("--instagram-rows").trim()==="2",rect=first.getBoundingClientRect();
+   const next=makeRing(items.current.length,rect.width,rect.height,gap,rowGap,node.clientWidth,mobile);
    const oldRing=geometry.current;
    if(anchor&&ids.includes(anchor.id)){
     const i=ids.indexOf(anchor.id),p=ringPosition(next,i,phase.current);

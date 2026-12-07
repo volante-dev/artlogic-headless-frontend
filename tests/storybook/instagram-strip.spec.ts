@@ -10,6 +10,11 @@ for(const width of [1440,390])test("Instagram strip has compact spacing and an i
  await expect(button).toHaveAccessibleName(/pause/i);
  await expect(button).toHaveText("");
  const bounds=(await track.boundingBox())!,control=(await button.boundingBox())!;
+ const tiles=await track.locator("[data-instagram-item]").evaluateAll(nodes=>nodes.map(n=>{const b=n.getBoundingClientRect();return {width:b.width,height:b.height,y:b.y};}));
+ for(const tile of tiles)expect(tile.width/tile.height).toBeCloseTo(.8,2);
+ const rows=[...new Set(tiles.map(t=>t.y))].sort((a,b)=>a-b);
+ expect(rows).toHaveLength(width<768?2:1);
+ if(width<768){expect(rows[1]!-rows[0]!-tiles[0]!.height).toBeCloseTo(8,0);expect(bounds.height/844).toBeCloseTo(.66,2);}
  expect(control.width).toBe(44);expect(control.height).toBe(44);
  expect(bounds.x+bounds.width-control.x-control.width).toBeCloseTo(12,0);
  expect(bounds.y+bounds.height-control.y-control.height).toBeCloseTo(12,0);
@@ -34,4 +39,17 @@ for(const width of [1440,390])test("Instagram strip has compact spacing and an i
  await strip.screenshot({path:info.outputPath("instagram-strip-"+width+".png")});
  await button.click();await expect(button).toHaveAttribute("aria-pressed","false");
  await page.mouse.move(1,1);await expect.poll(x).toBeLessThan(paused-5);
+});
+
+for(const width of [1440,390])test("Instagram preserves portrait ratio without automatic motion at "+width,async({page})=>{
+ await page.setViewportSize({width,height:844});
+ await page.emulateMedia({reducedMotion:"reduce"});
+ await page.goto("/iframe.html?id=sections-instagramstrip--complete&viewMode=story&globals=locale:fr;width:"+width);
+ const track=page.locator("[data-instagram-track]");
+ await expect(track).toHaveAttribute("data-instagram-ring","false");
+ await expect(track.locator("a")).toHaveCount(15);
+ const tiles=await track.locator("[data-instagram-item]").evaluateAll(nodes=>nodes.map(n=>{const b=n.getBoundingClientRect();return {width:b.width,height:b.height,y:b.y};}));
+ for(const tile of tiles)expect(tile.width/tile.height).toBeCloseTo(.8,2);
+ const rows=[...new Set(tiles.map(t=>t.y))].sort((a,b)=>a-b);expect(rows).toHaveLength(width<768?2:1);
+ if(width<768)expect(rows[1]!-rows[0]!-tiles[0]!.height).toBeCloseTo(8,0);
 });

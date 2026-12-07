@@ -7,6 +7,8 @@ for(const width of [320,375,390,430])test("two offset, non-overlapping rows at "
  const box=await track.boundingBox();expect(box!.width).toBeCloseTo(width,0);expect(box!.height/844).toBeGreaterThanOrEqual(.60);expect(box!.height/844).toBeLessThanOrEqual(.70);
  const read=()=>track.locator("[data-instagram-item]").evaluateAll(nodes=>nodes.map(n=>{const b=n.getBoundingClientRect();return {x:b.x,y:b.y,width:b.width,height:b.height,row:Number((n as HTMLElement).dataset.instagramRow)};}));
  const b=await read();expect(new Set(b.map(n=>n.y)).size).toBe(2);
+ for(const item of b)expect(item.width/item.height).toBeCloseTo(.8,2);
+ expect(Math.max(...b.map(n=>n.y))-Math.min(...b.map(n=>n.y))).toBeCloseTo(b[0]!.height+8,0);
  const pitch=b[0]!.width+8,delta=Math.abs(b.find(v=>v.row===0)!.x-b.find(v=>v.row===1)!.x)%pitch;expect(delta/b[0]!.width).toBeGreaterThanOrEqual(.4);expect(delta/b[0]!.width).toBeLessThanOrEqual(.6);
  for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++){const a=b[i]!,c=b[j]!;expect(Math.min(a.x+a.width,c.x+c.width)-Math.max(a.x,c.x)>1&&Math.min(a.y+a.height,c.y+c.height)-Math.max(a.y,c.y)>1).toBe(false);}
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
