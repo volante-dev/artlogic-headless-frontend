@@ -7,7 +7,7 @@ import {getPublicPresentation} from "../presentation/client";
 import {loadSiteContent} from "../i18n/load-site-content";
 /** Request-local memoization only; visibility is never cached between requests. */
 export const resolveArtworkDocument=cache(async(reference:string,locale:string)=>{
-  const [experience,presentation]=await Promise.all([getGalleryExperience(reference,locale),getPublicPresentation("artworkDetail",locale)]);
+  const [experience,presentation]=await Promise.all([getGalleryExperience(reference,locale),getPublicPresentation("artworkDetail",locale,undefined,undefined,true,true,false)]);
   if(experience.presentationReleaseId!==presentation.releaseId)throw new Error("artwork_release_changed");
   return {experience,presentation};
 });

@@ -13,6 +13,7 @@ import {classifyRoute,localizedPath,preservedQuery,type RoutingPolicy} from "../
 import {type RuntimeCatalogueContext,type SiteMessages} from "../lib/i18n/site-messages";
 import {decodeLocaleMessages} from '../lib/i18n/decode-locale-messages';
 import type {LocalePayload} from "../lib/i18n/locale-payload";
+import {validateInstagramProjection} from "../lib/presentation/validate-instagram-response";
 import {validatePublicPresentation} from "../lib/presentation/validate-response";
 import {parseAddressedExperience as parseGalleryExperience,splitArtworkAddresses,attachArtworkAddresses} from "../lib/artworks/addresses";
 import {artworkHref} from "../lib/artworks/artwork-href";
@@ -63,7 +64,7 @@ export function SiteLocaleBoundary({locale,messages,policy:initialPolicy,siteId,
     let admittedPolicy=policy;
     if(policyReader.current&&languagePolicy){const read=await policyReader.current.read();if(read.kind==='unavailable')throw new Error('language_policy_unavailable');admittedPolicy={defaultLocale:read.policy.defaultLocale,locales:read.policy.locales.map(({code,label})=>({code,label}))};setPolicy(admittedPolicy);setRetired(!admittedPolicy.locales.some(value=>value.code===(translation?.locale??locale)));if(!admittedPolicy.locales.some(value=>value.code===next))throw new Error('locale_retired');}
     if(controller.signal.aborted)return;
-    const response=await fetch("/api/site-locale?"+query,{headers:{"X-Presentation-Team":"1","X-Footer-Location-Contract":"1","X-Artwork-Address-Contract":"1"},cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.any([controller.signal,AbortSignal.timeout(10000)])});
+    const response=await fetch("/api/site-locale?"+query,{headers:{"X-Presentation-Team":"1","X-Presentation-Instagram":"1","X-Footer-Location-Contract":"1","X-Artwork-Address-Contract":"1"},cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.any([controller.signal,AbortSignal.timeout(10000)])});
     if(!response.ok){if(response.status===409&&policyReader.current){const fresh=await policyReader.current.read();if(fresh.kind==='runtime'){setPolicy({defaultLocale:fresh.policy.defaultLocale,locales:fresh.policy.locales.map(({code,label})=>({code,label}))});setRetired(!fresh.policy.locales.some(value=>value.code===(translation?.locale??locale)));}}if(response.status===404&&route.kind==="artwork")window.dispatchEvent(new Event("artwork-revalidate"));await response.body?.cancel();throw new Error("locale_unavailable");}
     const reader=response.body?.getReader();if(!reader)throw new Error("locale_unavailable");
     let bytes=0,text="";const decoder=new TextDecoder();
@@ -72,9 +73,10 @@ export function SiteLocaleBoundary({locale,messages,policy:initialPolicy,siteId,
     const value=JSON.parse(text) as LocalePayload;
     if(value.locale!==next)throw new Error("invalid_locale");if(value.languagePolicy&&siteId){const observed=decodeLanguagePolicy(value.languagePolicy,siteId);policyReader.current?.note(observed);if(value.runtime&&observed.publicRevision!==value.runtime.publicRevision||!observed.locales.some(language=>language.code===next))throw new Error('invalid_locale_policy');admittedPolicy={defaultLocale:observed.defaultLocale,locales:observed.locales.map(({code,label})=>({code,label}))};}
     const decoded=decodeLocaleMessages(value.messages,value.runtime,next);value.messages=decoded.messages;value.runtime=decoded.runtime;
-    const {teamExtension,...addressedPresentation}=value.presentation,parts=splitArtworkAddresses(addressedPresentation,addressContract==="1"),basePresentation=parts.body;
+    const {teamExtension,instagramExtension,...addressedPresentation}=value.presentation,parts=splitArtworkAddresses(addressedPresentation,addressContract==="1"),basePresentation=parts.body;
     value.presentation=attachArtworkAddresses(validatePublicPresentation(basePresentation,{profileId,pageKey,locale:next}),parts.addresses);
     if(teamExtension)try{value.presentation.teamExtension=validateTeamProjection(teamExtension,{scope:"public",id:value.presentation.releaseId,pageKey,locale:next});}catch{value.presentation.teamExtension=null;}
+    if(instagramExtension)try{value.presentation.instagramExtension=validateInstagramProjection(instagramExtension,{scope:"public",id:value.presentation.releaseId,pageKey,locale:next});}catch{value.presentation.instagramExtension=null;}
     value.navigation=validateNavigation(value.navigation,{scope:"public",locale:next,id:value.presentation.releaseId,policy:admittedPolicy}) as NavigationPublicProjection;
     if(route.kind==="artwork"){
      value.artwork=parseGalleryExperience(value.artwork,addressContract==="1");

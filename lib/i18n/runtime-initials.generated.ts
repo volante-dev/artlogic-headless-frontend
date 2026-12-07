@@ -676,7 +676,16 @@ export const runtimeMessageInitialValues={
     "footerLocation.revoke": "Retirer l’autorisation",
     "footerLocation.previewDisclosure": "Afficher le plan transmet l’adresse du brouillon à Google.",
     "footerLocation.show": "Afficher le plan",
-    "footerLocation.preferences": "Préférences pour afficher le plan"
+    "footerLocation.preferences": "Préférences pour afficher le plan",
+    "instagramStrip.region": "Publications Instagram",
+    "instagramStrip.pause": "Mettre en pause",
+    "instagramStrip.resume": "Reprendre le défilement",
+    "instagramStrip.external": "Ouvrir sur Instagram (nouvel onglet)",
+    "instagramStrip.photo": "Photo Instagram",
+    "instagramStrip.reel": "Reel Instagram",
+    "instagramStrip.carousel": "Carrousel Instagram",
+    "instagramStrip.empty": "Aucune publication Instagram disponible.",
+    "instagramStrip.manual": "Parcourir les publications"
   },
   "en": {
     "artwork.artist": "Artist",
@@ -1354,6 +1363,15 @@ export const runtimeMessageInitialValues={
     "footerLocation.revoke": "Revoke permission",
     "footerLocation.previewDisclosure": "Showing the map sends the draft address to Google.",
     "footerLocation.show": "Show map",
-    "footerLocation.preferences": "Preferences to show map"
+    "footerLocation.preferences": "Preferences to show map",
+    "instagramStrip.region": "Instagram posts",
+    "instagramStrip.pause": "Pause",
+    "instagramStrip.resume": "Resume scrolling",
+    "instagramStrip.external": "Open on Instagram (new tab)",
+    "instagramStrip.photo": "Instagram photo",
+    "instagramStrip.reel": "Instagram reel",
+    "instagramStrip.carousel": "Instagram carousel",
+    "instagramStrip.empty": "No Instagram posts available.",
+    "instagramStrip.manual": "Browse posts"
   }
 } as const;

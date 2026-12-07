@@ -26,7 +26,7 @@ async function PreviewDocument({params}:Props){
   const {snapshotId}=await params,status=await readPreviewStatus();if(status.kind!=="article"||status.snapshotId!==snapshotId)throw new Error();
   const config=loadConfig(),policy=configuredLocalePolicy(config),article=await readEditorialPreview(snapshotId);if(article.id!==status.articleId||article.kind!==status.articleKind)throw new Error();
   const locale=status.locale,themeLocale=policy.locales.some(item=>item.code===locale)?locale:policy.defaultLocale;
-  const [presentation,site]=await Promise.all([getPublicPresentation(articleKindDescriptors[article.kind].section,themeLocale),loadSiteContent()]);
+  const [presentation,site]=await Promise.all([getPublicPresentation(articleKindDescriptors[article.kind].section,themeLocale,undefined,undefined,true,true,false),loadSiteContent()]);
   const navigation=await loadPublicNavigation(themeLocale,presentation.releaseId);
   view={article,locale,policy,presentation,site,navigation,profile:stringValue(config,"SITE_PROFILE")};
  }catch{return <div data-preview-unavailable><PreviewUnavailable/></div>;}

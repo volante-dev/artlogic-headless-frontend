@@ -1,0 +1,13 @@
+import type {components} from "./instagram-strip-types.generated";
+type Schemas=components["schemas"];
+export type InstagramPlacement=Schemas["InstagramStripResolvedPlacement"];
+export type InstagramTeamHint=Schemas["InstagramStripResolvedTeamPlacement"];
+export type InstagramVariant=Schemas["InstagramStripVariant"];
+export type InstagramStripItem=Schemas["InstagramStripItem"];
+export type InstagramFeed=Schemas["InstagramStripFeed"];
+export type InstagramState=InstagramFeed["state"];
+export type InstagramPublicProjection=Schemas["InstagramStripPublicProjection"];
+export type InstagramAdminSource=Schemas["AdminInstagramSource"];
+export type InstagramPreviewProjection=Schemas["InstagramStripPreviewProjection"];
+export type InstagramStripExtension=InstagramPublicProjection|InstagramPreviewProjection;
+export type InstagramEnvelope={schemaVersion:1;requestedReleaseId:string;projection:InstagramPublicProjection};

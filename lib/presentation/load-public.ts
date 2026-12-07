@@ -19,5 +19,6 @@ export const loadPublicPresentation=cache(async()=>{
   }
   // Legal pages share the contact page's published branding, navigation and footer.
   const pageKey:PageKey=["/legal","/terms","/privacy","/link-in-bio","/masterpieces"].includes(path)||path==='/store'||path.startsWith('/store/')?"contact":path==="/"?"home":(path.startsWith("/artworks/")||path.startsWith("/masterpieces/"))?"artworkDetail":path.startsWith("/publications/")?"publications":path.startsWith("/news/")?"news":path.startsWith("/exhibitions/")?"exhibitions":path.slice(1) as PageKey;
-  return getPublicPresentation(pageKey,locale,undefined,context.get("x-vercel-id")??undefined);
+  const brandingOnly=["/legal","/terms","/privacy","/link-in-bio","/masterpieces"].includes(path)||path==="/store"||path.startsWith("/store/")||/^\/(publications|news|exhibitions)\//.test(path);
+  return getPublicPresentation(pageKey,locale,undefined,context.get("x-vercel-id")??undefined,true,true,!brandingOnly);
 });

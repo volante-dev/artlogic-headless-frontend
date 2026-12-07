@@ -1,7 +1,7 @@
 // Generated from the canonical feature038 runtime registry. Legacy002 is unchanged.
-export const runtimeMessageCatalogueId="runtime-038-342785c3b5be843d6881a6365929dac7fea11cabaa5d7d02d5e71730305b96f8";
+export const runtimeMessageCatalogueId="runtime-038-f48a9226dc6d7e86f8b71d6ef8c2d879e8b063000bfac09b3449f9242715dd9b";
 export const legacyMessageCatalogueId="legacy-002-aa17cfc4c0b45e997717fde5d5ed96b0170694c90911f5885ab34292027b1de1";
-export const runtimeSupportedCatalogueIds=["runtime-038-342785c3b5be843d6881a6365929dac7fea11cabaa5d7d02d5e71730305b96f8","runtime-038-ed22df152e1b8acd9a85ada5fe541c7ff496442d29dbd60925c89c972e9162a9","runtime-038-3362a556ff6b9eb683731f6c39feb651a37f010ce14a8c34b8b896bf2a70d23e"] as const;
+export const runtimeSupportedCatalogueIds=["runtime-038-f48a9226dc6d7e86f8b71d6ef8c2d879e8b063000bfac09b3449f9242715dd9b","runtime-038-342785c3b5be843d6881a6365929dac7fea11cabaa5d7d02d5e71730305b96f8","runtime-038-ed22df152e1b8acd9a85ada5fe541c7ff496442d29dbd60925c89c972e9162a9","runtime-038-3362a556ff6b9eb683731f6c39feb651a37f010ce14a8c34b8b896bf2a70d23e"] as const;
 export const runtimeMessageDefinitions=[
   {
     "id": "artwork.artist",
@@ -6698,5 +6698,86 @@ export const runtimeMessageDefinitions=[
     "parameters": {},
     "fallback": "none",
     "label": "Préférences pour afficher le plan"
+  },
+  {
+    "id": "instagramStrip.region",
+    "module": "instagram_strip",
+    "group": "instagram_strip",
+    "maxLength": 200,
+    "parameters": {},
+    "fallback": "none",
+    "label": "Publications Instagram"
+  },
+  {
+    "id": "instagramStrip.pause",
+    "module": "instagram_strip",
+    "group": "instagram_strip",
+    "maxLength": 200,
+    "parameters": {},
+    "fallback": "none",
+    "label": "Mettre en pause"
+  },
+  {
+    "id": "instagramStrip.resume",
+    "module": "instagram_strip",
+    "group": "instagram_strip",
+    "maxLength": 200,
+    "parameters": {},
+    "fallback": "none",
+    "label": "Reprendre le défilement"
+  },
+  {
+    "id": "instagramStrip.external",
+    "module": "instagram_strip",
+    "group": "instagram_strip",
+    "maxLength": 200,
+    "parameters": {},
+    "fallback": "none",
+    "label": "Ouvrir sur Instagram (nouvel onglet)"
+  },
+  {
+    "id": "instagramStrip.photo",
+    "module": "instagram_strip",
+    "group": "instagram_strip",
+    "maxLength": 200,
+    "parameters": {},
+    "fallback": "none",
+    "label": "Photo Instagram"
+  },
+  {
+    "id": "instagramStrip.reel",
+    "module": "instagram_strip",
+    "group": "instagram_strip",
+    "maxLength": 200,
+    "parameters": {},
+    "fallback": "none",
+    "label": "Reel Instagram"
+  },
+  {
+    "id": "instagramStrip.carousel",
+    "module": "instagram_strip",
+    "group": "instagram_strip",
+    "maxLength": 200,
+    "parameters": {},
+    "fallback": "none",
+    "label": "Carrousel Instagram"
+  },
+  {
+    "id": "instagramStrip.empty",
+    "module": "instagram_strip",
+    "group": "instagram_strip",
+    "maxLength": 200,
+    "parameters": {},
+    "fallback": "none",
+    "label": "Aucune publication Instagram disponible."
+  },
+  {
+    "id": "instagramStrip.manual",
+    "module": "instagram_strip",
+    "group": "instagram_strip",
+    "maxLength": 200,
+    "parameters": {},
+    "fallback": "none",
+    "label": "Parcourir les publications"
   }
 ] as const;

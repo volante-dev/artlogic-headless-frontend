@@ -2,6 +2,9 @@
 import {hasRuntimeModule} from "../lib/i18n/site-messages";
 import {Fragment} from "react";
 import {OurTeam} from "../sections/OurTeam";
+import {InstagramStrip} from "../sections/InstagramStrip";
+import {InstagramFeedProvider,instagramProjectionIdentity,useInstagramFeed} from "../components/instagram-strip/InstagramFeedProvider";
+import {instagramSlot,instagramSlots,instagramTeamHint} from "../lib/presentation/instagram-placement";
 import {teamInsertionIndex} from "../lib/presentation/team-placement";
 import {teamMessages} from "../lib/presentation/team-messages";
 import {selectPresentation} from "../lib/presentation/select-presentation";
@@ -24,34 +27,50 @@ import {HeroMedia} from "../sections/HeroMedia";
 import {ClientComponentsProvider} from "../clients/ClientComponentsProvider";
 import styles from "../sections/Sections.module.css";
 import {useSiteLocale} from "../components/SiteLocaleBoundary";
-export interface PageRendererProps {presentation:Omit<PublicPresentation,"releaseId">;siteName:string;demonstration?:boolean;data?:PageData;contactMode?:ContactExecutionMode;contactConfiguration?:ContactConfiguration|null;includeContactForm?:boolean;applyTranslation?:boolean;includePageTitle?:boolean;formArtworkId?:string;contactStrategy?:"legacy"|"forms"}
-export function PageRenderer({presentation,siteName,demonstration=false,data,contactMode="live",contactConfiguration=null,includeContactForm=true,applyTranslation=true,includePageTitle=true,formArtworkId,contactStrategy}:PageRendererProps){
+export interface PageRendererProps {presentation:Omit<PublicPresentation,"releaseId">;siteName:string;demonstration?:boolean;data?:PageData;contactMode?:ContactExecutionMode;contactConfiguration?:ContactConfiguration|null;includeContactForm?:boolean;applyTranslation?:boolean;includePageTitle?:boolean;formArtworkId?:string;contactStrategy?:"legacy"|"forms";instagramSupplementalAnchor?:string}
+export function PageRenderer({presentation,siteName,demonstration=false,data,contactMode="live",contactConfiguration=null,includeContactForm=true,applyTranslation=true,includePageTitle=true,formArtworkId,contactStrategy,instagramSupplementalAnchor}:PageRendererProps){
   const translated=useSiteLocale()?.translation?.presentation;
   if(applyTranslation)presentation=selectPresentation(presentation,translated);
   if(presentation.pageKey==="contact"&&contactStrategy==="legacy")presentation={...presentation,sections:presentation.sections.filter(section=>section.type!=="form"&&section.type!=="formImage")};
-  return <FormOwnerProvider owner={presentation.pageKey==="artworkDetail"&&data?.artwork?{ownerType:"artwork",ownerId:data.artwork.id}:{ownerType:"page",ownerId:presentation.pageKey,...(presentation.pageKey==="contact"&&formArtworkId?{artworkId:formArtworkId,...(data?.contactArtwork?{inquiryArtwork:data.contactArtwork}:{})}:{})}}><ContactExecutionProvider mode={contactMode}><ClientComponentsProvider profileId={presentation.profileId}>{presentation.pageKey==="artworkDetail"&&data?.artworkContent?<ArtworkDocumentRenderer presentation={presentation} content={data.artworkContent} siteName={siteName} demonstration={demonstration}/>:<PageContents presentation={presentation} siteName={siteName} demonstration={demonstration} data={data} contactMode={contactMode} contactConfiguration={contactConfiguration} includeContactForm={includeContactForm} includePageTitle={includePageTitle} contactStrategy={contactStrategy}/>}</ClientComponentsProvider></ContactExecutionProvider></FormOwnerProvider>;
+  return <FormOwnerProvider owner={presentation.pageKey==="artworkDetail"&&data?.artwork?{ownerType:"artwork",ownerId:data.artwork.id}:{ownerType:"page",ownerId:presentation.pageKey,...(presentation.pageKey==="contact"&&formArtworkId?{artworkId:formArtworkId,...(data?.contactArtwork?{inquiryArtwork:data.contactArtwork}:{})}:{})}}><ContactExecutionProvider mode={contactMode}><ClientComponentsProvider profileId={presentation.profileId}>{presentation.pageKey==="artworkDetail"&&data?.artworkContent?<ArtworkDocumentRenderer presentation={presentation} content={data.artworkContent} siteName={siteName} demonstration={demonstration}/>:<PageContents presentation={presentation} siteName={siteName} demonstration={demonstration} data={data} contactMode={contactMode} contactConfiguration={contactConfiguration} includeContactForm={includeContactForm} includePageTitle={includePageTitle} contactStrategy={contactStrategy} instagramSupplementalAnchor={instagramSupplementalAnchor}/>}</ClientComponentsProvider></ContactExecutionProvider></FormOwnerProvider>;
 }
-function PageContents({presentation,siteName,demonstration=false,data,contactMode="live",contactConfiguration=null,includeContactForm=true,includePageTitle=true,contactStrategy}:PageRendererProps){
+function PageContents(props:PageRendererProps){
+  const {presentation}=props,{messages,scope,locale}=useSiteContent(),ig=presentation.instagramExtension;
+  if(!ig||!ig.placements.length||ig.scope!==scope||ig.pageKey!==presentation.pageKey||ig.locale!==presentation.locale||!hasRuntimeModule(messages,locale,"instagram_strip"))return <CorePageContents {...props}/>;
+  const placements=ig.placements.filter(p=>instagramSlot(presentation.sections,p,props.instagramSupplementalAnchor)!==null);
+  if(!placements.length)return <CorePageContents {...props}/>;
+  return <InstagramFeedProvider key={instagramProjectionIdentity(ig)} projection={{...ig,placements}}><CorePageContents {...props}/></InstagramFeedProvider>;
+}
+function CorePageContents({presentation,siteName,demonstration=false,data,contactMode="live",contactConfiguration=null,includeContactForm=true,includePageTitle=true,contactStrategy,instagramSupplementalAnchor}:PageRendererProps){
   const {messages,scope,locale}=useSiteContent(),{pageKey,sections}=presentation;
+  const ig=useInstagramFeed(),effectiveIG=Boolean(ig&&ig.projection.placements.length&&(scope==="preview"||ig.items.length));
   const extension=presentation.teamExtension?.pageKey===pageKey&&presentation.teamExtension.locale===presentation.locale?presentation.teamExtension:null;
   const diagnostic=scope==="preview"&&extension&&"diagnostic" in extension?extension.diagnostic:null;
-  const placement=extension?.section??diagnostic;const insertion=placement?teamInsertionIndex(sections,placement):-1;
+  const placement=extension?.section??diagnostic,hint=effectiveIG?ig?.projection.resolvedTeamPlacement:null;
+  const teamId=extension?.section?.id??diagnostic?.placementId;
+  const resolvedHint=instagramTeamHint(sections,hint,teamId,instagramSupplementalAnchor);
+  const resolved=resolvedHint&&placement?{...placement,afterSectionId:resolvedHint.afterSectionId}:placement;
+  const insertion=resolved?teamInsertionIndex(sections,resolved):-1;
   const teamNode=extension?.section?<OurTeam section={extension.section}/>:diagnostic&&hasRuntimeModule(messages,locale,'team')?<section className={styles.section} data-team-diagnostic="team_empty"><p role="status">{teamMessages(locale,messages).empty}</p></section>:null;
   let contactReference:ReturnType<typeof contactFormReference>|undefined;
   if(pageKey==="contact"&&contactStrategy==="forms")try{contactReference=contactFormReference(sections);}catch{return <section className={styles.section}><p role="alert">{messages["contact.disabled"]}</p></section>;}
   if(presentation.schemaVersion!==1||presentation.manifestFingerprint!==manifestFingerprints[presentation.profileId as keyof typeof manifestFingerprints])throw new Error("unsupported_presentation_profile");
   for(const section of sections)assertRenderableSection(section);
-  if(!sections.length&&pageKey==="home"&&!teamNode)return <HeroMedia section={{id:"home-fallback",type:"heroMedia",schemaVersion:1,variant:"immersive",props:{heading:siteName}}} siteName={siteName}/>;
+  if(!sections.length&&pageKey==="home"&&!teamNode&&!effectiveIG)return <HeroMedia section={{id:"home-fallback",type:"heroMedia",schemaVersion:1,variant:"immersive",props:{heading:siteName}}} siteName={siteName}/>;
+  const slot=(index:number)=>{
+    const {before,after}=instagramSlots(sections,effectiveIG?ig?.projection.placements??[]:[],index,instagramSupplementalAnchor);
+    return <>{before.map(p=><InstagramStrip key={p.id} placement={p}/>)}{index===insertion&&teamNode}{after.map(p=><InstagramStrip key={p.id} placement={p}/>)}</>;
+  };
   const business=!includePageTitle||pageKey==="artworks"||pageKey==="artworkDetail"||pageKey==="galerist",firstTitle=sections.find(s=>s.type==="heroMedia"||("heading" in s.props&&Boolean(s.props.heading)));
-  return <>{pageKey==="galerist"&&includePageTitle&&<div className={styles.section}><Typography variant="h1">{presentation.pageIdentity?.name||"Le galeriste"}</Typography></div>}{!business&&!firstTitle&&!(pageKey==="contact"&&includeContactForm&&sections.length===0)&&<div className={styles.section}><Typography variant="h1">{messages[`page.${pageKey as "home"|"news"|"artworks"|"exhibitions"|"publications"|"expertise"|"contact"}.title`]}</Typography>{!sections.length&&!teamNode&&pageKey!=="home"&&<Typography>{messages[`page.${pageKey as "news"|"exhibitions"|"publications"|"expertise"|"contact"}.empty`]}</Typography>}</div>}
+  return <>{pageKey==="galerist"&&includePageTitle&&<div className={styles.section}><Typography variant="h1">{presentation.pageIdentity?.name||"Le galeriste"}</Typography></div>}{!business&&!firstTitle&&!(pageKey==="contact"&&includeContactForm&&sections.length===0)&&<div className={styles.section}><Typography variant="h1">{messages[`page.${pageKey as "home"|"news"|"artworks"|"exhibitions"|"publications"|"expertise"|"contact"}.title`]}</Typography>{!sections.length&&!teamNode&&!effectiveIG&&pageKey!=="home"&&<Typography>{messages[`page.${pageKey as "news"|"exhibitions"|"publications"|"expertise"|"contact"}.empty`]}</Typography>}</div>}
     {sections.map((section,index)=>{
-      const before=index===insertion?teamNode:null;
+      const before=slot(index);
       if(data?.contactArtwork&&section.id===contactReference?.blockId&&(section.type==="form"||section.type==="formImage"))return <Fragment key={section.id}>{before}<ContactArtworkSection section={section} artwork={data.contactArtwork}/></Fragment>;
       // Correlation was checked above; the mapped registry gives each view its exact union member.
       const View=sectionRegistry[section.type] as ComponentType<{section:PresentationSection}&SectionContext>;
       return <Fragment key={section.id}>{before}{createElement(View,{section,headingLevel:!business&&section.id===firstTitle?.id?"h1":"h2",siteName,demonstration,data,exploreTarget:sections[index+1]?.id})}</Fragment>;
     })}
-    {insertion===sections.length&&teamNode}
+    {slot(sections.length)}
     {includeContactForm&&pageKey==="contact"&&<ContactForm configuration={contactConfiguration} mode={contactMode} headingLevel={sections.length?"h2":"h1"}/>}
   </>;
 }

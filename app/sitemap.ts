@@ -19,8 +19,8 @@ async function buildSitemap():Promise<MetadataRoute.Sitemap>{for(let attempt=0;a
 async function buildSitemapAttempt():Promise<MetadataRoute.Sitemap>{
  await connection();const config=loadConfig(),policy=await requestRoutingPolicy(),origin=stringValue(config,"SITE_ORIGIN"),items:MetadataRoute.Sitemap=[];
  const linkInBio=config.LINK_IN_BIO_ENABLED==='true'?await loadLinkInBioCapabilities():null;
- const root=await getPublicPresentation("home",policy.defaultLocale);
- try{const galerist=await getPublicPresentation("galerist",policy.defaultLocale,root.releaseId);for(const path of Object.values(galerist.pageIdentity?.alternatePaths??{}))items.push({url:new URL(path,origin).toString()});}catch(error){if(!(error instanceof PublicApiError)||error.status!==404)throw error;}
+ const root=await getPublicPresentation("home",policy.defaultLocale,undefined,undefined,true,true,false);
+ try{const galerist=await getPublicPresentation("galerist",policy.defaultLocale,root.releaseId,undefined,true,true,false);for(const path of Object.values(galerist.pageIdentity?.alternatePaths??{}))items.push({url:new URL(path,origin).toString()});}catch(error){if(!(error instanceof PublicApiError)||error.status!==404)throw error;}
  let addressContext:string|undefined,addressContextChanged=false;
  for(const locale of policy.locales){for(const path of ["/",...sections.map(section=>"/"+section),"/legal"]){const alternates=pageAlternates(path,locale.code,policy,origin);items.push({url:new URL(localizedPath(path,locale.code,policy.defaultLocale),origin).toString(),alternates:{languages:alternates.languages as Record<string,string>}});}
   if(linkInBioPublished(config.LINK_IN_BIO_ENABLED==='true',linkInBio,locale.code)){const availablePolicy={...policy,locales:policy.locales.filter(l=>linkInBio!.locales.includes(l.code))},alternates=pageAlternates('/link-in-bio',locale.code,availablePolicy,origin);items.push({url:new URL(localizedPath('/link-in-bio',locale.code,policy.defaultLocale),origin).href,alternates:{languages:alternates.languages as Record<string,string>}});}

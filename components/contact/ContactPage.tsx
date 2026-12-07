@@ -13,6 +13,8 @@ import {randomUUID} from "node:crypto";
 import {OriginFreshnessBeacon} from "../artworks/OriginFreshnessBeacon";
 import {contactFormReference} from "../../lib/forms/contact-compatibility.generated";
 import {ContactFormsIntro} from "./ContactFormsIntro";
+import {hasRuntimeModule} from "../../lib/i18n/site-messages";
+import {hasAuthorizedInstagram} from "../instagram-strip/feed-state";
 export async function ContactPage({searchParams}:{searchParams?:Promise<{artwork?:string|string[];masterpiece?:string|string[]}>}={}){
  const config=loadConfig(),cutover=config.FORMS_ENABLED==="true"&&config.FORMS_CONTACT_CUTOVER==="true";
  const [configuration,site]=await Promise.all([cutover?Promise.resolve(null):readContactConfiguration(),loadSiteContent()]);let presentation;try{presentation=await loadPublicPresentation();}catch{/* The legacy path remains available only before cutover. */}
@@ -26,6 +28,7 @@ export async function ContactPage({searchParams}:{searchParams?:Promise<{artwork
   return <ClientComponentsProvider profileId={presentation?.profileId??"default"}><ContactFormsIntro artwork={artwork} unavailable={unavailable} closed={closed}/>{presentation&&reference&&!unavailable&&<PageRenderer presentation={presentation} includeContactForm={false} includePageTitle={false} contactStrategy="forms" formArtworkId={artwork?.inquiryCopy?undefined:artwork?.id} data={artwork?{contactArtwork:artwork}:undefined} siteName={site.siteName} demonstration={config.DATA_MODE==="mock"}/>}<OriginFreshnessBeacon nonce={randomUUID()}/><HeaderRouteCommit snapshot={await loadHeaderRouteContext()}/></ClientComponentsProvider>;
  }
  if(presentation)presentation={...presentation,sections:presentation.sections.filter(section=>section.type!=="form"&&section.type!=="formImage")};
- const sections=presentation?.sections.length??0;
- return <ClientComponentsProvider profileId={presentation?.profileId??"default"}>{presentation&&sections>0&&<PageRenderer includeContactForm={false} contactStrategy="legacy" presentation={presentation} siteName={site.siteName} demonstration={loadConfig().DATA_MODE==="mock"}/>}<ContactForm artwork={artwork} contextUnavailable={similarUnavailable||id!==undefined&&!artwork} configuration={configuration} mode={loadConfig().DATA_MODE==="mock"?"captured":"live"} headingLevel={sections>0?"h2":"h1"}/><OriginFreshnessBeacon nonce={randomUUID()}/><HeaderRouteCommit snapshot={await loadHeaderRouteContext()}/></ClientComponentsProvider>;
+ const sections=presentation?.sections.length??0,instagram=presentation?.instagramExtension;
+ const strip=Boolean(instagram?.placements.length&&hasRuntimeModule(site.messages,site.locale,"instagram_strip")&&hasAuthorizedInstagram(instagram));
+ return <ClientComponentsProvider profileId={presentation?.profileId??"default"}>{presentation&&(sections>0||strip)&&<PageRenderer includeContactForm={false} includePageTitle={sections>0} contactStrategy="legacy" presentation={presentation} siteName={site.siteName} demonstration={loadConfig().DATA_MODE==="mock"}/>}<ContactForm artwork={artwork} contextUnavailable={similarUnavailable||id!==undefined&&!artwork} configuration={configuration} mode={loadConfig().DATA_MODE==="mock"?"captured":"live"} headingLevel={sections>0?"h2":"h1"}/><OriginFreshnessBeacon nonce={randomUUID()}/><HeaderRouteCommit snapshot={await loadHeaderRouteContext()}/></ClientComponentsProvider>;
 }

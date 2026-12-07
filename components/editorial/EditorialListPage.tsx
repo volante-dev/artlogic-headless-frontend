@@ -14,6 +14,8 @@ import {PageShell} from "../PageShell";
 import {PageRenderer} from "../../page-composer/PageRenderer";
 import {OriginFreshnessBeacon} from "../artworks/OriginFreshnessBeacon";
 import {randomUUID} from "node:crypto";
+import {hasRuntimeModule} from "../../lib/i18n/site-messages";
+import {hasAuthorizedInstagram} from "../instagram-strip/feed-state";
 export async function EditorialListPage({kind,searchParams}:{kind:ArticleKind;searchParams:Promise<Record<string,string|string[]|undefined>>}){
  if(loadConfig().EDITORIAL_ENABLED!=="true")return <PageShell section={articleKindDescriptors[kind].section}/>;
  const routeContext=loadHeaderRouteContext();
@@ -22,5 +24,6 @@ export async function EditorialListPage({kind,searchParams}:{kind:ArticleKind;se
  const locale=(await headers()).get("x-site-locale")??site.locale,results=await Promise.allSettled([getEditorialPage(kind,locale,query),getEditorialFilters(kind,locale)]);
  if(results[0].status==="fulfilled")page=results[0].value;else error=results[0].reason instanceof PublicApiError?results[0].reason.code:"service_unavailable";
  if(results[1].status==="fulfilled")filters=results[1].value;else error??="service_unavailable";
- return <><ArticleList kind={kind} initialPage={page} initialFilters={filters} initialQuery={query} initialError={error}/>{presentation.sections.length>0&&<PageRenderer presentation={presentation} siteName={site.siteName} includePageTitle={false}/>}<OriginFreshnessBeacon nonce={randomUUID()}/><HeaderRouteCommit snapshot={await routeContext}/></>;
+ const instagram=presentation.instagramExtension,strip=Boolean(instagram?.placements.length&&hasRuntimeModule(site.messages,site.locale,"instagram_strip")&&hasAuthorizedInstagram(instagram));
+ return <><ArticleList kind={kind} initialPage={page} initialFilters={filters} initialQuery={query} initialError={error}/>{(presentation.sections.length>0||strip)&&<PageRenderer presentation={presentation} siteName={site.siteName} includePageTitle={false}/>}<OriginFreshnessBeacon nonce={randomUUID()}/><HeaderRouteCommit snapshot={await routeContext}/></>;
 }

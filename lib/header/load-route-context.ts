@@ -1,5 +1,6 @@
 import {loadMasterpiecesLink} from '../masterpieces/server';
 import {hasRuntimeModule} from '../i18n/site-messages';
+import {authorizedItems} from '../../components/instagram-strip/feed-state';
 import 'server-only';
 import {cache} from 'react';
 import {randomUUID} from 'node:crypto';
@@ -31,7 +32,8 @@ export const loadHeaderRouteContext=cache(async():Promise<HeaderRouteSnapshot>=>
   result.hrefKey=(presentation.pageIdentity?.canonicalPath??localizedPath(path,site.locale,site.policy.defaultLocale))+(context.get('x-site-query')??'');
   if(article){result.article={id:article.id,alternatePaths:article.alternatePaths};}
   if(['/legal','/terms','/privacy'].includes(path))result.pageKey='legal';
-  result.immersive=presentation.pageKey==='home'&&(!presentation.sections.length||presentation.sections[0]?.type==='heroMedia'&&presentation.sections[0].variant==='immersive');
+  const stripLeads=presentation.instagramExtension?.placements.some(p=>p.afterSectionId===null)&&hasRuntimeModule(site.messages,site.locale,'instagram_strip')&&authorizedItems(presentation.instagramExtension,Date.now()).length>0;
+  result.immersive=!stripLeads&&presentation.pageKey==='home'&&(!presentation.sections.length||presentation.sections[0]?.type==='heroMedia'&&presentation.sections[0].variant==='immersive');
   if(path==='/masterpieces'){result.pageKey='masterpieces';result.immersive=false;}
   if(path==='/link-in-bio'&&context.get('x-site-page-key')!=='galerist'||path==='/store'||path.startsWith('/store/')||['/legal','/terms','/privacy'].includes(path)){
    result.pageKey=path==='/link-in-bio'?'link-in-bio':path.startsWith('/store')?'store':'legal';result.immersive=false;result.hrefKey=localizedPath(path,site.locale,site.policy.defaultLocale)+(context.get('x-site-query')??'');delete result.pageIdentity;

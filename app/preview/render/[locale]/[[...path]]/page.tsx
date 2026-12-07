@@ -9,6 +9,7 @@ import {SiteFooter} from "@/components/SiteFooter";
 import {SiteLogo} from "@/components/SiteLogo";
 import {LanguageSelector} from "@/components/LanguageSelector";
 import {loadSiteContent} from "@/lib/i18n/load-site-content";
+import {hasRuntimeModule} from "@/lib/i18n/site-messages";
 import {classifyRoute,preservedQuery} from "@/lib/i18n/routes";
 import {configuredLocalePolicy,loadConfig} from "@/lib/config/env";
 import {listArtworks} from "@/lib/api/artworks";
@@ -35,7 +36,8 @@ async function loadRender({params,searchParams}:{params:Promise<{locale:string;p
    data.artwork=experience.artwork;data.artworkContent=experience;
   }
   const navigation=pageKey==="artworkDetail"?undefined:await readPreviewNavigation(locale,presentation.snapshotId);
-  const immersive=pageKey==="home"&&(!presentation.sections.length||presentation.sections[0]?.type==="heroMedia"&&presentation.sections[0].variant==="immersive");
+  const stripLeads=presentation.instagramExtension?.placements.some(p=>p.afterSectionId===null)&&hasRuntimeModule(site.messages,locale,"instagram_strip");
+  const immersive=!stripLeads&&pageKey==="home"&&(!presentation.sections.length||presentation.sections[0]?.type==="heroMedia"&&presentation.sections[0].variant==="immersive");
   return {locale,config,policy,route,presentation,site,data,navigation,query:{cursor:query.cursor},immersive};
  }catch{return null;}
 }
@@ -46,6 +48,6 @@ async function PreviewDocument(props:Parameters<typeof loadRender>[0]){
   return <div lang={locale}><meta name="description" content={presentation.metaDescription??site.description}/><SiteThemeProvider theme={presentation.theme} fonts={presentation.fontFiles} loader={presentation.loader} scope="preview"><SiteContentProvider messages={site.messages} locale={locale} defaultLocale={policy.defaultLocale} locales={policy.locales.map(l=>l.code)} scope="preview">
    {data.artworkContent?<ArtworkPreviewDocument presentation={presentation} content={data.artworkContent} siteName={site.siteName} demonstration={config.DATA_MODE==="mock"}/>:<>
    <SiteHeader navigation={navigation} languageCount={policy.locales.length} galeristNavigation={presentation.galeristNavigation} galeristActive={presentation.pageKey==="galerist"} whiteLogo={site.whiteLogo?<SiteLogo key={site.whiteLogo.id} logo={site.whiteLogo} siteName={site.siteName}/>:undefined} immersive={immersive} siteName={site.siteName} logo={<SiteLogo logo={site.logo} siteName={site.siteName}/>} locale={locale} defaultLocale={policy.defaultLocale} messages={site.messages} section={route.section} languageControl={<LanguageSelector alternatePaths={Object.fromEntries(policy.locales.map(l=>[l.code,"/preview/render/"+l.code+(route.logicalPath==="/"?"":route.logicalPath)]))} policy={policy} locale={locale} path={route.logicalPath} query={preservedQuery(route,new URLSearchParams(query.cursor?{cursor:query.cursor}:{}))} label={site.messages["header.languageLabel"]}/>}/>
-   <main id="contenu" tabIndex={-1}><PageRenderer contactMode="inert" presentation={presentation} siteName={site.siteName} demonstration={config.DATA_MODE==="mock"} data={data}/></main><SiteFooter key={presentation.snapshotId} mapsKey={typeof loadConfig().GOOGLE_MAPS_EMBED_PUBLIC_KEY==="string"?String(loadConfig().GOOGLE_MAPS_EMBED_PUBLIC_KEY):undefined} presentation={presentation} siteName={site.siteName} description={site.description} logo={<SiteLogo logo={site.logo} siteName={site.siteName}/>} languageControl={<LanguageSelector policy={policy} locale={locale} path={route.logicalPath} query="" label={site.messages["header.languageLabel"]}/>}/></>}
+   <main id="contenu" tabIndex={-1} data-page-key={presentation.instagramExtension?.placements.length?presentation.pageKey:undefined}><PageRenderer contactMode="inert" presentation={presentation} siteName={site.siteName} demonstration={config.DATA_MODE==="mock"} data={data}/></main><SiteFooter key={presentation.snapshotId} mapsKey={typeof loadConfig().GOOGLE_MAPS_EMBED_PUBLIC_KEY==="string"?String(loadConfig().GOOGLE_MAPS_EMBED_PUBLIC_KEY):undefined} presentation={presentation} siteName={site.siteName} description={site.description} logo={<SiteLogo logo={site.logo} siteName={site.siteName}/>} languageControl={<LanguageSelector policy={policy} locale={locale} path={route.logicalPath} query="" label={site.messages["header.languageLabel"]}/>}/></>}
   </SiteContentProvider></SiteThemeProvider></div>;
 }
