@@ -76,6 +76,15 @@
 .scrollOrigin[data-header-scroll-scrim="true"]::before{content:"";position:absolute;top:var(--header-reveal-anchor-offset,0px);left:0;right:0;height:calc(var(--header-natural-height,0px) + 96px);z-index:4;pointer-events:none;background:linear-gradient(to bottom,color-mix(in srgb,var(--site-color-inverseSurface) 72%,transparent) 0%,color-mix(in srgb,var(--site-color-inverseSurface) 68%,transparent) 20%,color-mix(in srgb,var(--site-color-inverseSurface) 54%,transparent) 40%,color-mix(in srgb,var(--site-color-inverseSurface) 32%,transparent) 60%,color-mix(in srgb,var(--site-color-inverseSurface) 12%,transparent) 80%,color-mix(in srgb,var(--site-color-inverseSurface) 3%,transparent) 92%,transparent 100%)}
 .header[data-header-scroll-fixed="true"]{position:fixed;inset:auto;top:var(--header-reveal-top,0px);left:var(--header-reveal-left,0px);width:var(--header-reveal-width,100%);z-index:8;border-bottom:var(--header-standard-border-width) solid var(--site-color-border);color:var(--site-color-text);background-color:var(--site-color-background)}
 .header[data-header-scroll-fixed="true"]::before{opacity:0;transition:none}
+/* Frost only the visible floating surface. Keep the header itself free of
+   backdrop-filter so the fixed mobile menu remains viewport-relative. */
+@supports ((backdrop-filter:blur(12px)) or (-webkit-backdrop-filter:blur(12px))){
+  .header[data-header-scroll-fixed="true"]:not([data-header-scroll-state="parked"]){background-color:transparent}
+  .header[data-header-scroll-fixed="true"]:not([data-header-scroll-state="parked"])::before{
+    inset:0;opacity:1;background:rgb(255 255 255 / 68%);
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  }
+}
 .header[data-header-scroll-fixed="true"] .logoVariant[data-logo-tone="dark"]{opacity:1}
 .header[data-header-scroll-fixed="true"] .logoVariant[data-logo-tone="light"]{opacity:0}
 .header[data-header-scroll-state="parked"],.header[data-header-scroll-priority="surface"]{pointer-events:none}

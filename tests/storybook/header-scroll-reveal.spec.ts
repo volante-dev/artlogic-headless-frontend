@@ -168,8 +168,13 @@ for(const width of [1440,390])test("floating header contrast remains adequate ab
  for(const depth of [500,1150]){
   await position(page,depth);await state(page,"parked");await wheel(page,-25);await state(page,"floating");
   const ratios=await header(page).evaluate(node=>{
-   const luminance=(value:string)=>{const parts=value.match(/[\d.]+/g)?.slice(0,3).map(Number);if(!parts||parts.length!==3)throw Error("Unsupported resolved color "+value);const rgb=parts.map(v=>{const c=v/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;});return .2126*rgb[0]!+.7152*rgb[1]!+.0722*rgb[2]!;};
-   const bg=luminance(getComputedStyle(node).backgroundColor),ratio=(el:Element)=>{const fg=luminance(getComputedStyle(el).color);return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05);};
+   const color=(value:string)=>{const parts=value.match(/[\d.]+/g)?.map(Number);if(!parts||parts.length<3)throw Error("Unsupported resolved color "+value);return parts;};
+   const luminance=(parts:number[])=>{const rgb=parts.slice(0,3).map(v=>{const c=v/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;});return .2126*rgb[0]!+.7152*rgb[1]!+.0722*rgb[2]!;};
+   const surface=getComputedStyle(node,"::before"),glass=surface.backdropFilter!=="none"&&surface.backdropFilter!=="";
+   const bgColor=color(glass?surface.backgroundColor:getComputedStyle(node).backgroundColor),alpha=bgColor[3]??1;
+   // Bound contrast over any image by compositing the veil over black and white.
+   const backgrounds=[0,255].map(v=>luminance(bgColor.slice(0,3).map(ch=>ch*alpha+v*(1-alpha))));
+   const ratio=(el:Element)=>{const fg=luminance(color(getComputedStyle(el).color));return Math.min(...backgrounds.map(bg=>(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05)));};
    const links=[...node.querySelectorAll("a[href]")].filter(n=>n.getClientRects().length&&getComputedStyle(n).visibility==="visible");
    const toggle=node.querySelector("button[aria-controls=site-navigation]");
    return {text:Math.min(...links.map(ratio)),icon:toggle&&toggle.getClientRects().length?ratio(toggle):null};
@@ -177,4 +182,17 @@ for(const width of [1440,390])test("floating header contrast remains adequate ab
   expect(ratios.text).toBeGreaterThanOrEqual(4.5);if(ratios.icon!==null)expect(ratios.icon).toBeGreaterThanOrEqual(3);
   await wheel(page,25);await state(page,"parked");
  }
+});
+
+test("frosted surface is confined to the revealed header, not the natural header or mobile menu containing block",async({page})=>{
+ await visit(page,390,844);const h=header(page);
+ const surface=()=>h.evaluate(n=>{const s=getComputedStyle(n),p=getComputedStyle(n,"::before");return {headerFilter:s.backdropFilter,filter:p.backdropFilter,veil:p.backgroundColor,opacity:p.opacity};});
+ expect((await surface()).filter).toBe("none");
+ await position(page,900);await state(page,"parked");expect((await surface()).filter).toBe("none");
+ await wheel(page,-30);await state(page,"floating");
+ const glass=await surface();expect(glass.headerFilter).toBe("none");expect(glass.filter).toBe("blur(12px)");expect(glass.veil).toBe("rgba(255, 255, 255, 0.68)");expect(glass.opacity).toBe("1");
+ await h.locator("button[aria-controls=site-navigation]").click();await expect(h).toHaveAttribute("data-menu-state","open");
+ const menu=await h.locator("[data-menu-surface]").boundingBox();expect(menu?.height).toBeGreaterThan(700);
+ await page.keyboard.press("Escape");await expect(h).toHaveAttribute("data-menu-state","closed");
+ await page.locator("main").focus();await position(page,0);await state(page,"natural");expect((await surface()).filter).toBe("none");
 });
