@@ -81,9 +81,20 @@
 @supports ((backdrop-filter:blur(12px)) or (-webkit-backdrop-filter:blur(12px))){
   .header[data-header-scroll-fixed="true"]:not([data-header-scroll-state="parked"]){background-color:transparent}
   .header[data-header-scroll-fixed="true"]:not([data-header-scroll-state="parked"])::before{
-    inset:0;opacity:1;background:rgb(255 255 255 / 68%);
+    inset:0;opacity:1;background:rgb(255 255 255 / 50%);
     -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
   }
+}
+/* Layered shadow fades in with the reveal and out with the departure. */
+.header::after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  box-shadow:0 4px 10px -7px rgb(0 0 0 / 22%),0 12px 26px -14px rgb(0 0 0 / 22%);
+  opacity:0;visibility:hidden;transition:opacity 260ms cubic-bezier(.23,1,.32,1);
+}
+.header[data-header-scroll-fixed="true"]::after{visibility:visible}
+.header[data-header-scroll-fixed="true"]:is([data-header-scroll-state="entering"],[data-header-scroll-state="floating"])::after{opacity:1}
+@media(prefers-reduced-motion:reduce){
+  .header::after{transition:none}
 }
 .header[data-header-scroll-fixed="true"] .logoVariant[data-logo-tone="dark"]{opacity:1}
 .header[data-header-scroll-fixed="true"] .logoVariant[data-logo-tone="light"]{opacity:0}

@@ -190,9 +190,20 @@ test("frosted surface is confined to the revealed header, not the natural header
  expect((await surface()).filter).toBe("none");
  await position(page,900);await state(page,"parked");expect((await surface()).filter).toBe("none");
  await wheel(page,-30);await state(page,"floating");
- const glass=await surface();expect(glass.headerFilter).toBe("none");expect(glass.filter).toBe("blur(12px)");expect(glass.veil).toBe("rgba(255, 255, 255, 0.68)");expect(glass.opacity).toBe("1");
+ const glass=await surface();expect(glass.headerFilter).toBe("none");expect(glass.filter).toBe("blur(12px)");expect(glass.veil).toBe("rgba(255, 255, 255, 0.5)");expect(glass.opacity).toBe("1");
  await h.locator("button[aria-controls=site-navigation]").click();await expect(h).toHaveAttribute("data-menu-state","open");
  const menu=await h.locator("[data-menu-surface]").boundingBox();expect(menu?.height).toBeGreaterThan(700);
  await page.keyboard.press("Escape");await expect(h).toHaveAttribute("data-menu-state","closed");
  await page.locator("main").focus();await position(page,0);await state(page,"natural");expect((await surface()).filter).toBe("none");
+});
+
+test("floating shadow appears and disappears progressively without affecting natural flow",async({page})=>{
+ await visit(page,390,844);const h=header(page);
+ const shadow=()=>h.evaluate(n=>{const s=getComputedStyle(n,"::after");return {visibility:s.visibility,opacity:Number(s.opacity),shadow:s.boxShadow,transition:s.transitionProperty,duration:s.transitionDuration};});
+ expect((await shadow()).visibility).toBe("hidden");
+ await position(page,900);await state(page,"parked");expect((await shadow()).opacity).toBe(0);
+ await wheel(page,-30);await state(page,"floating");await expect.poll(async()=>(await shadow()).opacity).toBe(1);
+ const visible=await shadow();expect(visible.shadow).not.toBe("none");expect(visible.transition).toBe("opacity");expect(visible.duration).toBe("0.26s");
+ await wheel(page,30);await state(page,"parked");await expect.poll(async()=>(await shadow()).opacity).toBe(0);
+ await position(page,0);await state(page,"natural");expect((await shadow()).visibility).toBe("hidden");
 });
