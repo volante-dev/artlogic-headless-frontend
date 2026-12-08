@@ -1,4 +1,5 @@
 "use client";
+import {beginAutomaticScroll} from "@/lib/header/scroll-intent";
 import {useRuntimeText} from "@/lib/i18n/use-runtime-text";
 import {createContext,useContext,useEffect,useState,useSyncExternalStore,useCallback,useRef,type ReactNode} from "react";
 import {FormProvider,useForm} from "react-hook-form";
@@ -74,5 +75,5 @@ function BoundSession({entry,store,storageKey,locale,children,restart,blockId,re
    }else setNotice("form_confirmation_unknown");
   }
  }
- return <Context value={{updateExpertise:change=>{const value=current();if(value.expertise)commit(updateFormTabState(value,{expertise:{...value.expertise,...change}}));},uploads,entry,inert:false,locale,notice:notice??restartNotice,submit:()=>{void submit();},recover:()=>{void recover();},restart,step:index=>{if(commit(updateFormTabState(current(),{step:index})))requestAnimationFrame(()=>{const scope=blockId?document.getElementById(blockId):null,host=scope?.closest<HTMLElement>("[data-editorial-scroll-host]"),field=scope?.querySelector<HTMLElement>("input:not([type=hidden]):not([disabled]),textarea:not([disabled]),select:not([disabled])");if(host)host.scrollTop=0;field?.focus({preventScroll:!!host});});}}}><FormProvider {...methods}>{children}</FormProvider></Context>;
+ return <Context value={{updateExpertise:change=>{const value=current();if(value.expertise)commit(updateFormTabState(value,{expertise:{...value.expertise,...change}}));},uploads,entry,inert:false,locale,notice:notice??restartNotice,submit:()=>{void submit();},recover:()=>{void recover();},restart,step:index=>{if(commit(updateFormTabState(current(),{step:index})))requestAnimationFrame(()=>{const scope=blockId?document.getElementById(blockId):null,host=scope?.closest<HTMLElement>("[data-editorial-scroll-host]"),field=scope?.querySelector<HTMLElement>("input:not([type=hidden]):not([disabled]),textarea:not([disabled]),select:not([disabled])");if(host){host.scrollTop=0;field?.focus({preventScroll:true});}else{const release=beginAutomaticScroll("form-step","reset-destination");try{field?.focus();}finally{release();}}});}}}><FormProvider {...methods}>{children}</FormProvider></Context>;
 }

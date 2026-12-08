@@ -1,4 +1,5 @@
 'use client';
+import {beginAutomaticScroll} from "@/lib/header/scroll-intent";
 import {useRuntimeText} from "@/lib/i18n/use-runtime-text";
 import {useRef,useState,type ReactNode} from 'react';
 import gsap from 'gsap';
@@ -16,7 +17,7 @@ export function CheckoutProgress({active,locale,onChange,disabled=false,complete
 export function useCheckoutMotion(phase:number,ready:boolean){
  const stage=useRef<HTMLDivElement>(null),transitioning=useRef(false),focusNext=useRef(false),previousHeight=useRef<number|null>(null),[moving,setMoving]=useState(false);
  const {contextSafe}=useGSAP(()=>{
-  const node=stage.current;if(!node)return;node.inert=false;if(focusNext.current){node.querySelector<HTMLElement>('h2')?.focus({preventScroll:true});focusNext.current=false;node.scrollIntoView({block:'start',behavior:'instant'});}transitioning.current=false;
+  const node=stage.current;if(!node)return;node.inert=false;if(focusNext.current){node.querySelector<HTMLElement>('h2')?.focus({preventScroll:true});focusNext.current=false;const release=beginAutomaticScroll('checkout-step','reset-destination');try{node.scrollIntoView({block:'start',behavior:'instant'});}finally{release();}}transitioning.current=false;
   gsap.killTweensOf(node);gsap.set(node,{clearProps:'transform,opacity,visibility'});if(previousHeight.current!==null){const height=node.firstElementChild?.getBoundingClientRect().height??node.scrollHeight;previousHeight.current=null;gsap.to(node,{height,duration:reduced()?0:.48,ease:'power3.inOut',onComplete:()=>gsap.set(node,{clearProps:'height,overflow'})});}
   const parts=node.querySelectorAll('[data-checkout-reveal]');gsap.killTweensOf(parts);
   if(!reduced())gsap.fromTo(parts,{autoAlpha:.35,y:14},{autoAlpha:1,y:0,duration:.6,stagger:.028,ease:'power3.out',clearProps:'transform,opacity,visibility'});

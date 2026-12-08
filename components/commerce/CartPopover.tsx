@@ -9,6 +9,7 @@ import {HeaderLink} from '../header/HeaderLink';
 import {useSiteContent} from '../SiteContentProvider';
 import {localizedPath} from '../../lib/i18n/routes';
 import {useCart} from './CartProvider';
+import {useHeaderSurfaceLifetime} from '../editorial/immersive/EditorialInteractionProvider';
 import styles from './Store.module.css';
 gsap.registerPlugin(useGSAP);
 const currency=(value:number,locale:string)=>new Intl.NumberFormat(locale,{style:'currency',currency:'EUR'}).format(value/100);
@@ -16,6 +17,7 @@ const subscribe=()=>()=>{},clientSnapshot=()=>true,serverSnapshot=()=>false;
 export function CartPopover({anchorRef}:{anchorRef:RefObject<HTMLButtonElement|null>}){
  const text=useRuntimeText();
  const reducedMotion=useMediaQuery('(prefers-reduced-motion: reduce)'),cart=useCart(),{open,setOpen}=cart,{messages,locale,defaultLocale}=useSiteContent(),panel=useRef<HTMLDivElement>(null),openedOnce=useRef(false),backdrop=useRef<HTMLDivElement>(null),mounted=useSyncExternalStore(subscribe,clientSnapshot,serverSnapshot),[position,setPosition]=useState({top:0,right:20});
+ const releaseHeader=useHeaderSurfaceLifetime(open&&mounted);
  useLayoutEffect(()=>{
   if(!open)return;
   const update=()=>{const r=anchorRef.current?.getBoundingClientRect();if(r){const width=Math.min(420,innerWidth-32);setPosition({top:Math.max(12,Math.min(r.bottom+12,innerHeight-160)),right:Math.min(innerWidth-width-16,Math.max(16,innerWidth-r.right))});}};update();
@@ -24,7 +26,7 @@ export function CartPopover({anchorRef}:{anchorRef:RefObject<HTMLButtonElement|n
  },[open,anchorRef,setOpen]);
  useGSAP(()=>{const node=panel.current;if(!node)return;if(!cart.open&&!openedOnce.current)return;if(cart.open)openedOnce.current=true;gsap.killTweensOf(node);const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;gsap.fromTo(node,cart.open?{y:-10,clipPath:'inset(0 0 100% 0)'}:{y:0,clipPath:'inset(0 0 0% 0)'},{y:cart.open?0:-8,clipPath:cart.open?'inset(0 0 0% 0)':'inset(0 0 100% 0)',duration:reduce?0:cart.open ? .6 : .3,ease:'power3.inOut'});if(backdrop.current)gsap.fromTo(backdrop.current,{backdropFilter:cart.open?'blur(0px)':'blur(5px)'},{backdropFilter:cart.open?'blur(5px)':'blur(0px)',duration:reduce?0:cart.open ? .4 : .35,ease:'power2.inOut'});},{scope:panel,dependencies:[cart.open,mounted]});
  if(!mounted)return null;
- return <Modal open={cart.open} onClose={()=>setOpen(false)} keepMounted closeAfterTransition disableRestoreFocus slotProps={{backdrop:{className:styles.cartBackdrop,ref:backdrop,transitionDuration:reducedMotion?0:350}}}><Fade in={cart.open} timeout={reducedMotion?0:{enter:600,exit:350}} onExited={()=>anchorRef.current?.focus({preventScroll:true})}><div ref={panel} tabIndex={-1} aria-modal='true' id='store-cart' role='dialog' aria-label={messages['commerce.cart']} className={styles.popover} data-open={cart.open||undefined} inert={!cart.open||undefined} aria-hidden={!cart.open} style={{top:position.top,right:position.right,maxHeight:`calc(100dvh - ${position.top+16}px)`}}>
+ return <Modal open={cart.open} onClose={()=>setOpen(false)} keepMounted closeAfterTransition disableRestoreFocus slotProps={{backdrop:{className:styles.cartBackdrop,ref:backdrop,transitionDuration:reducedMotion?0:350}}}><Fade in={cart.open} timeout={reducedMotion?0:{enter:600,exit:350}} onExited={()=>{if(releaseHeader()&&!anchorRef.current?.closest('[inert],[aria-hidden="true"]'))anchorRef.current?.focus({preventScroll:true});}}><div ref={panel} tabIndex={-1} aria-modal='true' id='store-cart' role='dialog' aria-label={messages['commerce.cart']} className={styles.popover} data-open={cart.open||undefined} inert={!cart.open||undefined} aria-hidden={!cart.open} style={{top:position.top,right:position.right,maxHeight:`calc(100dvh - ${position.top+16}px)`}}>
   <div className={styles.popoverTop}><h2>{messages['commerce.cart']} <span>({cart.count})</span></h2><button type='button' aria-label={messages['commerce.close']} onClick={()=>cart.setOpen(false)} className={styles.close}><svg viewBox='0 0 24 24' aria-hidden='true'><path d='m5 5 14 14M19 5 5 19'/></svg></button></div>
   <div className={styles.cartBody}>
    {!cart.items.length?<p>{messages['commerce.emptyCart']}</p>:<ul className={styles.cartLines}>{cart.items.map(item=>{

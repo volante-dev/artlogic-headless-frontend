@@ -1,3 +1,4 @@
+import {beginAutomaticScroll} from "../../lib/header/scroll-intent";
 import {mountMasterpiecesScroll} from "./scroll";
 /* Port of the owner-approved 040 prototype. All DOM queries are scoped to this route. */
 export function masterpiecesRailProgress({top,height,lastMarker,viewport,scroll,maxScroll}) {
@@ -111,7 +112,9 @@ export function mountMasterpiecesMotion(
       ? nodeRect.top + nodeRect.height / 2 + scrollY - head + 1
       : frameTop;
     const destination = Math.max(frameTop, markerTop);
+    const release = beginAutomaticScroll("masterpieces-index", "reset-destination");
     const complete = () => {
+      release();
       const heading = target.querySelector("h2") || target;
       if (!heading.hasAttribute("tabindex"))
         heading.setAttribute("tabindex", "-1");
@@ -122,6 +125,7 @@ export function mountMasterpiecesMotion(
       duration: reduced() ? 0 : 0.85,
       ease: "power3.inOut",
       onComplete: complete,
+      onInterrupt: release,
     });
   }
   const off = [];

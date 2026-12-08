@@ -1,3 +1,4 @@
+import {beginControlledUserScroll} from "../../lib/header/scroll-intent";
 /** Gesture ceiling for the opening only. The collection keeps native scrolling. */
 export const masterpiecesScrollSpeed = viewport => Math.max(480, Math.min(1100, viewport * 0.95));
 export function masterpiecesScrollStep(remaining, elapsedMs, viewport) {
@@ -10,7 +11,7 @@ export function masterpiecesScrollStep(remaining, elapsedMs, viewport) {
 }
 export function mountMasterpiecesScroll(root, gsap, Observer, onIntent) {
   let target = scrollY, position = scrollY, lastWritten = scrollY, lastTick = 0, running = false;
-  let observer;
+  let observer, releaseIntent;
   const originalTouchAction = root.style.touchAction;
   function inOpening() {
     const marker = root.querySelector('.date-node');
@@ -32,6 +33,7 @@ export function mountMasterpiecesScroll(root, gsap, Observer, onIntent) {
   function stop() {
     if (running) gsap.ticker.remove(tick);
     running = false;
+    releaseIntent?.(); releaseIntent = undefined;
     target = position = lastWritten = scrollY;
   }
   function blocked() {
@@ -62,6 +64,7 @@ export function mountMasterpiecesScroll(root, gsap, Observer, onIntent) {
     position = lastWritten = current;
     if (!running && Math.abs(target - current) >= 1) {
       running = true;
+      releaseIntent = beginControlledUserScroll("masterpieces-opening");
       lastTick = performance.now();
       gsap.ticker.add(tick);
     }

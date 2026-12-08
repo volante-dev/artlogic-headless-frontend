@@ -174,7 +174,8 @@ export function ArtworkNavigationBoundary({children,artwork,canonical}:{children
   const leaveForHeader=useCallback(()=>{opening?.close();visits.current!.dispose();committing.current=null;setPending(null);setRestoring(null);restoringRef.current=null;pendingRef.current=null;focusRestore.current=null;closingRequest.current=false;},[opening]);
   useEffect(()=>()=>visits.current!.dispose(),[]);
   const active=isArtwork||pending!==null||restoring!==null;
- useEditorialSurface(active);
+  const getHeaderOriginY=useCallback(()=>{const visit=visits.current!.state;return visit.kind!=="closed"?visit.visit.origin?.scrollY:undefined;},[]);
+  useEditorialSurface(active,"surface",getHeaderOriginY);
   useLayoutEffect(()=>{if(active&&background.current)return opening?.register("background",background.current);},[active,opening]);
   const frameReady=useCallback(()=>{if(opening?.strategy==="simple"){setPending(null);}},[opening]);
   const handoff=opening?.strategy==="simple"&&pending?.href===pathname;

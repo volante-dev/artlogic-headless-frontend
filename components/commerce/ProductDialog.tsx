@@ -12,17 +12,18 @@ import {ResponsivePublicImage} from '../ResponsivePublicImage';
 import {requireCommerceMessages} from '../../lib/i18n/site-messages';
 import {useSiteContent} from '../SiteContentProvider';
 import {useCart} from './CartProvider';
+import {useHeaderSurfaceLifetime} from '../editorial/immersive/EditorialInteractionProvider';
 import type {StoreProduct} from '../../lib/commerce/catalog';
 import styles from './ProductDialog.module.css';
 gsap.registerPlugin(useGSAP);
 const ProductSlide=forwardRef(function ProductSlide(props:TransitionProps&{children:React.ReactElement},ref:React.Ref<unknown>){return <Slide direction='left' easing={{enter:'cubic-bezier(.22,1,.36,1)',exit:'cubic-bezier(.22,1,.36,1)'}} ref={ref} {...props}/>;});
 export function ProductDialog({product,open,onClose}:{product:StoreProduct;open:boolean;onClose:()=>void}){
  const site=useSiteContent(),locale=site.locale,messages=requireCommerceMessages(site.messages,locale),cart=useCart(),title=useId(),reduced=useMediaQuery('(prefers-reduced-motion: reduce)'),mobile=useMediaQuery('(max-width:767px)'),showCart=useRef(false),backdrop=useRef<HTMLDivElement>(null);
- const {contextSafe}=useGSAP();
+ const {contextSafe}=useGSAP(),releaseHeader=useHeaderSurfaceLifetime(open);
  function enterBackdrop(){contextSafe(()=>{if(backdrop.current)gsap.fromTo(backdrop.current,{backdropFilter:'blur(0px)',WebkitBackdropFilter:'blur(0px)'},{backdropFilter:'blur(8px)',WebkitBackdropFilter:'blur(8px)',duration:reduced?0:.48,ease:'power2.out',overwrite:'auto'});})();}
  function exitBackdrop(){contextSafe(()=>{if(backdrop.current)gsap.to(backdrop.current,{backdropFilter:'blur(0px)',WebkitBackdropFilter:'blur(0px)',duration:reduced?0:.34,ease:'power2.out',overwrite:'auto'});})();}
  const added=()=>{showCart.current=true;onClose();};
- const afterExit=()=>{if(showCart.current){showCart.current=false;cart.setOpen(true);}};
+ const afterExit=()=>{if(showCart.current){showCart.current=false;cart.setOpen(true);}releaseHeader();};
  return <Dialog open={open} onClose={onClose} aria-labelledby={title} maxWidth={false} fullScreen={mobile} className={styles.dialog}
   slots={{transition:ProductSlide}} transitionDuration={reduced?0:{enter:480,exit:340}}
   slotProps={{paper:{className:styles.paper},backdrop:{className:styles.backdrop,ref:backdrop},transition:{onEnter:enterBackdrop,onExit:exitBackdrop,onExited:afterExit}}}>

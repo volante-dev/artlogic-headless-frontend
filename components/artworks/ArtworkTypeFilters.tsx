@@ -1,15 +1,22 @@
 'use client';
-import {useRef,useState,useEffect,useSyncExternalStore,type ReactNode,type KeyboardEvent as ReactKeyboardEvent} from 'react';
+import {useRef,useState,useEffect,useLayoutEffect,useSyncExternalStore,type ReactNode,type KeyboardEvent as ReactKeyboardEvent} from 'react';
 import type {ArtworkTypeFilters as FilterData} from '../../lib/artworks/types';
 import {useSiteContent} from '../SiteContentProvider';
 import {DRAWER_QUERY,useArtworkTypeFilterMotion} from './useArtworkTypeFilterMotion';
 import styles from './ArtworkTypeFilters.module.css';
 import {FilterCount} from './FilterCount';
+import {useHeaderSurfaceLifetime} from '../editorial/immersive/EditorialInteractionProvider';
 interface Props {id:string;formId:string;data?:FilterData;selected:number[];onToggle:(id:number)=>void;onClear:()=>void;toolbar:(trigger:ReactNode)=>ReactNode}
 export function ArtworkTypeFilters({id,formId,data,selected,onToggle,onClear,toolbar}:Props){
  const enhanced=useSyncExternalStore(subscribe,()=>true,()=>false);
  const root=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null),[open,setOpen]=useState(false),[notice,setNotice]=useState('');const {locale,messages:m}=useSiteContent();
+ const drawer=useSyncExternalStore(subscribeDrawer,isDrawer,()=>false),releaseHeader=useHeaderSurfaceLifetime(open&&drawer);
  useArtworkTypeFilterMotion(root,open);
+ useLayoutEffect(()=>{
+  const node=root.current;if(!node)return;
+  const read=()=>{if(!drawer||(!open&&node.dataset.typeMotion==="closed"))releaseHeader();};
+  read();const observer=new MutationObserver(read);observer.observe(node,{attributes:true,attributeFilter:["data-type-motion"]});return()=>observer.disconnect();
+ },[drawer,open,releaseHeader]);
  const available=data?.availability==='ready',options=[...(data?.options??[])].sort((a,b)=>a.name.localeCompare(b.name,locale)||a.id-b.id);
  useEffect(()=>{if(!open)return;const outside=(event:PointerEvent)=>{if(!root.current?.contains(event.target as Node))setOpen(false);};const escape=(event:KeyboardEvent)=>{if(event.key==='Escape'&&!event.defaultPrevented){event.preventDefault();setOpen(false);trigger.current?.focus();}};document.addEventListener('pointerdown',outside);document.addEventListener('keydown',escape);return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape);};},[open]);
  useEffect(()=>{if(!open||!isDrawer())return;const html=document.documentElement,body=document.body,before=[html.style.overflow,body.style.overflow];html.style.overflow='hidden';body.style.overflow='hidden';const frame=requestAnimationFrame(()=>root.current?.querySelector<HTMLElement>('[data-type-close]')?.focus({preventScroll:true}));return()=>{cancelAnimationFrame(frame);[html.style.overflow,body.style.overflow]=before;};},[open]);
@@ -32,3 +39,5 @@ export function ArtworkTypeFilters({id,formId,data,selected,onToggle,onClear,too
 
 function subscribe(){return ()=>undefined;}
 function isDrawer(){return matchMedia(DRAWER_QUERY).matches;}
+
+function subscribeDrawer(listener:()=>void){const media=matchMedia(DRAWER_QUERY);media.addEventListener("change",listener);return()=>media.removeEventListener("change",listener);}

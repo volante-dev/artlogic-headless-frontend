@@ -112,3 +112,12 @@ test('releases real touch scrolling throughout the collection and reactivates on
   await result(page,801.8);expect(await page.evaluate(()=>scrollY)-before).toBeLessThan(260);
  }finally{await context.close();}
 });
+
+test('controlled opening wheel reveals the header and the year tween is not a user reversal',async({page})=>{
+ await page.setViewportSize({width:1440,height:1000});await open(page);const header=page.locator('header[data-header-scroll-state]');
+ await page.mouse.move(1000,600);await page.mouse.wheel(0,1800);await settleScroll(page);
+ await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(150);await expect(header).toHaveAttribute('data-header-scroll-state','parked');
+ const y=await page.evaluate(()=>scrollY);await page.mouse.wheel(0,-45);await expect.poll(()=>page.evaluate(()=>scrollY)).toBeLessThan(y-16);await expect(header).toHaveAttribute('data-header-scroll-state','floating');
+ await page.mouse.wheel(0,60);await expect(header).toHaveAttribute('data-header-scroll-state','parked');
+ const years=page.locator('[data-masterpieces]:visible .index-years a');await years.last().evaluate((link:HTMLElement)=>link.click());await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(1000);await settleScroll(page);const far=await page.evaluate(()=>scrollY);await years.first().evaluate((link:HTMLElement)=>link.click());await expect.poll(()=>page.evaluate(()=>scrollY)).toBeLessThan(far-100);await settleScroll(page);await expect(header).not.toHaveAttribute('data-header-scroll-state','floating');
+});

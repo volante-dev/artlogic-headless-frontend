@@ -33,3 +33,13 @@ test.describe('Store touch interaction',()=>{
  test.use({hasTouch:true,isMobile:true,viewport:{width:375,height:812}});
  test('Touch cart opens inside the viewport without keyboard focus decoration',async({page})=>{await page.goto('/store');await addCatalogProduct(page,undefined,true);const cart=page.getByRole('button',{name:/Panier/});await expect(page.getByRole('dialog',{name:'Panier',exact:true})).toBeVisible();expect(await cart.evaluate(e=>e.matches(':focus-visible'))).toBe(false);await page.getByRole('dialog',{name:'Panier',exact:true}).getByRole('button',{name:'Fermer',exact:true}).tap();await expect(page.getByRole('dialog',{name:'Panier',exact:true})).toBeHidden();});
 });
+
+test("product-to-cart handoff retains exclusive header priority",async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto("/store");const header=page.locator("header[data-header-scroll-state]");
+ const article=page.getByRole("article").first(),title=await article.getByRole("heading").first().innerText();
+ await article.getByRole("button",{name:"Détails",exact:true}).click();const product=page.getByRole("dialog",{name:title,exact:true});await expect(product).toBeVisible();await expect(header).toHaveAttribute("data-header-scroll-priority","surface");
+ await header.evaluate(n=>{const values:string[]=[];Reflect.set(window,"cartHandoff044",values);const observer=new MutationObserver(()=>values.push((n as HTMLElement).dataset.headerScrollPriority??""));observer.observe(n,{attributes:true,attributeFilter:["data-header-scroll-priority"]});});
+ await product.getByRole("button",{name:"Ajouter au panier",exact:true}).click();const cart=page.getByRole("dialog",{name:"Panier",exact:true});await expect(cart).toBeVisible();await expect(header).toHaveAttribute("data-header-scroll-priority","surface");
+ expect(await page.evaluate(()=>Reflect.get(window,"cartHandoff044"))).not.toContain("none");
+ await page.keyboard.press("Escape");await expect(cart).toBeHidden();await expect(header).not.toHaveAttribute("data-header-scroll-priority","surface");
+});

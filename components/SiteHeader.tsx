@@ -1,5 +1,8 @@
 "use client";
 import {hasRuntimeModule} from "@/lib/i18n/site-messages";
+import {useHeaderScrollReveal} from "./header/useHeaderScrollReveal";
+import {useHeaderNavigation} from "./header/HeaderNavigationProvider";
+import {useEditorialRuntime} from "./editorial/immersive/EditorialInteractionProvider";
 import {useHeaderMenuMotion} from "./header/useHeaderMenuMotion";
 import type {NavigationProjection} from "../lib/navigation/types";
 import type {PublicPresentation} from "../lib/presentation/types";
@@ -23,14 +26,16 @@ export function SiteHeader({masterpieces,masterpiecesActive=false,commerce,store
   const menu=dynamic?.translation?.navigation??navigation,links=menu?.items??[],hasCompactContent=links.length>0||Boolean(storeHref||commerce||masterpieces)||languageCount>1;
   const compact=useSyncExternalStore(subscribeCompact,readCompact,()=>false);
   const [phase,setPhase]=useState<"closed"|"open"|"closing">("closed");
-  const header=useRef<HTMLElement>(null),frame=useRef<HTMLDivElement>(null),button=useRef<HTMLButtonElement>(null),controls=useRef<HTMLDivElement>(null);
+  const header=useRef<HTMLElement>(null),frame=useRef<HTMLDivElement>(null),button=useRef<HTMLButtonElement>(null),controls=useRef<HTMLDivElement>(null),origin=useRef<HTMLDivElement>(null);
+  const routeNavigation=useHeaderNavigation(),{store}=useEditorialRuntime();
+  const reveal=useHeaderScrollReveal(header,origin,frame,{immersive,menuPhase:compact?phase:"closed",identity:(routeNavigation?.snapshot.hrefKey??section??"home")+":"+locale,busy:Boolean(dynamic?.pending||routeNavigation&&routeNavigation.status!=="ready"),store});
   useHeaderMenuMotion(header,compact,phase,finishClose);
   const afterClose=useRef<(()=>void)|null>(null);
   const active=hasCompactContent&&compact&&phase!=="closed",open=hasCompactContent&&compact&&phase==="open";
   const [previousCompact,setPreviousCompact]=useState(compact);
   if(previousCompact!==compact){setPreviousCompact(compact);setPhase("closed");}
   useLayoutEffect(()=>{afterClose.current=null;},[compact]);
- useEditorialSurface(active);
+ useEditorialSurface(active,"header-menu");
   function finishClose(){setPhase("closed");const next=afterClose.current;afterClose.current=null;next?.();}
   function close(next?:()=>void){
     afterClose.current=next??null;
@@ -39,16 +44,11 @@ export function SiteHeader({masterpieces,masterpiecesActive=false,commerce,store
   }
   function toggle(){
     if(open){close();return;}
-    afterClose.current=null;button.current?.focus({preventScroll:true});setPhase("open");
+    reveal.settleForMenu();afterClose.current=null;button.current?.focus({preventScroll:true});setPhase("open");
   }
   function navigate(){
     afterClose.current=null;setPhase("closed");button.current?.focus({preventScroll:true});
   }
-  useLayoutEffect(()=>{
-    const node=header.current;if(!node)return;
-    const measure=()=>{const height=`${node.getBoundingClientRect().height}px`;node.style.setProperty("--site-menu-header-height",height);node.parentElement?.style.setProperty("--site-header-height",height);};
-    measure();const observer=new ResizeObserver(measure);observer.observe(node);return ()=>observer.disconnect();
-  },[]);
   useEffect(()=>{
     const query=matchMedia(compactQuery);let focused:EventTarget|null=document.activeElement;
     const track=(event:FocusEvent)=>{focused=event.target;};
@@ -68,7 +68,7 @@ export function SiteHeader({masterpieces,masterpiecesActive=false,commerce,store
     return ()=>{root.style.overflow=overflow;body.style.overflow=bodyOverflow;for(const {node,inert}of background)node.inert=node.id==="contenu"&&node.hasAttribute("data-header-state")?node.getAttribute("data-header-state")!=="ready":inert;};
   },[active]);
   const storeEntry=hasRuntimeModule(messages,locale,'store')?<li data-menu-content style={{'--menu-item':links.length} as CSSProperties}><HeaderLink href={storeHref??localizedPath('/store',locale,defaultLocale)} onAccepted={navigate} aria-current={storeActive?'page':undefined}>{messages['commerce.store']}</HeaderLink></li>:null;
-  return <><a className="skip" href="#contenu">{messages["header.skipToContent"]}</a><header ref={header} className={`${styles.header} ${immersive?styles.immersive:""}`} data-menu-state={compact?phase:"closed"} data-header-appearance={immersive?"immersive":"standard"} onKeyDown={event=>{
+  return <><a className="skip" href="#contenu">{messages["header.skipToContent"]}</a><div ref={origin} className={styles.scrollOrigin} data-header-scroll-origin aria-hidden="true"/><header ref={header} className={`${styles.header} ${immersive?styles.immersive:""}`} data-menu-state={compact?phase:"closed"} data-header-appearance={immersive?"immersive":"standard"} onKeyDown={event=>{
     if(!active)return;
     if(event.key==="Escape"){event.preventDefault();close();}
     if(event.key==="Tab"){
