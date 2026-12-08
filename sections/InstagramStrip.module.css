@@ -1,5 +1,9 @@
 .section{width:100%;max-width:none;padding-block:clamp(32px,4vw,64px);min-width:0}
 .viewport{position:relative;min-width:0}
+/* Only hydrated, motion-enabled entrances are masked. The SSR/no-JS view stays visible. */
+.viewport[data-instagram-entrance="pending"] :is(.item a,.pause){opacity:0}
+.viewport[data-instagram-entrance="pending"] :is(.item a,.pause):focus-visible{opacity:1}
+@media(prefers-reduced-motion:reduce){.viewport[data-instagram-entrance="pending"] :is(.item a,.pause){opacity:1}}
 .pause{position:absolute;z-index:1;right:12px;bottom:12px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:var(--site-color-background);color:var(--site-color-text);cursor:pointer}
 .pause svg{width:20px;height:20px;fill:currentColor}
 .pause:focus-visible,.item a:focus-visible{outline:2px solid currentColor;outline-offset:-3px}

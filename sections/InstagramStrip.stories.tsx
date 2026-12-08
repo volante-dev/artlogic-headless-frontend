@@ -5,7 +5,7 @@ import {instagramFixture} from "../tests/fixtures/instagram-strip";
 import {useSiteContent,SiteContentProvider} from "../components/SiteContentProvider";
 import {useMemo} from "react";
 import {runtimeMessageInitialValues} from "../lib/i18n/runtime-initials.generated";
-function StripStory({count=15,preview=false,degraded=false,manual=false}:{count:number;preview?:boolean;degraded?:boolean;manual?:boolean}){
+function StripStory({count=15,preview=false,degraded=false,manual=false,scroll=false}:{count:number;preview?:boolean;degraded?:boolean;manual?:boolean;scroll?:boolean}){
  const site=useSiteContent();
  const projection=useMemo(()=>{const fixture=instagramFixture(count);fixture.locale=site.locale;
   for(const [i,item] of fixture.feed!.items.entries())for(const image of item.image.variants)image.url=["/demo/gallery/limestone.png","/demo/gallery/bowl.png","/demo/gallery/glass-full.png","/demo/gallery/glass-detail.png","/demo/gallery-mobile/main.webp","/demo/gallery-mobile/view-2.webp"][i%6]!;
@@ -13,7 +13,7 @@ function StripStory({count=15,preview=false,degraded=false,manual=false}:{count:
   return preview?{...fixture,scope:"preview" as const,snapshotId:fixture.releaseId,revision:"fixture",source:null}:fixture;
  },[count,preview,degraded,site.locale]);
  const messages={...site.messages,...runtimeMessageInitialValues[site.locale==="en"?"en":"fr"]};
- return <SiteContentProvider messages={messages} locale={site.locale} locales={site.locales} defaultLocale={site.defaultLocale} scope={preview?"preview":"public"}><InstagramFeedProvider projection={projection} revalidate={false}><InstagramStrip placement={projection.placements[0]!} manual={manual}/></InstagramFeedProvider></SiteContentProvider>;
+ return <SiteContentProvider messages={messages} locale={site.locale} locales={site.locales} defaultLocale={site.defaultLocale} scope={preview?"preview":"public"}><InstagramFeedProvider projection={projection} revalidate={false}>{scroll&&<div style={{height:"150vh"}} aria-hidden="true"/>}<InstagramStrip placement={projection.placements[0]!} manual={manual}/>{scroll&&<div style={{height:"100vh"}} aria-hidden="true"/>}</InstagramFeedProvider></SiteContentProvider>;
 }
 const meta={title:"Sections/InstagramStrip",component:StripStory,args:{count:15},parameters:{layout:"fullscreen"}} satisfies Meta<typeof StripStory>;
 export default meta;
@@ -25,3 +25,5 @@ export const Empty:Story={args:{count:0}};
 export const ReducedMotion:Story={args:{manual:true}};
 export const PreviewEmpty:Story={args:{count:0,preview:true}};
 export const Degraded:Story={args:{count:14,degraded:true}};
+
+export const ScrollEntrance:Story={args:{scroll:true}};

@@ -5,6 +5,7 @@ for(const width of [1440,390])test("Instagram strip has compact spacing and an i
  await page.goto("/iframe.html?id=sections-instagramstrip--complete&viewMode=story&globals=locale:fr;width:"+width);
  const strip=page.locator("[data-instagram-strip]"),track=strip.locator("[data-instagram-track]"),button=strip.locator("[data-instagram-control]");
  await expect(track).toHaveAttribute("data-instagram-ring","true");
+ await expect(strip.locator("[data-instagram-entrance]")).toHaveAttribute("data-instagram-entrance","complete");
  await expect(track).toHaveCSS("column-gap",width<768?"8px":"2px");
  await expect(track).toHaveCSS("row-gap",width<768?"8px":"2px");
  await expect(button).toHaveAccessibleName(/pause/i);
@@ -52,4 +53,32 @@ for(const width of [1440,390])test("Instagram preserves portrait ratio without a
  for(const tile of tiles)expect(tile.width/tile.height).toBeCloseTo(.8,2);
  const rows=[...new Set(tiles.map(t=>t.y))].sort((a,b)=>a-b);expect(rows).toHaveLength(width<768?2:1);
  if(width<768)expect(rows[1]!-rows[0]!-tiles[0]!.height).toBeCloseTo(8,0);
+});
+
+for(const width of [1440,390])test("Instagram reveals the decoded first window on scroll once at "+width,async({page})=>{
+ await page.setViewportSize({width,height:844});
+ await page.goto("/iframe.html?id=sections-instagramstrip--scroll-entrance&viewMode=story&globals=locale:fr;width:"+width);
+ const viewport=page.locator("[data-instagram-entrance]"),track=page.locator("[data-instagram-track]");
+ const first=track.locator("[data-instagram-post]").first();
+ await expect(viewport).toHaveAttribute("data-instagram-entrance","pending");
+ await expect(first).toHaveCSS("opacity","0");
+ await expect(track).toHaveAttribute("data-instagram-ring","false");
+ await track.scrollIntoViewIfNeeded();
+ await expect(viewport).toHaveAttribute("data-instagram-entrance","running");
+ // The entrance targets the link, not the ring-positioned list item.
+ const intermediate=await first.evaluate(link=>({opacity:Number(getComputedStyle(link).opacity),imageReady:link.querySelector("img")?.dataset.instagramImageReady,transform:getComputedStyle(link).transform}));
+ expect(intermediate.opacity).toBeLessThan(1);expect(intermediate.imageReady).toBe("true");expect(intermediate.transform).not.toBe("none");
+ await expect(viewport).toHaveAttribute("data-instagram-entrance","complete");
+ await expect(first).toHaveCSS("opacity","1");await expect(first).toHaveCSS("transform","none");
+ await expect(track).toHaveAttribute("data-instagram-ring","true");
+ await page.evaluate(()=>scrollTo(0,0));await track.scrollIntoViewIfNeeded();
+ await expect(viewport).toHaveAttribute("data-instagram-entrance","complete");await expect(first).toHaveCSS("opacity","1");
+});
+test("Reduced-motion visitors see the scroll story immediately",async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:"reduce"});
+ await page.goto("/iframe.html?id=sections-instagramstrip--scroll-entrance&viewMode=story&globals=locale:fr;width:390");
+ const viewport=page.locator("[data-instagram-entrance]"),track=page.locator("[data-instagram-track]");
+ await expect(viewport).toHaveAttribute("data-instagram-entrance","complete");
+ await track.scrollIntoViewIfNeeded();await expect(track.locator("a").first()).toHaveCSS("opacity","1");
+ await expect(track).toHaveAttribute("data-instagram-ring","false");
 });
