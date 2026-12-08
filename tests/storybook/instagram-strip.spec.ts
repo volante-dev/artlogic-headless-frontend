@@ -10,6 +10,10 @@ for(const width of [1440,390])test("Instagram strip has compact spacing and an i
  await expect(track).toHaveCSS("row-gap",width<768?"8px":"2px");
  await expect(button).toHaveAccessibleName(/pause/i);
  await expect(button).toHaveText("");
+ await expect(button).toHaveCSS("background-color","rgba(0, 0, 0, 0)");
+ await expect(button).toHaveCSS("color","rgb(255, 255, 255)");
+ const shade=await button.evaluate(el=>getComputedStyle(el,"::before").backgroundImage);
+ expect(shade).toContain("radial-gradient");
  const bounds=(await track.boundingBox())!,control=(await button.boundingBox())!;
  const tiles=await track.locator("[data-instagram-item]").evaluateAll(nodes=>nodes.map(n=>{const b=n.getBoundingClientRect();return {width:b.width,height:b.height,y:b.y};}));
  for(const tile of tiles)expect(tile.width/tile.height).toBeCloseTo(.8,2);

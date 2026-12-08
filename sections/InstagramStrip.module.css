@@ -4,8 +4,10 @@
 .viewport[data-instagram-entrance="pending"] :is(.item a,.pause){opacity:0}
 .viewport[data-instagram-entrance="pending"] :is(.item a,.pause):focus-visible{opacity:1}
 @media(prefers-reduced-motion:reduce){.viewport[data-instagram-entrance="pending"] :is(.item a,.pause){opacity:1}}
-.pause{position:absolute;z-index:1;right:12px;bottom:12px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:var(--site-color-background);color:var(--site-color-text);cursor:pointer}
-.pause svg{width:20px;height:20px;fill:currentColor}
+.pause{position:absolute;z-index:1;right:12px;bottom:12px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:transparent;color:#fff;isolation:isolate;cursor:pointer}
+/* A soft media scrim protects the white pictogram without a visible button surface. */
+.pause::before{content:"";position:absolute;z-index:-1;inset:-44px -12px -12px -44px;pointer-events:none;background:radial-gradient(ellipse at 66% 66%,rgb(0 0 0 / 68%) 0%,rgb(0 0 0 / 46%) 24%,rgb(0 0 0 / 16%) 50%,transparent 73%)}
+.pause svg{width:20px;height:20px;fill:currentColor;filter:drop-shadow(0 1px 3px rgb(0 0 0 / 45%))}
 .pause:focus-visible,.item a:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
 .list{--instagram-rows:1;--instagram-width:clamp(200px,25vw,340px);--instagram-height:calc(var(--instagram-width)*1.25);--instagram-gap:2px;display:grid;grid-template-rows:var(--instagram-height);grid-auto-flow:column;grid-auto-columns:var(--instagram-width);gap:var(--instagram-gap);width:100%;margin:0;padding:0;list-style:none;position:relative;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;direction:ltr;overscroll-behavior-inline:contain}
 .item{width:var(--instagram-width);height:var(--instagram-height);min-width:0;position:relative}
