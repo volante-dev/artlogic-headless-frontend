@@ -8,3 +8,11 @@ it("renders founders first exactly once with no empty groups or fictitious peopl
  for(const count of [0,1,2,4]){const section:TeamSection={id:'team',title:'Notre équipe',afterSectionId:null,founders:Array.from({length:count},(_,i)=>person(i+1)),members:Array.from({length:30-count},(_,i)=>person(i+count+1))};const html=renderToStaticMarkup(createElement(OurTeam,{section}));expect(html.match(/data-team-person=/g)).toHaveLength(30);if(count){expect(html.indexOf('Prénom 1')).toBeLessThan(html.indexOf(`Prénom ${count+1}`));expect(html).toContain('Fondateurs');}else expect(html).not.toContain('Fondateurs');}
  expect(renderToStaticMarkup(createElement(OurTeam,{section:{id:'team',title:'Notre équipe',afterSectionId:null,founders:[],members:[]}}))).toBe('');
 });
+
+it("renders the position below the name only when the negotiated public field exists",()=>{
+ const section:TeamSection={id:"team",title:"Notre équipe",afterSectionId:null,founders:[{...person(1),position:"Fondateur"}],members:[person(2)]};
+ const html=renderToStaticMarkup(createElement(OurTeam,{section}));
+ expect(html).toContain(">Fondateur</p>");
+ expect(html.match(/>Fondateur<\//g)).toHaveLength(1);
+ expect(html.indexOf("Prénom 1")).toBeLessThan(html.indexOf(">Fondateur</p>"));
+});

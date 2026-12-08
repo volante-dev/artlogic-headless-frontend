@@ -13946,6 +13946,9 @@ export interface components {
             photoAssetId: string | null;
             visible: boolean;
             focalPoint: components["schemas"]["OurTeamFocalPoint"];
+            position?: {
+                [key: string]: string;
+            } | null;
         };
         OurTeamTeamDraft: {
             /** @constant */
@@ -13976,6 +13979,7 @@ export interface components {
             writable: boolean;
             /** @constant */
             maxWriteBytes: 262144;
+            positionWritable?: boolean;
         };
         /** @description Raw request shape before normalization: names and contacts are typed but their semantic length/format constraints apply only after trim/blank-to-null normalization. The HTTP body remains limited to 262144 bytes. Preserve unknown fields for strict rejection; never coerce non-string values. */
         OurTeamPersonInput: {
@@ -13988,6 +13992,9 @@ export interface components {
             photoAssetId: string | null;
             visible: boolean;
             focalPoint: components["schemas"]["OurTeamFocalPoint"];
+            position?: {
+                [key: string]: string;
+            } | null;
         };
         /** @description PUT request body: raw closed structure. After validation, normalize only known text fields, reject controls/CRLF, then validate TeamDraft and business rules before any write. */
         OurTeamTeamDraftInput: {
@@ -14014,6 +14021,7 @@ export interface components {
             /** Format: email */
             email?: string;
             phone?: string;
+            position?: string;
         };
         OurTeamSection: {
             /** Format: uuid */
@@ -71483,7 +71491,10 @@ export interface operations {
     getAdminTeamCapabilities: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Opt in to the additive localized position field; absent retains the legacy closed DTO. */
+                "X-Team-Position-Contract"?: "1";
+            };
             path?: never;
             cookie?: never;
         };
@@ -71611,7 +71622,10 @@ export interface operations {
     getTeamDraft: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Opt in to the additive localized position field; absent retains the legacy closed DTO. */
+                "X-Team-Position-Contract"?: "1";
+            };
             path?: never;
             cookie?: never;
         };
@@ -71743,6 +71757,8 @@ export interface operations {
             header: {
                 "If-Match": string;
                 "X-CSRF-Token": string;
+                /** @description Opt in to the additive localized position field; absent retains the legacy closed DTO. */
+                "X-Team-Position-Contract"?: "1";
             };
             path?: never;
             cookie?: never;
@@ -72018,7 +72034,10 @@ export interface operations {
                 pageKey: components["schemas"]["PresentationPageKey"];
                 locale: string;
             };
-            header?: never;
+            header?: {
+                /** @description Opt in to the additive localized position field; absent retains the legacy closed DTO. */
+                "X-Team-Position-Contract"?: "1";
+            };
             path?: never;
             cookie?: never;
         };
@@ -72149,7 +72168,10 @@ export interface operations {
                 pageKey: components["schemas"]["PresentationPageKey"];
                 locale: string;
             };
-            header?: never;
+            header?: {
+                /** @description Opt in to the additive localized position field; absent retains the legacy closed DTO. */
+                "X-Team-Position-Contract"?: "1";
+            };
             path?: never;
             cookie?: never;
         };
@@ -72691,4 +72713,4 @@ export interface operations {
     };
 }
 
-export const sourceSha256 = "d72f78723d9ccc79b7da85cad42d477471722fa097f30dc64ca6966f8834b4ff";
+export const sourceSha256 = "bae95d741d22e8d8230ff92a3499b23899c410c8e0ca79738fcf0a5c68a13a1a";

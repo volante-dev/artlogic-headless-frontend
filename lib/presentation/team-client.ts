@@ -6,7 +6,7 @@ import type {PublicPresentation} from "./types";
 import type {TeamExtension} from "./team-types";
 export class TeamReleaseChanged extends Error {}
 export async function teamJson(path:string,headers:Record<string,string>={}){
- const config=loadConfig(),response=await fetch(stringValue(config,"BACKEND_URL").replace(/\/$/,"")+path,{headers:{Accept:"application/json",...headers},cache:"no-store",redirect:"error",signal:AbortSignal.timeout(Math.min(3000,numberValue(config,"PUBLIC_PAGE_REQUEST_TIMEOUT_MS")))});
+ const config=loadConfig(),response=await fetch(stringValue(config,"BACKEND_URL").replace(/\/$/,"")+path,{headers:{Accept:"application/json","X-Team-Position-Contract":"1",...headers},cache:"no-store",redirect:"error",signal:AbortSignal.timeout(Math.min(3000,numberValue(config,"PUBLIC_PAGE_REQUEST_TIMEOUT_MS")))});
  if(!response.ok){
   if(response.status===409&&path.startsWith("/v1/public/presentation/team?")){
    const reader=response.body?.getReader();let body="";

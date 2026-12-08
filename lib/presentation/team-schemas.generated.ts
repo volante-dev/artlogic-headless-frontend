@@ -110,6 +110,25 @@ export const teamSchemas = {
           "x",
           "y"
         ]
+      },
+      "position": {
+        "anyOf": [
+          {
+            "type": "object",
+            "maxProperties": 32,
+            "propertyNames": {
+              "pattern": "^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$",
+              "maxLength": 35
+            },
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 120
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
       }
     },
     "required": [
@@ -209,6 +228,25 @@ export const teamSchemas = {
                 "x",
                 "y"
               ]
+            },
+            "position": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "maxProperties": 32,
+                  "propertyNames": {
+                    "pattern": "^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$",
+                    "maxLength": 35
+                  },
+                  "additionalProperties": {
+                    "type": "string",
+                    "maxLength": 120
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [
@@ -301,6 +339,25 @@ export const teamSchemas = {
               "required": [
                 "x",
                 "y"
+              ]
+            },
+            "position": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "maxProperties": 32,
+                  "propertyNames": {
+                    "pattern": "^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$",
+                    "maxLength": 35
+                  },
+                  "additionalProperties": {
+                    "type": "string",
+                    "maxLength": 120
+                  }
+                },
+                {
+                  "type": "null"
+                }
               ]
             }
           },
@@ -480,6 +537,25 @@ export const teamSchemas = {
                     "x",
                     "y"
                   ]
+                },
+                "position": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "maxProperties": 32,
+                      "propertyNames": {
+                        "pattern": "^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$",
+                        "maxLength": 35
+                      },
+                      "additionalProperties": {
+                        "type": "string",
+                        "maxLength": 120
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -572,6 +648,25 @@ export const teamSchemas = {
                   "required": [
                     "x",
                     "y"
+                  ]
+                },
+                "position": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "maxProperties": 32,
+                      "propertyNames": {
+                        "pattern": "^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$",
+                        "maxLength": 35
+                      },
+                      "additionalProperties": {
+                        "type": "string",
+                        "maxLength": 120
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
                   ]
                 }
               },
@@ -684,6 +779,9 @@ export const teamSchemas = {
       },
       "maxWriteBytes": {
         "const": 262144
+      },
+      "positionWritable": {
+        "type": "boolean"
       }
     },
     "required": [
@@ -759,6 +857,25 @@ export const teamSchemas = {
         "required": [
           "x",
           "y"
+        ]
+      },
+      "position": {
+        "anyOf": [
+          {
+            "type": "object",
+            "maxProperties": 32,
+            "propertyNames": {
+              "pattern": "^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$",
+              "maxLength": 35
+            },
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 120
+            }
+          },
+          {
+            "type": "null"
+          }
         ]
       }
     },
@@ -850,6 +967,25 @@ export const teamSchemas = {
                 "x",
                 "y"
               ]
+            },
+            "position": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "maxProperties": 32,
+                  "propertyNames": {
+                    "pattern": "^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$",
+                    "maxLength": 35
+                  },
+                  "additionalProperties": {
+                    "type": "string",
+                    "maxLength": 120
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [
@@ -933,6 +1069,25 @@ export const teamSchemas = {
               "required": [
                 "x",
                 "y"
+              ]
+            },
+            "position": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "maxProperties": 32,
+                  "propertyNames": {
+                    "pattern": "^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$",
+                    "maxLength": 35
+                  },
+                  "additionalProperties": {
+                    "type": "string",
+                    "maxLength": 120
+                  }
+                },
+                {
+                  "type": "null"
+                }
               ]
             }
           },
@@ -1211,6 +1366,11 @@ export const teamSchemas = {
       "phone": {
         "type": "string",
         "maxLength": 64
+      },
+      "position": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
       }
     },
     "required": [
@@ -1470,6 +1630,11 @@ export const teamSchemas = {
             "phone": {
               "type": "string",
               "maxLength": 64
+            },
+            "position": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
             }
           },
           "required": [
@@ -1707,6 +1872,11 @@ export const teamSchemas = {
             "phone": {
               "type": "string",
               "maxLength": 64
+            },
+            "position": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
             }
           },
           "required": [
@@ -2006,6 +2176,11 @@ export const teamSchemas = {
                     "phone": {
                       "type": "string",
                       "maxLength": 64
+                    },
+                    "position": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
                     }
                   },
                   "required": [
@@ -2243,6 +2418,11 @@ export const teamSchemas = {
                     "phone": {
                       "type": "string",
                       "maxLength": 64
+                    },
+                    "position": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
                     }
                   },
                   "required": [
@@ -2556,6 +2736,11 @@ export const teamSchemas = {
                     "phone": {
                       "type": "string",
                       "maxLength": 64
+                    },
+                    "position": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
                     }
                   },
                   "required": [
@@ -2793,6 +2978,11 @@ export const teamSchemas = {
                     "phone": {
                       "type": "string",
                       "maxLength": 64
+                    },
+                    "position": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
                     }
                   },
                   "required": [
