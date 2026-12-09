@@ -137,3 +137,5 @@ Conserver `COMMERCE_SERVICE_KEY` uniquement côté serveur, avec `BACKEND_URL` v
 ### Homepage préparée (option 045)
 
 Le flag serveur `PUBLIC_HOME_PREPARED_RENDER_ENABLED` est désactivé par défaut. Le nouveau lecteur assemble présentation, copie locale et navigation depuis le même noyau public autorisé. L'API peut répondre avec une projection préparée actuelle ou reconstruite fraîche; aucune lecture historique n'est effectuée en repli si le flag est activé. Instagram secondaire est chargé indépendamment, et les placements qui déterminent le premier contenu ont un délai initial borné. Le projet reste piloté par les paramètres, la locale et le profil configurés, sans contenu spécifique à une galerie dans ce module. Ne pas activer avant le passage des gates de recette et de performance décrites dans backend/specs/045-generic-prerendered-home/validation/acceptance.md.
+
+Activation progressive : preview 045 demandée le 9 décembre 2026. Le backend sert les deux locales en mode préparé et les cinq sous-projections publiques ont été comparées aux lectures historiques avant ce premier essai de rendu. Les gates de performance à froid restent distinctes.
