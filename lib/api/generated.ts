@@ -5570,6 +5570,261 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/public/media-delivery/observations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** recordMediaDeliveryObservation */
+        post: operations["recordMediaDeliveryObservation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/media-delivery/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** getMediaDeliveryCapabilities */
+        get: operations["getMediaDeliveryCapabilities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/media-delivery/descriptors/query": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** describeMediaDelivery */
+        post: operations["describeMediaDelivery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/media-delivery/{kind}/{resourceId}/authorization": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** authorizeMediaDelivery */
+        get: operations["authorizeMediaDelivery"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/public/media-delivery/{kind}/{resourceId}/current-authorization": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** authorizeCurrentMediaDelivery */
+        get: operations["authorizeCurrentMediaDelivery"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/media-preparation/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** getMediaPreparationCapabilities */
+        get: operations["getMediaPreparationCapabilities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/media-preparation/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** listMediaPreparations */
+        get: operations["listMediaPreparations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/media-preparation/items/{kind}/{resourceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** getMediaPreparation */
+        get: operations["getMediaPreparation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/media-preparation/items/{kind}/{resourceId}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** retryMediaPreparation */
+        post: operations["retryMediaPreparation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/media-preparation/backfills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** startMediaBackfill */
+        post: operations["startMediaBackfill"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/media-preparation/backfills/latest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** getLatestMediaBackfill */
+        get: operations["getLatestMediaBackfill"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/media-preparation/backfills/{runId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** getMediaBackfill */
+        get: operations["getMediaBackfill"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/media-preparation/backfills/{runId}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** listMediaBackfillItems */
+        get: operations["listMediaBackfillItems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/media-preparation/backfills/{runId}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** pauseMediaBackfill */
+        post: operations["pauseMediaBackfill"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/media-preparation/backfills/{runId}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** resumeMediaBackfill */
+        post: operations["resumeMediaBackfill"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -14078,6 +14333,168 @@ export interface components {
         OurTeamPageWrite: {
             page: components["schemas"]["PresentationPage"];
             placement: components["schemas"]["OurTeamTeamPlacement"] | null;
+        };
+        MediaDeliveryCapabilities: {
+            /** @constant */
+            version: 1;
+            enabled: boolean;
+            classes: ("video" | "poster" | "image-r1-reference" | "image-r1-transform" | "image-physical" | "animated" | "font")[];
+        };
+        MediaDeliveryQuery: {
+            resources: {
+                /** @enum {string} */
+                kind: "artwork" | "siteLogo" | "presentation" | "editorial" | "commerce";
+                /** Format: uuid */
+                resourceId: string;
+                /** @enum {string} */
+                usage: "video" | "imagePhysical" | "animated" | "font";
+            }[];
+        };
+        MediaDeliveryDescriptions: {
+            /** @constant */
+            version: 1;
+            items: ({
+                /** @enum {string} */
+                kind: "artwork" | "siteLogo" | "presentation" | "editorial" | "commerce";
+                /** Format: uuid */
+                resourceId: string;
+                /** @enum {string} */
+                usage: "video" | "imagePhysical" | "animated" | "font";
+                /** @constant */
+                state: "unavailable";
+            } | {
+                /** @enum {string} */
+                kind: "artwork" | "siteLogo" | "presentation" | "editorial" | "commerce";
+                /** Format: uuid */
+                resourceId: string;
+                /** @enum {string} */
+                usage: "video" | "imagePhysical" | "animated" | "font";
+                sourceVersion: string;
+                /** @enum {string} */
+                state: "legacy" | "ready" | "partial";
+                representations: components["schemas"]["MediaDeliveryRepresentation"][];
+                poster: components["schemas"]["MediaDeliveryRepresentation"][];
+            })[];
+        };
+        MediaDeliveryRepresentation: {
+            /** Format: uuid */
+            id: string;
+            version: string;
+            /** @enum {string} */
+            role: "mp4-480" | "mp4-720" | "mp4-1080" | "silent-480" | "silent-720" | "silent-1080" | "poster-w320" | "poster-w640" | "poster-w1280" | "poster-w1920" | "reference-copy" | "animated-original" | "font-original" | "physical-copy";
+            /** @enum {string} */
+            mimeType: "video/mp4" | "image/webp" | "font/woff2";
+            byteSize: number;
+            width: number | null;
+            height: number | null;
+            durationMs: number | null;
+            hasAudio: boolean | null;
+        };
+        MediaDeliveryAuthorization: {
+            /** @constant */
+            version: 1;
+            /** @enum {string} */
+            kind: "artwork" | "siteLogo" | "presentation" | "editorial" | "commerce";
+            /** Format: uuid */
+            resourceId: string;
+            sourceVersion: string;
+            representation: components["schemas"]["MediaDeliveryRepresentation"];
+            /** Format: uri */
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        MediaDeliveryError: {
+            error: {
+                code: string;
+            };
+        };
+        MediaPreparationCapabilities: {
+            /** @constant */
+            version: 1;
+            readEnabled: boolean;
+            commandsEnabled: boolean;
+            workerEnabled: boolean;
+            /** @enum {string} */
+            workerState: "starting" | "idle" | "busy" | "draining" | "blocked" | "disabled" | "unavailable";
+            lastSeenAt: string | null;
+            activeProfile: string | null;
+            classes: ("video" | "poster" | "image-r1-reference" | "image-r1-transform" | "image-physical" | "animated" | "font")[];
+        };
+        MediaPreparationStatus: {
+            /** @enum {string} */
+            kind: "artwork" | "siteLogo" | "presentation" | "editorial" | "commerce";
+            /** Format: uuid */
+            resourceId: string;
+            sourceVersion: string;
+            profile: {
+                id: string;
+                fingerprint: string;
+            } | null;
+            /** @enum {string} */
+            state: "queued" | "running" | "ready" | "partial" | "failed" | "excluded" | "notScheduled";
+            progress: {
+                /** @enum {string} */
+                stage: "queued" | "inspect" | "poster" | "encode" | "verify" | "upload" | "commit" | "finished";
+                readyCount: number;
+                expectedCount: number;
+                attemptCount: number;
+                progressVersion: number;
+            };
+            representations: components["schemas"]["MediaDeliveryRepresentation"][];
+            reasonCode: string | null;
+            retryAllowed: boolean;
+            startedAt: string | null;
+            updatedAt: string | null;
+            finishedAt: string | null;
+        };
+        MediaBackfillCommandResult: {
+            /** Format: uuid */
+            runId: string;
+            /** @enum {string} */
+            state: "enumerating" | "running" | "paused" | "completed" | "completed_with_errors" | "cancelled" | "failed";
+            revision: number;
+        };
+        MediaBackfillSummary: {
+            /** Format: uuid */
+            runId: string;
+            /** @enum {string} */
+            state: "enumerating" | "running" | "paused" | "completed" | "completed_with_errors" | "cancelled" | "failed";
+            revision: number;
+            createdAt: string | null;
+            updatedAt: string | null;
+            finishedAt: string | null;
+            enumerating: boolean;
+            cutoff: string | null;
+            inventoryFrozenAt: string | null;
+            identityPrefix: string | null;
+            counts: {
+                examined: number;
+                processed: number;
+                unchanged: number;
+                ignored: number;
+                partial: number;
+                failed: number;
+                remaining: number;
+            };
+            bytesProduced: number;
+            reasonCounts: {
+                code: string;
+                count: number;
+            }[];
+            reasonCode: string | null;
+            nextAction: ("pause" | "resume") | null;
+        };
+        MediaBackfillItem: {
+            /** @enum {string} */
+            kind: "artwork" | "siteLogo" | "presentation" | "editorial" | "commerce";
+            /** Format: uuid */
+            resourceId: string;
+            /** @enum {string} */
+            state: "pending" | "processing" | "processed" | "unchanged" | "ignored" | "partial" | "failed";
+            reasonCode: string | null;
+            bytesProduced: number;
+            retryAllowed: boolean;
         };
     };
     responses: {
@@ -72747,6 +73164,1318 @@ export interface operations {
             };
         };
     };
+    recordMediaDeliveryObservation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @constant */
+                    version: 1;
+                    /** @enum {string} */
+                    event: "poster_ready" | "poster_failed" | "first_useful" | "selected" | "first_frame" | "playback_failed" | "retry" | "disposed";
+                    /** @enum {string} */
+                    context: "hero" | "editorial" | "carousel" | "immersive" | "other";
+                    /** @enum {string|null} */
+                    role: "mp4-480" | "mp4-720" | "mp4-1080" | "silent-480" | "silent-720" | "silent-1080" | "poster-w320" | "poster-w640" | "poster-w1280" | "poster-w1920" | "reference-copy" | "animated-original" | "font-original" | "physical-copy" | "legacy" | null;
+                    elapsedMs: number | null;
+                    knownSizeBytes: number | null;
+                    transferredBytes: number | null;
+                    /** @enum {string} */
+                    transferSource: "resource_timing" | "unknown";
+                    /** @enum {string} */
+                    cache: "hit" | "network" | "unknown";
+                    /** @enum {string|null} */
+                    reason: "not_allowed" | "not_ready" | "capability_absent" | "denied" | "timeout" | "network" | "decode" | "stalled" | "disposed" | "unknown" | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Recorded */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Success */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+        };
+    };
+    getMediaDeliveryCapabilities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryCapabilities"];
+                };
+            };
+            /** @description Success */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+        };
+    };
+    describeMediaDelivery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MediaDeliveryQuery"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryDescriptions"];
+                };
+            };
+            /** @description Success */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+        };
+    };
+    authorizeMediaDelivery: {
+        parameters: {
+            query: {
+                representationId: string;
+                version: string;
+            };
+            header?: never;
+            path: {
+                kind: "artwork" | "siteLogo" | "presentation" | "editorial" | "commerce";
+                resourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryAuthorization"];
+                };
+            };
+            /** @description Success */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+        };
+    };
+    authorizeCurrentMediaDelivery: {
+        parameters: {
+            query: {
+                role: "poster-w320" | "poster-w640" | "poster-w1280" | "poster-w1920" | "animated-original" | "font-original" | "physical-copy";
+            };
+            header?: never;
+            path: {
+                kind: "artwork" | "siteLogo" | "presentation" | "editorial" | "commerce";
+                resourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryAuthorization"];
+                };
+            };
+            /** @description Success */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+        };
+    };
+    getMediaPreparationCapabilities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaPreparationCapabilities"];
+                };
+            };
+            /** @description Success */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+        };
+    };
+    listMediaPreparations: {
+        parameters: {
+            query?: {
+                kind?: "artwork" | "siteLogo" | "presentation" | "editorial" | "commerce";
+                state?: "queued" | "running" | "ready" | "partial" | "failed" | "excluded" | "notScheduled";
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["MediaPreparationStatus"][];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+            /** @description Success */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+        };
+    };
+    getMediaPreparation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "artwork" | "siteLogo" | "presentation" | "editorial" | "commerce";
+                resourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaPreparationStatus"];
+                };
+            };
+            /** @description Success */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+        };
+    };
+    retryMediaPreparation: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-CSRF-Token": string;
+            };
+            path: {
+                kind: "artwork" | "siteLogo" | "presentation" | "editorial" | "commerce";
+                resourceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedProgressVersion: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        resourceId: string;
+                        /** @enum {string} */
+                        state: "queued" | "running" | "ready" | "partial" | "failed" | "excluded" | "notScheduled";
+                        progressVersion: number;
+                        noOp: boolean;
+                    };
+                };
+            };
+            /** @description Success */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+        };
+    };
+    startMediaBackfill: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-CSRF-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    families: ("artwork" | "siteLogo" | "presentation" | "editorial" | "commerce")[];
+                    /** @constant */
+                    profile: "active";
+                    identityPrefix?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaBackfillCommandResult"];
+                };
+            };
+            /** @description Success */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+        };
+    };
+    getLatestMediaBackfill: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        latest: components["schemas"]["MediaBackfillSummary"] | null;
+                    };
+                };
+            };
+            /** @description Success */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+        };
+    };
+    getMediaBackfill: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaBackfillSummary"];
+                };
+            };
+            /** @description Success */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+        };
+    };
+    listMediaBackfillItems: {
+        parameters: {
+            query?: {
+                state?: "pending" | "processing" | "processed" | "unchanged" | "ignored" | "partial" | "failed";
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["MediaBackfillItem"][];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+            /** @description Success */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+        };
+    };
+    pauseMediaBackfill: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-CSRF-Token": string;
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedRevision: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaBackfillCommandResult"];
+                };
+            };
+            /** @description Success */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+        };
+    };
+    resumeMediaBackfill: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-CSRF-Token": string;
+            };
+            path: {
+                runId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    expectedRevision: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaBackfillCommandResult"];
+                };
+            };
+            /** @description Success */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+            /** @description Success */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDeliveryError"];
+                };
+            };
+        };
+    };
 }
 
-export const sourceSha256 = "251c4c2719f1d8dfb9c258f699d1a3e802a7cffa0eb7f543580d917c76385940";
+export const sourceSha256 = "8e13849a1bfbf949ef54c7ff2aa50aba292a6dd09924a34a2c224e1f6fefeec8";

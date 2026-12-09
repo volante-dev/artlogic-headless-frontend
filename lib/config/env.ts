@@ -107,6 +107,13 @@ export const variables: Readonly<Record<string, Rule>> = {
   ARTWORK_ADDRESS_CONSUMERS_JSON:{scopes:"AFM",kind:"json",default:"[]"},
   ARTWORK_ADDRESS_PROBE_KEYS_JSON:{scopes:"AFM",kind:"json",default:"[]",secret:true},
   PRESENTATION_TEAM_ENABLED:{scopes:"AWM",kind:"enum",default:"false",values:["true","false"]},
+  MEDIA_PREPARATION_WORKER_ENABLED:{scopes:"W",kind:"enum",default:"false",values:["true","false"]},
+  MEDIA_PREPARATION_ADMIN_ENABLED:{scopes:"A",kind:"enum",default:"false",values:["true","false"]},
+  PUBLIC_MEDIA_DELIVERY_READ_ENABLED:{scopes:"A",kind:"enum",default:"false",values:["true","false"]},
+  PUBLIC_MEDIA_DELIVERY_RENDER_ENABLED:{scopes:"F",kind:"enum",default:"false",values:["true","false"]},
+  PUBLIC_MEDIA_DELIVERY_STATIC_RENDER_ENABLED:{scopes:"F",kind:"enum",default:"false",values:["true","false"]},
+  PUBLIC_MEDIA_DELIVERY_CLASSES:{scopes:"A",kind:"list",default:"[]"},
+  PUBLIC_MEDIA_DELIVERY_GRANT_TTL_SECONDS:{scopes:"A",kind:"number",default:"172800",min:86705,max:604800},
   PUBLIC_HOME_PREPARED_READ_ENABLED:{scopes:"A",kind:"enum",default:"false",values:["true","false"]},
   PUBLIC_HOME_PREPARED_WORKER_ENABLED:{scopes:"W",kind:"enum",default:"false",values:["true","false"]},
   PUBLIC_HOME_PREPARED_RENDER_ENABLED:{scopes:"F",kind:"enum",default:"false",values:["true","false"]},
@@ -1033,6 +1040,7 @@ export function readConfig(role: Scope, env: Record<string, string | undefined> 
     result[name] = parse(name, input, rule);
   }
   const config = result as Config;
+  if(role==="A"&&Array.isArray(config.PUBLIC_MEDIA_DELIVERY_CLASSES)){const classes=config.PUBLIC_MEDIA_DELIVERY_CLASSES;if(new Set(classes).size!==classes.length||classes.some(x=>!["video","poster","image-r1-reference","image-r1-transform","image-physical","animated","font"].includes(x)))fail("PUBLIC_MEDIA_DELIVERY_CLASSES","classes de diffusion non reconnues");}
   if(config.CATALOG_SOURCE==="standalone"&&["A","W","M"].includes(role)&&!config.INVENTORY_PRIVATE_BUCKET)fail("INVENTORY_PRIVATE_BUCKET","bucket prive requis pour le stock local");
   if(config.INVENTORY_QUEUE_NAMESPACE&&!/^[a-z][a-z0-9_]{0,63}$/.test(String(config.INVENTORY_QUEUE_NAMESPACE)))fail("INVENTORY_QUEUE_NAMESPACE","namespace explicite requis");
   if(config.INVENTORY_CURRENCIES_JSON&&(!listValue(config,"INVENTORY_CURRENCIES_JSON").length||listValue(config,"INVENTORY_CURRENCIES_JSON").some(currency=>!/^[A-Z]{3}$/.test(currency))))fail("INVENTORY_CURRENCIES_JSON","devises ISO explicites requises");
@@ -1061,7 +1069,7 @@ export function readConfig(role: Scope, env: Record<string, string | undefined> 
     for(const origin of siteOrigins){const url=parseURL("SITE_ALLOWED_ORIGINS_JSON",origin,true);if(url.hostname.includes("*")||url.protocol!=="https:"&&!(config.DATA_MODE==="mock"&&isLoopback(url.hostname)))fail("SITE_ALLOWED_ORIGINS_JSON","origine HTTPS exacte requise");}
     const origins=listValue(config,"PUBLIC_MEDIA_DELIVERY_ORIGINS_JSON");
     if(config.PUBLIC_IMAGE_RESPONSIVE_ENABLED==="true"&&config.PUBLIC_MEDIA_DIRECT_ENABLED!=="true")fail("PUBLIC_IMAGE_RESPONSIVE_ENABLED","diffusion directe requise");
-    if(config.PUBLIC_MEDIA_DIRECT_ENABLED==="true"&&!origins.length)fail("PUBLIC_MEDIA_DELIVERY_ORIGINS_JSON","origine requise en direct");
+    if((config.PUBLIC_MEDIA_DIRECT_ENABLED==="true"||config.PUBLIC_MEDIA_DELIVERY_RENDER_ENABLED==="true"||config.PUBLIC_MEDIA_DELIVERY_STATIC_RENDER_ENABLED==="true")&&!origins.length)fail("PUBLIC_MEDIA_DELIVERY_ORIGINS_JSON","origine requise en direct");
     for(const origin of origins){const url=parseURL("PUBLIC_MEDIA_DELIVERY_ORIGINS_JSON",origin,true);if(url.hostname.includes("*")||url.protocol!=="https:"&&!(config.DATA_MODE==="mock"&&isLoopback(url.hostname)))fail("PUBLIC_MEDIA_DELIVERY_ORIGINS_JSON","origine HTTPS exacte requise");}
     if(numberValue(config,"PUBLIC_MEDIA_LOAD_TIMEOUT_MS")<numberValue(config,"PUBLIC_PAGE_REQUEST_TIMEOUT_MS")+5000)fail("PUBLIC_MEDIA_LOAD_TIMEOUT_MS","doit couvrir la deadline publique plus 5000 ms");
   }

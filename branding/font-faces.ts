@@ -1,5 +1,6 @@
 import {builtinFonts,isBuiltinFontPath,builtinFontUrl,orderedBuiltinFaces} from "./font-catalog";
 import type {PresentationAsset,PresentationTheme} from "../lib/presentation/types";
+import {currentMediaPath} from "../lib/media/progressive-video/authorization";
 import {publicAssetPath} from "../lib/presentation/types";
 
 export function fontFamily(id:string):string{
@@ -8,7 +9,7 @@ export function fontFamily(id:string):string{
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))throw new Error("unknown_font_family");
   return '"site_font_'+id.replaceAll("-","").toLowerCase()+'", sans-serif';
 }
-export function fontFaces(theme:PresentationTheme,files:readonly PresentationAsset[],scope:"public"|"preview"="public"):string{
+export function fontFaces(theme:PresentationTheme,files:readonly PresentationAsset[],scope:"public"|"preview"="public",progressive=false):string{
   const declarations=new Set<string>();
   for(const role of Object.values(theme.typography)){
     const family=fontFamily(role.familyId).split(",")[0],builtin=builtinFonts.find(font=>font.id===role.familyId);
@@ -20,7 +21,7 @@ export function fontFaces(theme:PresentationTheme,files:readonly PresentationAss
     }else{
       for(const file of files.filter(file=>file.kind==="font"&&file.font?.familyId===role.familyId&&file.font.weight===role.weight&&file.font.style===role.style)){
         let path:string;
-        if(scope==="public")path=publicAssetPath(file.path);
+        if(scope==="public"){path=publicAssetPath(file.path);if(progressive)path=currentMediaPath({kind:"presentation",resourceId:file.id},"font-original");}
         else{if(!/^\/v1\/preview\/assets\/[0-9a-f-]{36}$/.test(file.path))throw new Error("invalid_preview_font_path");path=file.path.replace("/v1/preview/assets/","/preview/assets/");}
         declarations.add(`@font-face{font-family:${family};src:url("${path}") format("woff2");font-weight:${role.weight};font-style:${role.style};font-display:swap;}`);
       }

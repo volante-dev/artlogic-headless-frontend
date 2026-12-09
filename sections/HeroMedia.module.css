@@ -33,3 +33,5 @@
 @supports (height:100lvh) {
   .hero { --hero-browser-inset:max(0px,calc(100lvh - 100svh)); }
 }
+
+@media (prefers-reduced-motion: reduce){.hero{--hero-video-transition:none;}}

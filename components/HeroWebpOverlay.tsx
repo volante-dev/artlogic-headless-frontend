@@ -3,6 +3,8 @@ import {useCallback,useEffect,useRef,useState} from "react";
 import type {PresentationAsset} from "../lib/presentation/types";
 import {presentationAssetPath} from "../lib/presentation/types";
 import {readHeroWebp,singlePassWebp} from "../lib/media/single-pass-webp";
+import {useMediaDisplayContext} from "../lib/media/MediaDisplayProvider";
+import {currentMediaPath} from "../lib/media/progressive-video/authorization";
 import {AnimatedAssetImage} from "./AnimatedAssetImage";
 
 export function HeroWebpOverlay(props:{asset:PresentationAsset;scope:"public"|"preview";className?:string}){
@@ -10,7 +12,8 @@ export function HeroWebpOverlay(props:{asset:PresentationAsset;scope:"public"|"p
  return props.asset.path.endsWith("variant=original")?<SinglePassOverlay key={props.asset.path} {...props}/>:<AnimatedAssetImage {...props}/>;
 }
 function SinglePassOverlay({asset,scope,className}:{asset:PresentationAsset;scope:"public"|"preview";className?:string}){
- const original=presentationAssetPath(asset.path,scope),still=asset.variants?.find(v=>v.variant==="w640");
+ const progressive=useMediaDisplayContext()?.progressiveStatic===true&&scope==="public";
+ const original=progressive?currentMediaPath({kind:"presentation",resourceId:asset.id},"animated-original"):presentationAssetPath(asset.path,scope),still=asset.variants?.find(v=>v.variant==="w640");
  const staticPath=still?presentationAssetPath(still.path,scope):undefined;
  const [media,setMedia]=useState<{url:string;durationMs:number|null}|null>(null),[finished,setFinished]=useState(false),[fallback,setFallback]=useState(false);
  const started=useRef(false),timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);

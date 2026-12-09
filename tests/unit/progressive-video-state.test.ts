@@ -1,0 +1,3 @@
+import {it,expect} from 'vitest';import {shouldPlay} from '../../lib/media/progressive-video/playback-state';
+const base={intent:'auto' as const,active:true,visible:true,hidden:false,autoplay:true,reduced:false,saveData:false,posterReady:true,gestureRequired:false};
+it('waits for posterior readiness, preserves manual pause and avoids autoplay on reduced/data-saving',()=>{expect(shouldPlay(base)).toBe(true);for(const x of [{posterReady:false},{visible:false},{hidden:true},{active:false},{reduced:true},{saveData:true},{gestureRequired:true},{intent:'explicitPause' as const}])expect(shouldPlay({...base,...x})).toBe(false);expect(shouldPlay({...base,intent:'explicitPlay',posterReady:false,reduced:true,saveData:true})).toBe(true);});

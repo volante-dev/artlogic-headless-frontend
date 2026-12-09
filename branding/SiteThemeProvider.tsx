@@ -1,4 +1,5 @@
 "use client";
+import {useMediaDisplayContext} from "../lib/media/MediaDisplayProvider";
 import {SiteLoaderProvider} from "../components/SiteLoaderProvider";
 import {preload} from "react-dom";
 import {useMemo} from "react";
@@ -12,6 +13,7 @@ import {createSiteTheme,siteVariables} from "./create-site-theme";
 import {fontFaces,criticalBuiltinFontUrls} from "./font-faces";
 
 export function SiteThemeProvider({theme,fonts,loader,scope="public",children}:{loader?:PresentationAsset|null;theme:PresentationTheme;fonts:readonly PresentationAsset[];scope?:"public"|"preview";children:React.ReactNode}){
+  const progressive=useMediaDisplayContext()?.progressiveStatic===true;
   const translated=useSiteLocale()?.translation?.presentation;
   const current=scope==="public"&&translated?.pageKey==="galerist"?translated:null;
   const proposedTheme=current?.theme??theme,proposedFonts=current?.fontFiles??fonts;
@@ -20,6 +22,6 @@ export function SiteThemeProvider({theme,fonts,loader,scope="public",children}:{
   const activeFonts=useMemo(()=>JSON.parse(fontsKey) as PresentationAsset[],[fontsKey]);
   for(const href of criticalBuiltinFontUrls(activeTheme))preload(href,{as:"font",type:"font/woff2",crossOrigin:"anonymous"});
   const mui=useMemo(()=>createSiteTheme(activeTheme),[activeTheme]);
-  const css=useMemo(()=>fontFaces(activeTheme,activeFonts,scope)+siteVariables(activeTheme),[activeTheme,activeFonts,scope]);
+  const css=useMemo(()=>fontFaces(activeTheme,activeFonts,scope,progressive)+siteVariables(activeTheme),[activeTheme,activeFonts,scope,progressive]);
   return <AppRouterCacheProvider options={{key:"gallery",enableCssLayer:true}}><ThemeProvider theme={mui}><CssBaseline/><GlobalStyles styles={css}/><SiteLoaderProvider asset={current?.loader??loader} scope={scope}>{children}</SiteLoaderProvider></ThemeProvider></AppRouterCacheProvider>;
 }

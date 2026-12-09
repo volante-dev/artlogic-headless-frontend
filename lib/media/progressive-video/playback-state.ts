@@ -1,0 +1,2 @@
+export type PlaybackIntent='auto'|'explicitPlay'|'explicitPause';
+export function shouldPlay(input:{intent:PlaybackIntent;active:boolean;visible:boolean;hidden:boolean;autoplay:boolean;reduced:boolean;saveData:boolean;posterReady:boolean;gestureRequired:boolean}){if(!input.active||!input.visible||input.hidden||input.gestureRequired||input.intent==='explicitPause')return false;return input.intent==='explicitPlay'||input.autoplay&&!input.reduced&&!input.saveData&&input.posterReady;}

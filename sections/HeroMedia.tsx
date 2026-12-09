@@ -1,5 +1,7 @@
 "use client";
-import {useState} from "react";
+import {useState,useEffect} from "react";
+import {useProgressiveVideo} from "../lib/media/progressive-video/useProgressiveVideo";
+import {currentMediaPath} from "../lib/media/progressive-video/authorization";
 import {HeroWebpOverlay} from "../components/HeroWebpOverlay";
 import {presentationImageDescriptor} from "../lib/media/presentation-image-descriptor";
 import {useMediaDisplayContext} from "../lib/media/MediaDisplayProvider";
@@ -16,22 +18,29 @@ import {presentationHref} from "../lib/presentation/links";
 export type HeroMediaSection=Extract<PresentationSection,{type:"heroMedia"}>;
 export interface HeroMediaProps {section:HeroMediaSection;siteName?:string;demonstration?:boolean;exploreTarget?:string;headingLevel?:"h1"|"h2";prioritizeHeroPoster?:boolean}
 export function HeroMedia({section,siteName,headingLevel="h1",prioritizeHeroPoster=false}:HeroMediaProps){
-  const responsive=useMediaDisplayContext()?.responsive;
+  const mediaContext=useMediaDisplayContext(),responsive=mediaContext?.responsive;
   const {poster,video,mobileVideo,overlay,heading,introduction,link,linkLabel,focalPoint}=section.props;
   const [dismissedOverlay,setDismissedOverlay]=useState<string|null>(null);
   const [readyPoster,setReadyPoster]=useState<string|null>(null);
-  const posterFirst=prioritizeHeroPoster&&Boolean(poster),videoReady=!posterFirst||readyPoster===poster?.id;
+  const {messages,locale,defaultLocale,scope}=useSiteContent(),progressive=mediaContext?.progressive===true&&scope==='public';
+  const posterFirst=(prioritizeHeroPoster||progressive)&&Boolean(poster),videoReady=!posterFirst||readyPoster===poster?.id;
   const releasePoster=()=>{if(poster)setReadyPoster(poster.id);};
-  const {video:videoRef,playing,toggle}=useHeroPlayback(Boolean(video||mobileVideo)&&videoReady,(video?.id??"")+":"+(mobileVideo?.id??"")),{messages,locale,defaultLocale,scope}=useSiteContent();
+  const [mobile,setMobile]=useState<boolean|null>(null);useEffect(()=>{const media=matchMedia('(max-width: 767px)');const update=()=>setMobile(media.matches);update();media.addEventListener('change',update);return()=>media.removeEventListener('change',update);},[]);
+  const selected=(mobile?mobileVideo??video:video??mobileVideo);
+  const legacy=useHeroPlayback(!progressive&&Boolean(video||mobileVideo)&&videoReady,(video?.id??"")+":"+(mobileVideo?.id??""));
+  const optimized=useProgressiveVideo({enabled:progressive,source:selected&&(mobile!==null||Boolean(!mobileVideo))?{kind:'presentation',resourceId:selected.id,legacyPath:presentationAssetPath(selected.path,scope)}:null,autoplay:true,posterReady:poster?readyPoster===poster.id:readyPoster===selected?.id,decorative:true});
+  const {video:videoRef,playing,toggle}=progressive?optimized:legacy;
   const href=presentationHref(link??{kind:"page",pageKey:"artworks"},locale,defaultLocale),posterPath=poster?presentationAssetPath(poster.path,scope):undefined;
+  const generatedPoster=progressive&&mobile!==null&&!poster&&selected?currentMediaPath({kind:"presentation",resourceId:selected.id},mobile?"poster-w640":"poster-w1280"):undefined;
   const title=heading?.trim();
   const position=focalPoint?`${focalPoint.x*100}% ${focalPoint.y*100}%`:"50% 50%";
   return <section className={`${styles.hero} ${section.variant==="centered"?styles.centered:""}`} data-testid="hero-media" aria-labelledby={section.id+"-heading"}>
     {/* The synthetic fixture originates at public/demo/projection-poster.png; production media always use the authorized relay. */}
     {posterPath&&<Image descriptor={presentationImageDescriptor(poster)} unoptimized fill priority sizes={poster?.width&&poster.height?detailImageSizes(poster.width/poster.height):"100vw"} src={posterPath} {...(posterFirst?{onLoad:(event:React.SyntheticEvent<HTMLImageElement>)=>{const img=event.currentTarget;void img.decode().catch(()=>undefined).finally(releasePoster);},onError:releasePoster}:{})} alt="" className={styles.media} style={{objectPosition:position}}/>}
-    {(video||mobileVideo)&&<video ref={videoRef} className={styles.media} style={{objectPosition:position}} poster={posterFirst||responsive&&scope==="public"?undefined:posterPath} muted loop playsInline preload={videoReady?"auto":"none"} aria-hidden="true" tabIndex={-1}>
-      {mobileVideo&&<source src={presentationAssetPath(mobileVideo.path,scope)} type={mobileVideo.mimeType} media="(max-width: 767px)"/>}
-      <source src={presentationAssetPath((video??mobileVideo)!.path,scope)} type={(video??mobileVideo)!.mimeType}/>
+    {generatedPoster&&<Image unoptimized fill priority sizes="100vw" src={generatedPoster} alt="" className={styles.media} style={{objectPosition:position}} onLoad={()=>setReadyPoster(selected?.id??null)} onError={()=>setReadyPoster(selected?.id??null)}/>}
+    {(video||mobileVideo)&&<video ref={videoRef} data-progressive-frame={progressive?optimized.hasFrame:undefined} className={styles.media} style={{objectPosition:position,...(progressive?{opacity:optimized.hasFrame?1:0,transition:"var(--hero-video-transition,opacity 180ms ease)"}:{})}} poster={progressive||posterFirst||responsive&&scope==="public"?undefined:posterPath} muted loop playsInline preload={progressive?"none":videoReady?"auto":"none"} aria-hidden="true" tabIndex={-1}>
+      {!progressive&&mobileVideo&&<source src={presentationAssetPath(mobileVideo.path,scope)} type={mobileVideo.mimeType} media="(max-width: 767px)"/>}
+      {!progressive&&<source src={presentationAssetPath((video??mobileVideo)!.path,scope)} type={(video??mobileVideo)!.mimeType}/>}
     </video>}
     {overlay&&videoReady&&dismissedOverlay!==overlay.id&&<HeroWebpOverlay key={overlay.id} asset={overlay} scope={scope} className={styles.overlay}/>}
     <div className={styles.invitation}>
