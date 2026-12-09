@@ -5131,6 +5131,27 @@ export const teamSchemas = {
               ]
             },
             "description": "Optional localized page meta descriptions. Empty secondary locales use the reference locale; absent values use the site description. Omitted on update preserves existing metadata."
+          },
+          "metaTitle": {
+            "type": "object",
+            "maxProperties": 32,
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$",
+              "maxLength": 35
+            },
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 160
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": "Optional localized SEO title. Independent of page name/navigation; null or blank uses the default generated title. Omitted on update preserves existing values."
           }
         },
         "required": [

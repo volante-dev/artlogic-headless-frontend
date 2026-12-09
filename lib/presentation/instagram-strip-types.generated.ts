@@ -121,6 +121,10 @@ export interface components {
             metaDescription?: {
                 [key: string]: string | null;
             };
+            /** @description Optional localized SEO title. Independent of page name/navigation; null or blank uses the default generated title. Omitted on update preserves existing values. */
+            metaTitle?: {
+                [key: string]: string | null;
+            };
         } & unknown;
         PresentationSection: components["schemas"]["PresentationHeroMediaSection"] | components["schemas"]["PresentationTextSection"] | components["schemas"]["PresentationTextImageSection"] | components["schemas"]["PresentationArtworkSelectionSection"] | components["schemas"]["PresentationEditorialCardsSection"] | components["schemas"]["PresentationImageGallerySection"] | components["schemas"]["PresentationContactSection"] | components["schemas"]["PresentationArtworkCatalogSection"] | components["schemas"]["PresentationArtworkDetailsSection"] | components["schemas"]["PresentationArticleSelectionSection"] | components["schemas"]["PresentationFormSection"] | components["schemas"]["PresentationFormImageSection"];
         PresentationHeroMediaSection: {
@@ -949,7 +953,10 @@ export interface operations {
     getAdminInstagramStripPage: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Opt in to the additive SEO title field; absent retains the legacy DTO. */
+                "X-Page-SEO-Contract"?: "1";
+            };
             path: {
                 pageKey: components["schemas"]["PresentationPageKey"];
             };
@@ -1081,6 +1088,8 @@ export interface operations {
             query?: never;
             header: {
                 "If-Match": string;
+                /** @description Opt in to the additive SEO title field; absent retains the legacy DTO. */
+                "X-Page-SEO-Contract"?: "1";
             };
             path: {
                 pageKey: components["schemas"]["PresentationPageKey"];
@@ -1480,4 +1489,4 @@ export interface operations {
     };
 }
 
-export const sourceSha256="e551bfe2b502daa0b08ab1248a8c4b9e38818354eb6e8208d7ca5ddaf1eade05";
+export const sourceSha256="25fdc0796411c52ffbc8fee303db62117dd2e84ca4bee9c71f53231c81120cca";

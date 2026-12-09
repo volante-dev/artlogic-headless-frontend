@@ -27,7 +27,7 @@ async function presentationJson<T>(operation:'presentation'|'page-address',query
  const languageHeaders=await languageBusinessHeaders().catch(()=>{throw new PublicApiError(503,'language_policy_unavailable');});
  log('start');
  let response:Response;
- try{response=await fetch(stringValue(config,"BACKEND_URL").replace(/\/$/,"")+"/v1/public/presentation"+(operation==='page-address'?"/page-address":"")+"?"+query,{headers:{...languageHeaders,...(location?{"X-Footer-Location-Contract":"1"}:{}),...(artworkAddresses?{"X-Artwork-Address-Contract":"1"}:{}),Accept:"application/json","X-Presentation-Read-Id":readId,"X-Presentation-Animated-Webp":"1"},...publicReadCache,redirect:"error",signal:AbortSignal.timeout(timeoutMs)});}
+ try{response=await fetch(stringValue(config,"BACKEND_URL").replace(/\/$/,"")+"/v1/public/presentation"+(operation==='page-address'?"/page-address":"")+"?"+query,{headers:{...languageHeaders,...(location?{"X-Footer-Location-Contract":"1"}:{}),...(artworkAddresses?{"X-Artwork-Address-Contract":"1"}:{}),Accept:"application/json","X-Page-SEO-Contract":"1","X-Presentation-Read-Id":readId,"X-Presentation-Animated-Webp":"1"},...publicReadCache,redirect:"error",signal:AbortSignal.timeout(timeoutMs)});}
  catch(error){log('fetch',failureKind(error));throw new PublicApiError(503,"presentation_unavailable");}
  const headersMs=performance.now()-started;
  const upstream={headersMs,apiDataCache:diagnosticId(response.headers.get('x-public-read-cache')),apiInstanceId:diagnosticId(response.headers.get('x-api-instance-id')),apiInitializationId:diagnosticId(response.headers.get('x-api-initialization-id')),status:response.status,apiRequestId:diagnosticId(response.headers.get('x-request-id')),apiEdgeId:diagnosticId(response.headers.get('x-vercel-id'))};

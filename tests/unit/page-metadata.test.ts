@@ -1,6 +1,6 @@
 import {runtimeMessageInitialValues} from '../../lib/i18n/runtime-initials.generated';
 import {expect,it,vi,beforeEach} from 'vitest';
-const state=vi.hoisted(()=>({site:{siteName:'Galerie',description:'',locale:'fr',siteOrigin:'https://site.example',policy:{defaultLocale:'fr',locales:[{code:'fr',label:'Français'},{code:'en',label:'English'}]},messages:{'page.publications.title':'Publications'} as Record<string,string>},presentation:null as null|{metaDescription:string}}));
+const state=vi.hoisted(()=>({site:{siteName:'Galerie',description:'',locale:'fr',siteOrigin:'https://site.example',policy:{defaultLocale:'fr',locales:[{code:'fr',label:'Français'},{code:'en',label:'English'}]},messages:{'page.publications.title':'Publications'} as Record<string,string>},presentation:null as null|{metaDescription?:string;metaTitle?:string}}));
 vi.mock('../../lib/i18n/load-site-content',()=>({loadSiteContent:async()=>state.site}));
 vi.mock('../../lib/presentation/load-public',()=>({loadPublicPresentation:async()=>state.presentation}));
 vi.mock('../../lib/presentation/load-page',()=>({PublicPage:()=>null}));
@@ -14,3 +14,5 @@ it('falls back past whitespace-only page descriptions',async()=>{state.site.desc
 it('preserves the localized home title and its Open Graph title',async()=>{const metadata=await sectionMetadata('home');expect(metadata.title).toBe('Accueil — Galerie');expect(metadata.openGraph.title).toBe('Accueil — Galerie');expect(metadata.alternates.canonical).toBe('https://site.example/');});
 it('preserves the title of individual sections',async()=>{expect((await sectionMetadata('publications')).title).toContain('Publications');});
 it('keeps the galerist title distinctive without repeating the brand',()=>{expect(galeristTitle('Lucas Ratton','Galerie Lucas Ratton')).toBe('Lucas Ratton');expect(galeristTitle('Histoire','Galerie Lucas Ratton')).toBe('Histoire — Galerie Lucas Ratton');expect(galeristTitle(undefined,'Galerie Lucas Ratton')).toBe('Galerie Lucas Ratton');});
+
+it('uses the authored SEO title independently of section labels and Open Graph',async()=>{state.presentation={metaTitle:"  Une bibliothèque de galerie  "};const meta=await sectionMetadata('publications');expect(meta.title).toBe("Une bibliothèque de galerie");expect(meta.openGraph.title).toBe(meta.title);expect(meta.alternates.canonical).toBe('https://site.example/publications');});

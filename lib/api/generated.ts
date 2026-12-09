@@ -7030,6 +7030,10 @@ export interface components {
             metaDescription?: {
                 [key: string]: string | null;
             };
+            /** @description Optional localized SEO title. Independent of page name/navigation; null or blank uses the default generated title. Omitted on update preserves existing values. */
+            metaTitle?: {
+                [key: string]: string | null;
+            };
         } & unknown;
         PresentationDiagnostic: {
             field: string;
@@ -7104,6 +7108,7 @@ export interface components {
             metaDescription?: string;
             /** @description Only returned when X-Presentation-Animated-Webp: 1 is requested. The historical response is preserved otherwise. */
             loader?: components["schemas"]["PresentationPublicAsset"] | null;
+            metaTitle?: string;
         };
         PresentationAssetCreate: {
             /** @enum {string} */
@@ -7285,6 +7290,7 @@ export interface components {
             metaDescription?: string;
             /** @description Only returned when X-Presentation-Animated-Webp: 1 is requested. The historical response is preserved otherwise. */
             loader?: components["schemas"]["PresentationPublicAsset"] | null;
+            metaTitle?: string;
         };
         PresentationUploadAttempt: {
             /** Format: uuid */
@@ -25022,7 +25028,10 @@ export interface operations {
     getPresentationDraftPage: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Opt in to the additive SEO title field; absent retains the legacy DTO. */
+                "X-Page-SEO-Contract"?: "1";
+            };
             path: {
                 pageKey: components["schemas"]["PresentationPageKey"];
             };
@@ -25117,6 +25126,8 @@ export interface operations {
             header: {
                 "X-CSRF-Token": string;
                 "If-Match": string;
+                /** @description Opt in to the additive SEO title field; absent retains the legacy DTO. */
+                "X-Page-SEO-Contract"?: "1";
             };
             path: {
                 pageKey: components["schemas"]["PresentationPageKey"];
@@ -26850,6 +26861,8 @@ export interface operations {
                 /** @description Opt in to the centered hero overlay and global loader assets. Omission preserves the previous response shape. */
                 "X-Presentation-Animated-Webp"?: "1";
                 "X-Footer-Location-Contract"?: "1";
+                /** @description Opt in to the additive SEO title field; absent retains the legacy DTO. */
+                "X-Page-SEO-Contract"?: "1";
             };
             path?: never;
             cookie?: never;
@@ -27466,6 +27479,8 @@ export interface operations {
                 /** @description Opt in to the centered hero overlay and global loader assets. Omission preserves the previous response shape. */
                 "X-Presentation-Animated-Webp"?: "1";
                 "X-Footer-Location-Contract"?: "1";
+                /** @description Opt in to the additive SEO title field; absent retains the legacy DTO. */
+                "X-Page-SEO-Contract"?: "1";
             };
             path?: never;
             cookie?: never;
@@ -28734,6 +28749,8 @@ export interface operations {
                 /** @description Opt in to the centered hero overlay and global loader assets. Omission preserves the previous response shape. */
                 "X-Presentation-Animated-Webp"?: "1";
                 "X-Footer-Location-Contract"?: "1";
+                /** @description Opt in to the additive SEO title field; absent retains the legacy DTO. */
+                "X-Page-SEO-Contract"?: "1";
             };
             path?: never;
             cookie?: never;
@@ -72713,4 +72730,4 @@ export interface operations {
     };
 }
 
-export const sourceSha256 = "bae95d741d22e8d8230ff92a3499b23899c410c8e0ca79738fcf0a5c68a13a1a";
+export const sourceSha256 = "7568462cf4c423dad8d1b0e6a1df34d85d944405c7561426a2c3edc90ced5feb";

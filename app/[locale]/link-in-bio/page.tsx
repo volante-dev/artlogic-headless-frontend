@@ -17,7 +17,7 @@ async function feed(locale:string,cursor?:string){
 }
 export async function generateMetadata(){
  const [context,site]=await Promise.all([headers(),loadSiteContent()]);
- if(context.get('x-site-page-key')==='galerist'){const page=await loadPublicPresentation();return {title:(page.pageIdentity?.name??site.siteName)+' | '+site.siteName,description:page.metaDescription??site.description,alternates:{canonical:page.pageIdentity?.canonicalPath,languages:page.pageIdentity?.alternatePaths}};}
+ if(context.get('x-site-page-key')==='galerist'){const page=await loadPublicPresentation();return {title:page.metaTitle?.trim()||(page.pageIdentity?.name??site.siteName)+' | '+site.siteName,description:page.metaDescription??site.description,alternates:{canonical:page.pageIdentity?.canonicalPath,languages:page.pageIdentity?.alternatePaths}};}
  const content=await feed(site.locale);return {title:content.title+' | '+site.siteName,description:content.description||site.description,alternates:pageAlternates('/link-in-bio',site.locale,site.policy,site.siteOrigin)};
 }
 async function Content({searchParams}:{searchParams:Promise<{cursor?:string|string[]}>}){
