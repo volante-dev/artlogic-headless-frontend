@@ -143,3 +143,5 @@ Activation progressive : preview 045 demandée le 9 décembre 2026. Le backend s
 ### Médias progressifs (046, option inactive)
 
 `PUBLIC_MEDIA_DELIVERY_RENDER_ENABLED=false` conserve les lecteurs et chemins historiques. Le rendu opt-in utilise les routes versionnées du service de diffusion publique et les origins exactes de `PUBLIC_MEDIA_DELIVERY_ORIGINS_JSON`. Le hero et les vidéos natives bénéficient d'un poster prioritaire et d'une source MP4 sélectionnée selon la surface, sans HLS. Les vidéos tierces et aperçus privés gardent leur parcours. Respecter les limites de qualification 046 ; préserver ce binaire de compatibilité et ses routes tant que des documents déjà servis existent en cas de rollback. Voir [la validation](../backend/specs/046-progressive-media-delivery/validation/release-readiness.md).
+
+Activation 046 demandée : lecteur vidéo progressif ouvert en preview avec repli sur le transport historique lorsque la capacité backend est absente ; cache longue durée et rendu statique restent fermés. Aucun bucket de recette hébergé créé sur demande du propriétaire. L'ouverture publique intervient après vérification du parcours preview.
