@@ -14,14 +14,15 @@ export function useHeaderMenuMotion(header:RefObject<HTMLElement|null>,compact:b
   const fill=surface.querySelector<HTMLElement>('[data-menu-fill]')!,scrim=root.querySelector<HTMLElement>('[data-menu-scrim]')!;
   const edges=Array.from(surface.querySelectorAll<HTMLElement>('[data-menu-edge]'));
   const lines=Array.from(icon.children),content=Array.from(root.querySelectorAll<HTMLElement>('[data-menu-content]'));
-  let lastSize='',frame=0;
+  let lastSize='',frame=0,recover=false;
   const geometry=()=>{
    const bounds=surface.getBoundingClientRect(),source=icon.getBoundingClientRect(),top=root.getBoundingClientRect().bottom-bounds.top;
    return {bounds,source,top,key:[bounds.left,bounds.top,bounds.width,bounds.height,source.left,source.top,source.width,source.height,top].join(':')};
   };
   const build=safe!(()=>{
-   const progress=timeline.current?.progress()??(target.current==='open'?1:0);timeline.current?.kill();
    const {bounds,source,top,key}=geometry();
+   if(bounds.width<=0||bounds.height<=0||source.width<=0||!Number.isFinite(top))return;
+   const progress=timeline.current?.progress()??(target.current==='open'?1:0);timeline.current?.kill();
    const style=getComputedStyle(surface),left=parseFloat(style.paddingLeft),right=parseFloat(style.paddingRight),bottom=parseFloat(style.paddingBottom);
    lastSize=key;root.style.setProperty('--site-menu-top',`${top}px`);
    const motion={x:source.left-bounds.left,y:source.top-bounds.top+source.height/2-4,width:source.width,height:8,join:0,fill:0};
@@ -49,11 +50,13 @@ export function useHeaderMenuMotion(header:RefObject<HTMLElement|null>,compact:b
   });
   refreshGeometry.current=()=>{if(lastSize!==geometry().key)build();};
   // ResizeObserver cannot see a header moving without changing size (scroll, route/layout shifts).
-  const schedule=()=>{if(target.current==='closed'||frame)return;frame=requestAnimationFrame(()=>{frame=0;if(target.current!=='closed')refreshGeometry.current?.();});};
+  const schedule=()=>{if(document.hidden||target.current==='closed'||frame)return;frame=requestAnimationFrame(()=>{frame=0;if(target.current==='closed')return;if(recover){recover=false;build();const t=timeline.current;if(target.current==='open')t?.pause().progress(1);else if(target.current==='closing'){t?.pause().progress(0);closed.current();}}else refreshGeometry.current?.();});};
+  const suspend=()=>{if(frame)cancelAnimationFrame(frame);frame=0;timeline.current?.pause();};
+  const resume=()=>{if(document.hidden){suspend();return;}if(target.current==='closed')return;recover=true;schedule();};
   build();const observer=new ResizeObserver(schedule);observer.observe(surface);observer.observe(root);
-  window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);
+  window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);window.addEventListener('focus',resume);window.addEventListener('pageshow',resume);window.addEventListener('pagehide',suspend);document.addEventListener('visibilitychange',resume);
   const viewport=window.visualViewport;viewport?.addEventListener('resize',schedule);viewport?.addEventListener('scroll',schedule);
-  return()=>{observer.disconnect();cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);viewport?.removeEventListener('resize',schedule);viewport?.removeEventListener('scroll',schedule);refreshGeometry.current=null;timeline.current?.kill();timeline.current=null;delete root.dataset.menuMotion;root.style.removeProperty('--site-menu-top');[fill,scrim,...edges,...lines,...content].forEach(node=>node.removeAttribute('style'));};
+  return()=>{observer.disconnect();cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);window.removeEventListener('focus',resume);window.removeEventListener('pageshow',resume);window.removeEventListener('pagehide',suspend);document.removeEventListener('visibilitychange',resume);viewport?.removeEventListener('resize',schedule);viewport?.removeEventListener('scroll',schedule);refreshGeometry.current=null;timeline.current?.kill();timeline.current=null;delete root.dataset.menuMotion;root.style.removeProperty('--site-menu-top');[fill,scrim,...edges,...lines,...content].forEach(node=>node.removeAttribute('style'));};
  },{scope:header,dependencies:[compact],revertOnUpdate:true});
  useGSAP(()=>{
   if(phase!=='closed')refreshGeometry.current?.();

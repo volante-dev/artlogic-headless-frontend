@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {geometry,clampScroll,naturalReservation,initialHeaderState,initialScrollIntent,sampleIntent,placementTarget,alignmentTarget,easedProgress,recoveredTarget} from "../../lib/header/scroll-reveal-state";
+import {geometry,clampScroll,naturalReservation,initialHeaderState,initialScrollIntent,sampleIntent,placementTarget,alignmentTarget,easedProgress,recoveredTarget,boundedViewportTop,resumedTarget} from "../../lib/header/scroll-reveal-state";
 const box=(top=0,appearance:"standard"|"immersive"="standard")=>geometry({appearance,frameHeight:48,paddingBlock:40,naturalBorder:appearance==="standard"?1:0,floatingBorder:1,originTop:top,left:0,width:1440,viewportTop:0,viewportHeight:900,viewportWidth:1440,scrollY:Math.max(0,-top),maxScrollY:4000,geometryEpoch:1})!;
 describe("header geometry and directional state",()=>{
  it("reserves exactly natural geometry, including the border difference",()=>{
@@ -50,4 +50,15 @@ describe("context and surface recovery",()=>{
   const unassigned=sampleIntent(previous,100,false);expect(unassigned.direction).toBeNull();expect(unassigned.intent.epoch).toBe(8);
   expect(sampleIntent(unassigned.intent,84,true).direction).toBe("up");
  });
+});
+
+it("bounds stale visual viewport offsets and restores only an intentional floating header",()=>{
+ expect(boundedViewportTop(400,700,844,1)).toBe(144);
+ expect(boundedViewportTop(-20,700,844,1)).toBe(0);
+ expect(boundedViewportTop(180,844,844,1)).toBe(0);
+ expect(boundedViewportTop(200,500,844,2)).toBe(0);
+ const snapshot={identity:"artworks:fr",scrollY:900,target:"floating" as const};
+ expect(resumedTarget(snapshot,"artworks:fr",box(-450))).toBe("floating");
+ expect(resumedTarget(snapshot,"contact:fr",box(-450))).toBe("parked");
+ expect(resumedTarget(snapshot,"artworks:fr",box())).toBe("natural");
 });

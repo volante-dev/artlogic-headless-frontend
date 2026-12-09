@@ -1,6 +1,6 @@
 "use client";
 import {useLayoutEffect,useRef,type RefObject} from "react";
-import {alignmentTolerance,atOrigin,clampScroll,destinationTarget,easedProgress,geometry,initialScrollIntent,naturalReservation,naturalVisible,placementTarget,recoveredTarget,sampleIntent,targetTop,transitionDuration,type HeaderMode,type IntentSource,type OriginGeometry,type OriginSnapshot,type ScrollPolicy,type StableMode} from "../../lib/header/scroll-reveal-state";
+import {alignmentTolerance,atOrigin,boundedViewportTop,resumedTarget,clampScroll,destinationTarget,easedProgress,geometry,initialScrollIntent,naturalReservation,naturalVisible,placementTarget,recoveredTarget,sampleIntent,targetTop,transitionDuration,type HeaderMode,type IntentSource,type OriginGeometry,type OriginSnapshot,type ScrollPolicy,type StableMode} from "../../lib/header/scroll-reveal-state";
 import {headerScrollSnapshot,subscribeHeaderScroll} from "../../lib/header/scroll-intent";
 type Ref<T extends HTMLElement>=RefObject<T|null>;
 type PriorityStore={subscribe:(fn:()=>void)=>()=>void;headerPrioritySnapshot?:()=>number;headerPriorityOrigin?:()=>number|undefined};
@@ -23,6 +23,7 @@ function createController(header:HTMLElement,origin:HTMLElement,frame:HTMLElemen
  let intent=initialScrollIntent(rootY()),inputSource:IntentSource|null=null,lastInput=-Infinity,lastMovement=-Infinity,touch:null|{x:number;y:number;vertical:boolean}=null,scrollbar=false,scrollEnded=false;
  let wheelBudget=0;
  let focusProtected=false,reader=false,external=false,prioritySnapshot:OriginSnapshot|null=null;
+ let suspended=false,resumeSnapshot:OriginSnapshot|null=null;
  let settlement:null|{policy:ScrollPolicy;lastY:number;frames:number}=null,wasBusy=options.busy;
  const media=matchMedia("(prefers-reduced-motion: reduce)"),parent=header.parentElement;
  const cleanups:(()=>void)[]=[];
@@ -51,7 +52,7 @@ function createController(header:HTMLElement,origin:HTMLElement,frame:HTMLElemen
   const css=getComputedStyle(header),fr=frame.getBoundingClientRect(),root=document.scrollingElement??document.documentElement;
   const paddingBlock=num(css.paddingTop)+num(css.paddingBottom),standardBorder=num(css.getPropertyValue("--header-standard-border-width"))||1;
   const floatingBorder=standardBorder,naturalBorder=options.immersive?0:standardBorder;
-  const vp=window.visualViewport,viewportTop=vp&&vp.scale===1?vp.offsetTop:0;
+  const vp=window.visualViewport,viewportTop=vp?boundedViewportTop(vp.offsetTop,vp.height,Math.max(innerHeight,document.documentElement.clientHeight,vp.height),vp.scale):0;
   const g=geometry({appearance:options.immersive?"immersive":"standard",frameHeight:fr.height,paddingBlock,naturalBorder,floatingBorder,originTop:ar.top+naturalOffset,left:ar.left,width:ar.width,viewportTop,viewportHeight:vp?.height??innerHeight,viewportWidth:vp?.width??document.documentElement.clientWidth,scrollY:rootY(),maxScrollY:Math.max(0,root.scrollHeight-root.clientHeight),geometryEpoch:++geometryEpoch});
   if(!g)return null;
   // Natural height is derived from the common frame, never from a second interactive header.
@@ -114,18 +115,18 @@ function createController(header:HTMLElement,origin:HTMLElement,frame:HTMLElemen
  }
  function priority(value:string){attr(header,"data-header-scroll-priority",value);}
  function run(now:number){
-  pendingFrame=0;if(disposed)return;
+  pendingFrame=0;if(disposed||suspended||document.hidden)return;
   const g=measure();if(!g){if(measured)settle("natural",measured);return;}
   const blocked=isExternal(),inReader=isReader(),menu=options.menuPhase!=="closed",focus=protectedFocus();
   if(blocked){
-   if(!external){prioritySnapshot??={identity:options.identity,scrollY:options.store?.headerPriorityOrigin?.()??g.scrollY,target};if(motion){const y=header.getBoundingClientRect().top;motion=null;setMode(mode,g,y);}rebase();}
+   if(!external){prioritySnapshot??={identity:options.identity,scrollY:options.store?.headerPriorityOrigin?.()??g.scrollY,target};if(motion)settle(target,g);rebase();}
    external=true;priority("surface");return;
   }
   if(external){
    external=false;requestReset("preserve"); // The final owner has released; wait for the root restoration.
   }
   if(inReader){
-   reader=true;priority("reader");settle("natural",g);rebase();return;
+   reader=true;resumeSnapshot=null;priority("reader");settle("natural",g);rebase();return;
   }
   if(reader){reader=false;requestReset("reset-destination");}
   if(options.busy){
@@ -133,10 +134,11 @@ function createController(header:HTMLElement,origin:HTMLElement,frame:HTMLElemen
   }
   if(wasBusy){wasBusy=false;requestReset("preserve");}
   if(menu||focus){
-   priority(menu?"menu":"focus");const show=mode==="natural"&&g.originTop>=g.viewportTop-alignmentTolerance?"natural":"floating";
+   resumeSnapshot=null;priority(menu?"menu":"focus");const show=mode==="natural"&&g.originTop>=g.viewportTop-alignmentTolerance?"natural":"floating";
    settle(show,g);rebase();return;
   }
   priority("none");
+  if(resumeSnapshot){const snapshot=resumeSnapshot;resumeSnapshot=null;settlement=null;prioritySnapshot=null;settle(resumedTarget(snapshot,options.identity,g),g);rebase();schedule();return;}
   const bus=headerScrollSnapshot(document);
   if(bus.autoDepth){rebase();return;}
   if(settlement){
@@ -168,7 +170,21 @@ function createController(header:HTMLElement,origin:HTMLElement,frame:HTMLElemen
   if(desired!==target||!motion&&mode!==desired){move(desired,g,now);}
   if(motion)animate(g,now);else if(mode!=="natural")setMode(mode,g,targetTop(target,g));
  }
- function schedule(){if(!disposed&&!pendingFrame)pendingFrame=requestAnimationFrame(run);}
+ function schedule(){if(!disposed&&!suspended&&!document.hidden&&!pendingFrame)pendingFrame=requestAnimationFrame(run);}
+ function suspend(){
+  if(disposed||suspended)return;
+  suspended=true;resumeSnapshot={identity:options.identity,scrollY:rootY(),target};
+  if(pendingFrame)cancelAnimationFrame(pendingFrame);pendingFrame=0;
+  touch=null;scrollbar=false;rebase();settlement=null;
+  // The browser may suspend RAF before the next frame. Remove a transient
+  // transform synchronously so fixed menu descendants retain viewport anchoring.
+  if(measured&&motion)settle(target,measured);
+ }
+ function resume(){
+  if(disposed||document.hidden)return;
+  suspended=false;resumeSnapshot??={identity:options.identity,scrollY:rootY(),target};touch=null;scrollbar=false;rebase();schedule();
+ }
+ function visibility(){if(document.hidden)suspend();else resume();}
  function settleForMenu(){
   if(disposed||isExternal())return;
   const g=measure();if(!g)return;
@@ -208,9 +224,9 @@ function createController(header:HTMLElement,origin:HTMLElement,frame:HTMLElemen
  listen(window,"scrollend",()=>{scrollEnded=true;schedule();},{passive:true});
  listen(window,"resize",schedule,{passive:true});
  if(window.visualViewport){listen(window.visualViewport,"resize",schedule,{passive:true});listen(window.visualViewport,"scroll",schedule,{passive:true});}
- listen(window,"popstate",()=>requestReset("reset-destination"),true);listen(window,"hashchange",()=>requestReset("reset-destination"));listen(window,"pageshow",()=>requestReset("reset-destination"));
+ listen(window,"popstate",()=>requestReset("reset-destination"),true);listen(window,"hashchange",()=>requestReset("reset-destination"));listen<PageTransitionEvent>(window,"pageshow",e=>{if(e.persisted||suspended)resume();else requestReset("reset-destination");});listen(window,"pagehide",suspend);listen(window,"focus",resume);
  listen(window,"editorial-query-change",()=>requestReset("reset-destination"));
- listen(document,"visibilitychange",schedule);listen(document,"fullscreenchange",schedule);
+ listen(document,"visibilitychange",visibility);listen(document,"fullscreenchange",schedule);
  listen<MouseEvent>(document,"click",e=>{
   if(e.button!==0||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
   const a=(e.target instanceof Element?e.target.closest<HTMLAnchorElement>("a[href]"):null);if(!a||a.target&&a.target!=="_self"||a.hasAttribute("download"))return;

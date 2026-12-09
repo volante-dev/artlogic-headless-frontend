@@ -84,3 +84,14 @@ export function easedProgress(p:number){
  for(let i=0;i<18;i++){const t=(lo+hi)/2,u=1-t,x=3*u*u*t*.23+3*u*t*t*.32+t*t*t;if(x<p)lo=t;else hi=t;}
  const t=(lo+hi)/2;return 1-(1-t)**3;
 }
+
+/** Browser chrome/keyboard transitions can temporarily report an offset from a previous viewport. */
+export function boundedViewportTop(offset:number,visualHeight:number,layoutHeight:number,scale:number):number{
+ if(![offset,visualHeight,layoutHeight,scale].every(Number.isFinite)||Math.abs(scale-1)>.01)return 0;
+ return Math.min(Math.max(0,offset),Math.max(0,layoutHeight-visualHeight));
+}
+export function resumedTarget(snapshot:OriginSnapshot,identity:string,g:OriginGeometry):StableMode{
+ if(atOrigin(g))return "natural";
+ if(snapshot.identity===identity&&snapshot.target==="floating")return "floating";
+ return destinationTarget(g);
+}
