@@ -6001,6 +6001,25 @@ export interface components {
                 selectedCount: number;
                 visibleCount: number;
             }[] | null;
+            imageWarnings?: {
+                /** @constant */
+                version: 1;
+                total: number;
+                retained: number;
+                missing: number;
+                unknown: number;
+                items: {
+                    /** Format: uuid */
+                    artworkId: string;
+                    sourceId: string;
+                    title: string | null;
+                    position: number;
+                    /** @enum {string} */
+                    cause: "source_invalid" | "source_unavailable" | "media_invalid" | "media_unavailable" | "http_not_found" | "http_forbidden" | "http_rate_limited" | "http_server_error" | "http_error" | "empty_image" | "unsupported_image_type";
+                    /** @enum {string} */
+                    outcome: "retained" | "missing";
+                }[];
+            };
         };
         EditorialRichText: {
             /** @constant */
@@ -72730,4 +72749,4 @@ export interface operations {
     };
 }
 
-export const sourceSha256 = "7568462cf4c423dad8d1b0e6a1df34d85d944405c7561426a2c3edc90ced5feb";
+export const sourceSha256 = "251c4c2719f1d8dfb9c258f699d1a3e802a7cffa0eb7f543580d917c76385940";

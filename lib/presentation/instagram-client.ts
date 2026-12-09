@@ -13,9 +13,9 @@ async function bodyJson(response:Response,max:number){
  try{const chunks:Uint8Array[]=[];let bytes=0;for(;;){const part=await reader.read();if(part.done)break;bytes+=part.value.byteLength;if(bytes>max)throw new InstagramReadError(503);chunks.push(part.value);}return JSON.parse(Buffer.concat(chunks).toString("utf8")) as unknown;}
  finally{await reader.cancel().catch(()=>undefined);reader.releaseLock();}
 }
-export async function instagramJson(path:string,headers:Record<string,string>={},isPreview=false){
+export async function instagramJson(path:string,headers:Record<string,string>={},isPreview=false,signal?:AbortSignal){
  const config=loadConfig();
- const response=await fetch(stringValue(config,"BACKEND_URL").replace(/\/$/,"")+path,{headers:{Accept:"application/json",...(isPreview?{}:await languageBusinessHeaders()),...headers},cache:"no-store",redirect:"error",signal:AbortSignal.timeout(Math.min(3000,numberValue(config,"PUBLIC_PAGE_REQUEST_TIMEOUT_MS")))});
+ const response=await fetch(stringValue(config,"BACKEND_URL").replace(/\/$/,"")+path,{headers:{Accept:"application/json",...(isPreview?{}:await languageBusinessHeaders()),...headers},cache:"no-store",redirect:"error",signal:signal?AbortSignal.any([signal,AbortSignal.timeout(Math.min(3000,numberValue(config,"PUBLIC_PAGE_REQUEST_TIMEOUT_MS")))]):AbortSignal.timeout(Math.min(3000,numberValue(config,"PUBLIC_PAGE_REQUEST_TIMEOUT_MS")))});
  if(!response.ok){
   if(response.status===409&&!isPreview&&path.startsWith("/v1/public/presentation/instagram?")){
    const value=await bodyJson(response,4096).catch(()=>null) as {error?:{code?:string}}|null;
@@ -38,4 +38,9 @@ export async function withPublicInstagram(presentation:PublicPresentation,reload
  try{if(!await instagramAvailable())return presentation;return {...presentation,instagramExtension:await readPublicInstagram(presentation.releaseId,presentation.pageKey,presentation.locale)};}
  catch(error){if(error instanceof InstagramReleaseChanged&&!expectedReleaseId){try{presentation=await reload();return {...presentation,instagramExtension:await readPublicInstagram(presentation.releaseId,presentation.pageKey,presentation.locale)};}catch{/* use the newest core available, with local module fallback */}}
  console.warn("presentation_instagram_unavailable",{pageKey:presentation.pageKey,locale:presentation.locale});return {...presentation,instagramExtension:null};}
+}
+
+export async function readPublicInstagramWithSignal(releaseId:string,pageKey:PageKey,locale:string,signal:AbortSignal,revision:string){
+ const raw=await instagramJson("/v1/public/presentation/instagram?"+new URLSearchParams({releaseId,pageKey,locale}),{"X-Site-Language-Contract":"1","X-Site-Language-Revision":revision},false,signal);
+ return validateInstagramProjection(raw,{scope:"public",id:releaseId,pageKey,locale},listValue(loadConfig(),"PUBLIC_MEDIA_DELIVERY_ORIGINS_JSON"));
 }

@@ -46,7 +46,7 @@ function PageContents(props:PageRendererProps){
   if(!ig||!ig.placements.length||ig.scope!==scope||ig.pageKey!==presentation.pageKey||ig.locale!==presentation.locale)return <CorePageContents {...props}/>;
   const placements=ig.placements.filter(p=>instagramSlot(presentation.sections,p,props.instagramSupplementalAnchor)!==null);
   if(!placements.length)return <CorePageContents {...props}/>;
-  return <InstagramFeedProvider key={instagramProjectionIdentity(ig)} projection={{...ig,placements}}><CorePageContents {...props}/></InstagramFeedProvider>;
+  return <InstagramFeedProvider key={instagramProjectionIdentity(ig)} projection={{...ig,placements}} initialRecovery={presentation.homeDeferredInstagram} boundedInitial={presentation.homeDeferredInstagram} lockLeading={presentation.homeCriticalInstagram}><CorePageContents {...props}/></InstagramFeedProvider>;
 }
 function CorePageContents({presentation,siteName,demonstration=false,data,contactMode="live",contactConfiguration=null,includeContactForm=true,includePageTitle=true,contactStrategy,instagramSupplementalAnchor}:PageRendererProps){
   const {messages,scope,locale}=useSiteContent(),{pageKey,sections}=presentation;
@@ -65,8 +65,10 @@ function CorePageContents({presentation,siteName,demonstration=false,data,contac
   for(const section of sections)assertRenderableSection(section);
   if(!sections.length&&pageKey==="home"&&!teamNode&&!effectiveIG)return <HeroMedia section={{id:"home-fallback",type:"heroMedia",schemaVersion:1,variant:"immersive",props:{heading:siteName}}} siteName={siteName}/>;
   const slot=(index:number)=>{
-    const {before,after}=instagramSlots(sections,effectiveIG?activePlacements:[],index,instagramSupplementalAnchor);
-    return <>{before.map(p=><InstagramStrip key={p.id} placement={p}/>)}{index===insertion&&teamNode}{after.map(p=><InstagramStrip key={p.id} placement={p}/>)}</>;
+    const pending=Boolean(presentation.homeDeferredInstagram&&!effectiveIG);
+    const {before,after}=instagramSlots(sections,effectiveIG||pending?activePlacements:[],index,instagramSupplementalAnchor);
+    const strip=(p:(typeof activePlacements)[number])=>pending?<span key={p.id} aria-hidden="true" data-home-instagram-pending={p.id} style={{display:"block",height:0}}/>:<InstagramStrip key={p.id} placement={p}/>;
+    return <>{before.map(strip)}{index===insertion&&teamNode}{after.map(strip)}</>;
   };
   const business=!includePageTitle||pageKey==="artworks"||pageKey==="artworkDetail"||pageKey==="galerist",firstTitle=sections.find(s=>s.type==="heroMedia"||("heading" in s.props&&Boolean(s.props.heading)));
   return <>{pageKey==="galerist"&&includePageTitle&&<div className={styles.section}><Typography variant="h1">{presentation.pageIdentity?.name||"Le galeriste"}</Typography></div>}{!business&&!firstTitle&&!(pageKey==="contact"&&includeContactForm&&sections.length===0)&&<div className={styles.section}><Typography variant="h1">{messages[`page.${pageKey as "home"|"news"|"artworks"|"exhibitions"|"publications"|"expertise"|"contact"}.title`]}</Typography>{!sections.length&&!teamNode&&!effectiveIG&&pageKey!=="home"&&<Typography>{messages[`page.${pageKey as "news"|"exhibitions"|"publications"|"expertise"|"contact"}.empty`]}</Typography>}</div>}
@@ -75,7 +77,7 @@ function CorePageContents({presentation,siteName,demonstration=false,data,contac
       if(data?.contactArtwork&&section.id===contactReference?.blockId&&(section.type==="form"||section.type==="formImage"))return <Fragment key={section.id}>{before}<ContactArtworkSection section={section} artwork={data.contactArtwork}/></Fragment>;
       // Correlation was checked above; the mapped registry gives each view its exact union member.
       const View=sectionRegistry[section.type] as ComponentType<{section:PresentationSection}&SectionContext>;
-      return <Fragment key={section.id}>{before}{createElement(View,{section,headingLevel:!business&&section.id===firstTitle?.id?"h1":"h2",siteName,demonstration,data,exploreTarget:sections[index+1]?.id})}</Fragment>;
+      return <Fragment key={section.id}>{before}{createElement(View,{section,headingLevel:!business&&section.id===firstTitle?.id?"h1":"h2",siteName,demonstration,data,prioritizeHeroPoster:Boolean(presentation.homeOptimized&&pageKey==="home"&&index===0),exploreTarget:sections[index+1]?.id})}</Fragment>;
     })}
     {slot(sections.length)}
     {includeContactForm&&pageKey==="contact"&&<ContactForm configuration={contactConfiguration} mode={contactMode} headingLevel={sections.length?"h2":"h1"}/>}

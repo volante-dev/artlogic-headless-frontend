@@ -23,7 +23,7 @@ import {parseEditorialQuery,editorialQueryString} from "../lib/editorial/query";
 const Context=createContext<{changeLocale:(locale:string,restoring?:boolean)=>void;pending:boolean;error:boolean;translation:LocalePayload|null;articlePaths:Record<string,string>|null;pagePaths:Record<string,string>|null;policy:RoutingPolicy;retired:boolean}|null>(null);
 export function useSiteLocale(){return useContext(Context);}
 /** A locale change updates the mounted views atomically; normal visits stay fresh. */
-export function SiteLocaleBoundary({locale,messages,policy:initialPolicy,siteId,languagePolicy,profileId,siteName,children,article,pageIdentity,presentationReleaseId,contextIdentity,runtime}:{locale:string;messages:SiteMessages;policy:RoutingPolicy;siteId?:string;languagePolicy?:PublicLanguagePolicy;runtimeRequired?:boolean;profileId:string;siteName:string;children:ReactNode;article?:{id:string;alternatePaths:Record<string,string>};pageIdentity?:PublicPresentation["pageIdentity"];presentationReleaseId?:string;contextIdentity?:string;runtime?:RuntimeCatalogueContext}){
+export function SiteLocaleBoundary({locale,messages,policy:initialPolicy,siteId,languagePolicy,profileId,siteName,children,article,pageIdentity,presentationReleaseId,contextIdentity,runtime,homeOptimized=false}:{locale:string;messages:SiteMessages;policy:RoutingPolicy;siteId?:string;languagePolicy?:PublicLanguagePolicy;runtimeRequired?:boolean;profileId:string;siteName:string;children:ReactNode;article?:{id:string;alternatePaths:Record<string,string>};pageIdentity?:PublicPresentation["pageIdentity"];presentationReleaseId?:string;contextIdentity?:string;runtime?:RuntimeCatalogueContext;homeOptimized?:boolean}){
  const router=useRouter();
  const [policy,setPolicy]=useState(initialPolicy),[retired,setRetired]=useState(false),policyReader=useRef<BrowserLanguagePolicy|null>(null);
  if(siteId&&!policyReader.current)policyReader.current=new BrowserLanguagePolicy({siteId,initial:languagePolicy,fetch:(...args)=>fetch(...args)});
@@ -44,8 +44,10 @@ export function SiteLocaleBoundary({locale,messages,policy:initialPolicy,siteId,
   if(!policy.locales.some(l=>l.code===next))return;
   request.current?.abort();request.current=null;
   if(!restoring&&next===(translation?.locale??locale)){setPending(false);setError(false);return;}
-  const controller=new AbortController();request.current=controller;
   const route=classifyRoute(location.pathname,policy),path=route.logicalPath,source=location.pathname+location.search+location.hash;
+  // A new locale is a complete admitted homepage projection, not a legacy atomic sidecar translation.
+  if(homeOptimized&&route.kind==="home"){setPending(false);setError(false);if(!restoring)router.push(localizedPath(path,next,policy.defaultLocale)+preservedQuery(route,new URLSearchParams(location.search))+location.hash,{scroll:false});return;}
+  const controller=new AbortController();request.current=controller;
   if(route.kind==="masterpiece"||route.kind==="masterpieces"||route.section==="contact"&&new URLSearchParams(location.search).has("masterpiece")){if(!restoring)router.push(localizedPath(path,next,policy.defaultLocale)+preservedQuery(route,new URLSearchParams(location.search)),{scroll:false});return;}
   const galerist=route.kind==="unknown"&&Boolean(pageIdentity);
   if(route.kind==="unknown"&&!galerist)return;

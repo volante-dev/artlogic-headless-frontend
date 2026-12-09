@@ -17,7 +17,7 @@ export function useHeroPlayback(enabled:boolean,sourceKey=""){
   },[]);
   useEffect(()=>{
     const element=video.current;if(!enabled||!element)return;
-    renewed.current=false;failed.current=false;
+    renewed.current=false;failed.current=false;setPlaying(!element.paused);
     const preference=window.matchMedia("(prefers-reduced-motion: reduce)");reduced.current=preference.matches;
     const pause=()=>{pendingPlay.current=null;element.pause();};
     const reconcile=()=>{if(document.visibilityState!=="visible")return;if(!intersecting.current||manuallyPaused.current||(reduced.current&&!userStarted.current))pause();else void attempt();};

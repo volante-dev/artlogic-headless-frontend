@@ -1,3 +1,4 @@
+import {loadHomePresentation} from "../home/load-home-presentation";
 import "server-only";
 import {cache} from "react";
 import {connection} from "next/server";
@@ -13,7 +14,7 @@ function preloadNavigation(presentation:PublicPresentation){void loadPublicNavig
 
 /** Shared by the shell and page so a single request never mixes two publications. */
 export const loadPublicPresentation=cache(async()=>{
-  await connection();const context=await headers(),policy=await requestRoutingPolicy();
+  await connection();const home=await loadHomePresentation();if(home)return home;const context=await headers(),policy=await requestRoutingPolicy();
   const path=context.get("x-site-path")??"/",requested=context.get("x-site-locale");
   const locale=policy.locales.some(l=>l.code===requested)?requested!:policy.defaultLocale;
   if(context.get("x-site-page-key")==="galerist"){

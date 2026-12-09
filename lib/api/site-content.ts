@@ -17,14 +17,21 @@ function object(value:unknown):Record<string,unknown>{if(!value||typeof value!==
 export async function getSiteContent(locale:string,signal?:AbortSignal):Promise<SiteContent>{
   const readJson=(path:string)=>signal?publicJson(path,{signal}):publicJson(path);
   const runtime=await requestLanguagePolicy();if(runtime.kind==='unavailable')throw new PublicApiError(503,'language_policy_unavailable');
-  let observedPolicy=runtime.policy;
-  let raw:Record<string,unknown>,runtimeMessages:SiteMessages|undefined,runtimeCatalogue:RuntimeCatalogueContext|undefined;
-  {
-    const previousCatalogue='legacy-002-'+createHash('sha256').update(canonicalJson(messageRegistry),'utf8').digest('hex'),candidates=[...new Set([runtimeMessageCatalogueId,...archivedRuntimeMessageCatalogues.map(catalogue=>catalogue.id),previousCatalogue])];let catalogue:string=runtimeMessageCatalogueId,response:Record<string,unknown>|undefined;
+    const candidates=siteContentCatalogueCandidates();let catalogue:string=runtimeMessageCatalogueId,response:Record<string,unknown>|undefined;
     for(const candidate of candidates){catalogue=candidate;try{response=object(await readJson('/v1/public/languages/content?'+new URLSearchParams({locale,revision:runtime.policy.publicRevision,catalogue})));break;}catch(error){if(candidate===candidates.at(-1)||!(error instanceof PublicApiError)||error.code!=='capability_unavailable'||!error.details.some(detail=>detail.field==='catalogue'&&detail.reason==='unsupported_catalogue'))throw error;}}
     if(!response)throw new PublicApiError(503,'language_content_unavailable');
+    return decodeRuntimeSiteContent(response,locale,catalogue,runtime.policy);
+}
+export function siteContentCatalogueCandidates(){
+ const previousCatalogue='legacy-002-'+createHash('sha256').update(canonicalJson(messageRegistry),'utf8').digest('hex');
+ return [...new Set([runtimeMessageCatalogueId,...archivedRuntimeMessageCatalogues.map(catalogue=>catalogue.id),previousCatalogue])];
+}
+export function decodeRuntimeSiteContent(response:Record<string,unknown>,locale:string,catalogue:string,expectedPolicy:PublicLanguagePolicy):SiteContent{
+  let observedPolicy=expectedPolicy;
+  let raw:Record<string,unknown>,runtimeMessages:SiteMessages|undefined,runtimeCatalogue:RuntimeCatalogueContext|undefined;
+  {
     const policy=decodeLanguagePolicy(response.policy,stringValue(loadConfig(),'SITE_ID'));observedPolicy=policy;
-    if(typeof response.contentRevision!=='string'||!(/^[1-9][0-9]{0,18}$/).test(response.contentRevision)||BigInt(response.contentRevision)>BigInt('9223372036854775807')||response.contractVersion!==1||response.selectedCatalogueId!==catalogue||response.locale!==locale||policy.defaultLocale!==runtime.policy.defaultLocale)throw new PublicApiError(503,'invalid_response');
+    if(typeof response.contentRevision!=='string'||!(/^[1-9][0-9]{0,18}$/).test(response.contentRevision)||BigInt(response.contentRevision)>BigInt('9223372036854775807')||response.contractVersion!==1||response.selectedCatalogueId!==catalogue||response.locale!==locale||policy.defaultLocale!==expectedPolicy.defaultLocale)throw new PublicApiError(503,'invalid_response');
     const selectedDefinitions=catalogue===runtimeMessageCatalogueId?runtimeMessageDefinitions:archivedRuntimeMessageCatalogues.find(archive=>archive.id===catalogue)?.definitions;
     if(selectedDefinitions){const decoded=decodeRuntimeMessages(response.messages,locale,selectedDefinitions);runtimeMessages=decoded.messages as SiteMessages;runtimeCatalogue={catalogueId:catalogue,contentRevision:response.contentRevision,publicRevision:policy.publicRevision,modules:decoded.modules};}
     const fingerprint=createHash('sha256').update(canonicalJson({siteId:policy.siteId,publicRevision:policy.publicRevision,catalogueId:catalogue,defaultLocale:policy.defaultLocale,locales:policy.locales}),'utf8').digest('hex');

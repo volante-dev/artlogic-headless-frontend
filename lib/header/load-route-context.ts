@@ -1,3 +1,5 @@
+import {loadPublicHome} from "../home/load-public-home";
+import {homeTeamLeads} from "../home/dynamic-slots";
 import {loadMasterpiecesLink} from '../masterpieces/server';
 import {hasRuntimeModule} from '../i18n/site-messages';
 import {authorizedItems} from '../../components/instagram-strip/feed-state';
@@ -28,12 +30,12 @@ export const loadHeaderRouteContext=cache(async():Promise<HeaderRouteSnapshot>=>
  if(context.get('x-site-error')==='page'){result.status=context.get('x-site-page-status')==='404'?'not-found':'unavailable';return result;}
  try{
   const presentation=presentationRead;if(!presentation)throw new Error('presentation_unavailable');result.presentation=presentation;result.pageKey=presentation.pageKey;result.pageIdentity=presentation.pageIdentity;
-  const [navigation,article]=await Promise.all([loadPublicNavigation(site.locale,presentation.releaseId),context.get('x-site-article-id')&&!context.get('x-site-error')?loadPublicArticle():Promise.resolve(null)]);result.navigation=navigation;if(navigation.schemaVersion===1)result.masterpieces=loadMasterpiecesLink(site.locale,site.policy.defaultLocale);
+  const [navigation,article]=await Promise.all([(presentation.homeOptimized?loadPublicHome().then(home=>{if(!home)throw Error("home_unavailable");return home.navigation;}):loadPublicNavigation(site.locale,presentation.releaseId)),context.get('x-site-article-id')&&!context.get('x-site-error')?loadPublicArticle():Promise.resolve(null)]);result.navigation=navigation;if(navigation.schemaVersion===1)result.masterpieces=loadMasterpiecesLink(site.locale,site.policy.defaultLocale);
   result.hrefKey=(presentation.pageIdentity?.canonicalPath??localizedPath(path,site.locale,site.policy.defaultLocale))+(context.get('x-site-query')??'');
   if(article){result.article={id:article.id,alternatePaths:article.alternatePaths};}
   if(['/legal','/terms','/privacy'].includes(path))result.pageKey='legal';
   const stripLeads=presentation.instagramExtension?.placements.some(p=>p.afterSectionId===null)&&hasRuntimeModule(site.messages,site.locale,'instagram_strip')&&authorizedItems(presentation.instagramExtension,Date.now()).length>0;
-  result.immersive=!stripLeads&&presentation.pageKey==='home'&&(!presentation.sections.length||presentation.sections[0]?.type==='heroMedia'&&presentation.sections[0].variant==='immersive');
+  result.immersive=!stripLeads&&(!presentation.homeOptimized||!homeTeamLeads(presentation,authorizedItems(presentation.instagramExtension,Date.now()).length>0))&&presentation.pageKey==='home'&&(!presentation.sections.length||presentation.sections[0]?.type==='heroMedia'&&presentation.sections[0].variant==='immersive');
   if(path==='/masterpieces'){result.pageKey='masterpieces';result.immersive=false;}
   if(path==='/link-in-bio'&&context.get('x-site-page-key')!=='galerist'||path==='/store'||path.startsWith('/store/')||['/legal','/terms','/privacy'].includes(path)){
    result.pageKey=path==='/link-in-bio'?'link-in-bio':path.startsWith('/store')?'store':'legal';result.immersive=false;result.hrefKey=localizedPath(path,site.locale,site.policy.defaultLocale)+(context.get('x-site-query')??'');delete result.pageIdentity;

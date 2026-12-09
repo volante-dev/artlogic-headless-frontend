@@ -12,7 +12,7 @@ export function useInstagramFeed(){return useContext(InstagramContext);}
 export function instagramProjectionIdentity(p:InstagramStripExtension){return [p.scope,p.scope==="preview"?p.snapshotId:p.releaseId,p.pageKey,p.locale,p.feed?.revision,p.feed?.verifiedAt].join(":");}
 function disabled(p:InstagramStripExtension):InstagramStripExtension{return {...p,placements:[],resolvedTeamPlacement:null,feed:null,...(p.scope==="preview"?{source:null}:{})};}
 async function limitedJson(response:Response){const reader=response.body?.getReader();if(!reader)throw new Error();try{let size=0,body="";const decoder=new TextDecoder();for(;;){const chunk=await reader.read();if(chunk.done)break;size+=chunk.value.byteLength;if(size>524288)throw new Error();body+=decoder.decode(chunk.value,{stream:true});}return JSON.parse(body+decoder.decode()) as unknown;}finally{await reader.cancel().catch(()=>undefined);reader.releaseLock();}}
-export function InstagramFeedProvider({projection,children,revalidate=true,initialRecovery=false}:{projection:InstagramStripExtension;children:ReactNode;revalidate?:boolean;initialRecovery?:boolean}){
+export function InstagramFeedProvider({projection,children,revalidate=true,initialRecovery=false,boundedInitial=false,lockLeading=false}:{projection:InstagramStripExtension;children:ReactNode;revalidate?:boolean;initialRecovery?:boolean;boundedInitial?:boolean;lockLeading?:boolean}){
  const [state,setState]=useState<State>(()=>({projection,expired:false,omitted:new Set(),retries:new Map(),observedAt:Date.now()}));
  const current=useRef(state),visible=useRef(new Set<string>()),alive=useRef(true),pending=useRef<Promise<boolean>|null>(null),request=useRef<AbortController|null>(null);
  const interval=useRef<ReturnType<typeof setTimeout>|null>(null),deadline=useRef<ReturnType<typeof setTimeout>|null>(null),repairs=useRef(new Set<string>()),repairPending=useRef(new Set<string>());
@@ -57,7 +57,20 @@ export function InstagramFeedProvider({projection,children,revalidate=true,initi
     if(!response.ok){await response.body?.cancel().catch(()=>undefined);if([400,401,403,404,409].includes(response.status)){awaitingInitial.current=false;publish({...current.current,projection:disabled(current.current.projection),expired:true});}else checkExpiry();return false;}
     const raw=await limitedJson(response);if(!alive.current||controller.signal.aborted)return false;
     const candidate=original.scope==="public"?validateInstagramEnvelope(raw,{scope:"public",id:original.releaseId,pageKey:original.pageKey,locale:original.locale}):validateInstagramProjection(raw,{scope:"preview",id:original.snapshotId,pageKey:original.pageKey,locale:original.locale});
-    const next=original.scope==="public"&&candidate.scope==="public"?(awaitingInitial.current?acceptInitialPublicRefresh(original,candidate):acceptPublicRefresh(original,candidate)):candidate;
+    let next=original.scope==="public"&&candidate.scope==="public"?
+    ((boundedInitial||lockLeading)&&candidate.releaseId!==original.releaseId?null:awaitingInitial.current&&!boundedInitial?acceptInitialPublicRefresh(original,candidate):acceptPublicRefresh(original,candidate)):candidate;
+    // A deferred secondary feed may appear only at slots the visitor has not passed.
+    // The exact release/placement intersection above still prevents a changed publication.
+    if(next&&boundedInitial&&!authorizedItems(original,Date.now()).length){
+      const remaining=next.placements.filter(p=>{
+        const marker=document.querySelector<HTMLElement>('[data-home-instagram-pending="'+p.id+'"]');
+        return Boolean(marker&&marker.getBoundingClientRect().top>=0);
+      });
+      // Moving an existing team slot after the visitor has scrolled is not a safe late insertion.
+      if(next.resolvedTeamPlacement&&window.scrollY>0)next=disabled(next);
+      else next={...next,placements:remaining,resolvedTeamPlacement:remaining.length?next.resolvedTeamPlacement:null,feed:remaining.length?next.feed:null};
+    }
+    if(next&&lockLeading&&!authorizedItems(original,Date.now()).length)next=disabled(next);
     const recovering=recoveryNeeded();awaitingInitial.current=false;
     if(!next){publish({...current.current,projection:disabled(current.current.projection),expired:true});return false;}
     const prior=current.current,sameEpoch=prior.projection.feed?.sourceEpoch===next.feed?.sourceEpoch;
@@ -70,15 +83,15 @@ export function InstagramFeedProvider({projection,children,revalidate=true,initi
    }catch{checkExpiry();return false;}
   })();pending.current=work;
   try{return await work;}finally{if(pending.current===work)pending.current=null;if(request.current===controller)request.current=null;}
- },[publish,checkExpiry,revalidate,recoveryNeeded]);
+ },[publish,checkExpiry,revalidate,recoveryNeeded,boundedInitial,lockLeading]);
  const schedule=useCallback(function scheduleTimer(){
   if(interval.current)clearTimeout(interval.current);interval.current=null;
   if(!revalidate||!alive.current||document.hidden)return;
   const recovering=recoveryNeeded(),delays=[500,1500,4000,10000];
-  if(recovering){if(recoveryAttempts.current>=delays.length)return;}
+  if(recovering){if(recoveryAttempts.current>=(boundedInitial&&awaitingInitial.current?1:delays.length))return;}
   else if(!visible.current.size||!current.current.projection.placements.length)return;
   interval.current=setTimeout(async()=>{if(recovering)recoveryAttempts.current++;await refresh();if(alive.current)scheduleTimer();},recovering?delays[recoveryAttempts.current]:60000);
- },[refresh,revalidate,recoveryNeeded]);
+ },[refresh,revalidate,recoveryNeeded,boundedInitial]);
  const visibility=useCallback((id:string,value:boolean)=>{
   const before=visible.current.size;if(value)visible.current.add(id);else visible.current.delete(id);
   if(!before&&visible.current.size){checkExpiry();void refreshIfExpired();}
@@ -88,11 +101,11 @@ export function InstagramFeedProvider({projection,children,revalidate=true,initi
  useEffect(()=>{
   alive.current=true;
   let wasHidden=document.hidden;
-  const handle=(event:Event)=>{if(event.type==="pageshow"&&!(event as PageTransitionEvent).persisted)return;checkExpiry();if(wasHidden&&!document.hidden)recoveryAttempts.current=0;wasHidden=document.hidden;if(!document.hidden&&(visible.current.size||recoveryNeeded())){if(recoveryNeeded())schedule();else void refresh().finally(schedule);}else schedule();};
+  const handle=(event:Event)=>{if(event.type==="pageshow"&&!(event as PageTransitionEvent).persisted)return;checkExpiry();if(wasHidden&&!document.hidden&&!boundedInitial)recoveryAttempts.current=0;wasHidden=document.hidden;if(!document.hidden&&(visible.current.size||recoveryNeeded())){if(recoveryNeeded())schedule();else void refresh().finally(schedule);}else schedule();};
   document.addEventListener("visibilitychange",handle);window.addEventListener("pageshow",handle);
   schedule();
   return()=>{alive.current=false;request.current?.abort();request.current=null;pending.current=null;if(interval.current)clearTimeout(interval.current);if(deadline.current)clearTimeout(deadline.current);document.removeEventListener("visibilitychange",handle);window.removeEventListener("pageshow",handle);};
- },[checkExpiry,refresh,schedule,recoveryNeeded]);
+ },[checkExpiry,refresh,schedule,recoveryNeeded,boundedInitial]);
  useEffect(()=>{schedule();},[state.projection,state.expired,state.omitted,schedule]);
  useEffect(()=>{
   if(deadline.current)clearTimeout(deadline.current);
