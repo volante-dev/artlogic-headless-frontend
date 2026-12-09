@@ -27,3 +27,18 @@ export const PreviewEmpty:Story={args:{count:0,preview:true}};
 export const Degraded:Story={args:{count:14,degraded:true}};
 
 export const ScrollEntrance:Story={args:{scroll:true}};
+
+
+import {PageRenderer} from "../page-composer/PageRenderer";
+import {manifestFingerprints} from "../clients/manifests/fingerprints.generated";
+import type {PublicPresentation} from "../lib/presentation/types";
+function RecoveryStory({unavailable=false}:{unavailable?:boolean}){
+ const site=useSiteContent(),projection=instagramFixture();projection.locale=site.locale;
+ const presentation={schemaVersion:1,releaseId:projection.releaseId,profileId:"default",manifestFingerprint:manifestFingerprints.default,pageKey:"home",locale:site.locale,
+  sections:[{id:"00000000-0000-4000-8000-000000000099",schemaVersion:1,type:"text",variant:"narrow",props:{heading:"Contenu de la page",body:"Le contenu principal reste monté pendant la récupération du bandeau."}}],
+  instagramExtension:unavailable?{...projection,feed:{state:"unavailable",sourceEpoch:null,revision:null,verifiedAt:null,validUntil:null,items:[]}}:null} as PublicPresentation;
+ const messages={...site.messages,...runtimeMessageInitialValues[site.locale==="en"?"en":"fr"]};
+ return <SiteContentProvider messages={messages} locale={site.locale} locales={site.locales} defaultLocale={site.defaultLocale} scope="public"><PageRenderer presentation={presentation} siteName="Galerie de démonstration" includeContactForm={false} applyTranslation={false}/></SiteContentProvider>;
+}
+export const InitialReadRecovery:Story={render:()=> <RecoveryStory/>};
+export const EmptyFeedRecovery:Story={render:()=> <RecoveryStory unavailable/>};

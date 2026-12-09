@@ -17,3 +17,15 @@ export function focusReplacement(previous:readonly string[],survivors:readonly s
 
 /** Server composition guard; the shared provider also enforces expiry on the client. */
 export function hasAuthorizedInstagram(projection:InstagramStripExtension|null|undefined):boolean{return authorizedItems(projection,Date.now()).length>0;}
+
+/** A failed initial sidecar read proves no placement. Only a response for the
+ * exact core release can establish its first placement. Later refreshes keep
+ * the existing intersection rules. */
+export function acceptInitialPublicRefresh(current:InstagramPublicProjection,next:InstagramPublicProjection):InstagramPublicProjection|null{
+ return next.releaseId===current.releaseId&&next.pageKey===current.pageKey&&next.locale===current.locale?next:null;
+}
+export function instagramNeedsRecovery(projection:InstagramStripExtension,expired:boolean,omitted:ReadonlySet<string>,now:number,awaitingInitial:boolean):boolean{
+ if(awaitingInitial)return true;
+ if(projection.scope!=="public"||!projection.placements.length||!projection.feed||projection.feed.state==="suspended")return false;
+ return expired||projection.feed.state==="unavailable"||projection.feed.state==="empty"||!authorizedItems(projection,now).some(item=>!omitted.has(item.id));
+}

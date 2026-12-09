@@ -76,7 +76,8 @@ export function SiteLocaleBoundary({locale,messages,policy:initialPolicy,siteId,
     const {teamExtension,instagramExtension,...addressedPresentation}=value.presentation,parts=splitArtworkAddresses(addressedPresentation,addressContract==="1"),basePresentation=parts.body;
     value.presentation=attachArtworkAddresses(validatePublicPresentation(basePresentation,{profileId,pageKey,locale:next}),parts.addresses);
     if(teamExtension)try{value.presentation.teamExtension=validateTeamProjection(teamExtension,{scope:"public",id:value.presentation.releaseId,pageKey,locale:next});}catch{value.presentation.teamExtension=null;}
-    if(instagramExtension)try{value.presentation.instagramExtension=validateInstagramProjection(instagramExtension,{scope:"public",id:value.presentation.releaseId,pageKey,locale:next});}catch{value.presentation.instagramExtension=null;}
+    if(instagramExtension===null)value.presentation.instagramExtension=null;
+    else if(instagramExtension)try{value.presentation.instagramExtension=validateInstagramProjection(instagramExtension,{scope:"public",id:value.presentation.releaseId,pageKey,locale:next});}catch{value.presentation.instagramExtension=null;}
     value.navigation=validateNavigation(value.navigation,{scope:"public",locale:next,id:value.presentation.releaseId,policy:admittedPolicy}) as NavigationPublicProjection;
     if(route.kind==="artwork"){
      value.artwork=parseGalleryExperience(value.artwork,addressContract==="1");

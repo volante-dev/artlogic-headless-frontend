@@ -36,14 +36,21 @@ export function PageRenderer({presentation,siteName,demonstration=false,data,con
 }
 function PageContents(props:PageRendererProps){
   const {presentation}=props,{messages,scope,locale}=useSiteContent(),ig=presentation.instagramExtension;
-  if(!ig||!ig.placements.length||ig.scope!==scope||ig.pageKey!==presentation.pageKey||ig.locale!==presentation.locale||!hasRuntimeModule(messages,locale,"instagram_strip"))return <CorePageContents {...props}/>;
+  if(!hasRuntimeModule(messages,locale,"instagram_strip"))return <CorePageContents {...props}/>;
+  // Null means a transient sidecar failure; undefined means disabled/unsupported.
+  // Keep the core mounted while obtaining an explicit placement for its release.
+  if(ig===null&&scope==="public"&&"releaseId" in presentation&&typeof presentation.releaseId==="string"){
+    const pending={schemaVersion:1 as const,scope:"public" as const,releaseId:presentation.releaseId,pageKey:presentation.pageKey,locale:presentation.locale,placements:[],resolvedTeamPlacement:null,feed:null};
+    return <InstagramFeedProvider key={instagramProjectionIdentity(pending)} projection={pending} initialRecovery><CorePageContents {...props}/></InstagramFeedProvider>;
+  }
+  if(!ig||!ig.placements.length||ig.scope!==scope||ig.pageKey!==presentation.pageKey||ig.locale!==presentation.locale)return <CorePageContents {...props}/>;
   const placements=ig.placements.filter(p=>instagramSlot(presentation.sections,p,props.instagramSupplementalAnchor)!==null);
   if(!placements.length)return <CorePageContents {...props}/>;
   return <InstagramFeedProvider key={instagramProjectionIdentity(ig)} projection={{...ig,placements}}><CorePageContents {...props}/></InstagramFeedProvider>;
 }
 function CorePageContents({presentation,siteName,demonstration=false,data,contactMode="live",contactConfiguration=null,includeContactForm=true,includePageTitle=true,contactStrategy,instagramSupplementalAnchor}:PageRendererProps){
   const {messages,scope,locale}=useSiteContent(),{pageKey,sections}=presentation;
-  const ig=useInstagramFeed(),effectiveIG=Boolean(ig&&ig.projection.placements.length&&(scope==="preview"||ig.items.length));
+  const ig=useInstagramFeed(),activePlacements=ig?.projection.placements.filter(p=>instagramSlot(sections,p,instagramSupplementalAnchor)!==null)??[],effectiveIG=Boolean(ig&&activePlacements.length&&(scope==="preview"||ig.items.length));
   const extension=presentation.teamExtension?.pageKey===pageKey&&presentation.teamExtension.locale===presentation.locale?presentation.teamExtension:null;
   const diagnostic=scope==="preview"&&extension&&"diagnostic" in extension?extension.diagnostic:null;
   const placement=extension?.section??diagnostic,hint=effectiveIG?ig?.projection.resolvedTeamPlacement:null;
@@ -58,7 +65,7 @@ function CorePageContents({presentation,siteName,demonstration=false,data,contac
   for(const section of sections)assertRenderableSection(section);
   if(!sections.length&&pageKey==="home"&&!teamNode&&!effectiveIG)return <HeroMedia section={{id:"home-fallback",type:"heroMedia",schemaVersion:1,variant:"immersive",props:{heading:siteName}}} siteName={siteName}/>;
   const slot=(index:number)=>{
-    const {before,after}=instagramSlots(sections,effectiveIG?ig?.projection.placements??[]:[],index,instagramSupplementalAnchor);
+    const {before,after}=instagramSlots(sections,effectiveIG?activePlacements:[],index,instagramSupplementalAnchor);
     return <>{before.map(p=><InstagramStrip key={p.id} placement={p}/>)}{index===insertion&&teamNode}{after.map(p=><InstagramStrip key={p.id} placement={p}/>)}</>;
   };
   const business=!includePageTitle||pageKey==="artworks"||pageKey==="artworkDetail"||pageKey==="galerist",firstTitle=sections.find(s=>s.type==="heroMedia"||("heading" in s.props&&Boolean(s.props.heading)));

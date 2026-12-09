@@ -1,6 +1,6 @@
 import {describe,it,expect} from "vitest";
 import {instagramFixture} from "../fixtures/instagram-strip";
-import {authorizedItems,acceptPublicRefresh,focusReplacement} from "../../components/instagram-strip/feed-state";
+import {authorizedItems,acceptInitialPublicRefresh,acceptPublicRefresh,focusReplacement,instagramNeedsRecovery} from "../../components/instagram-strip/feed-state";
 describe("Instagram feed freshness and recovery",()=>{
  it("does not extend validity or display previously authorized items after deadline",()=>{
   const now=Date.now(),current=instagramFixture(15,now);
@@ -21,4 +21,21 @@ describe("Instagram feed freshness and recovery",()=>{
   expect(focusReplacement(["a","b"],["a"],"external")).toBe(null);
   expect(focusReplacement(["a","b"],[],"b")).toBe(null);
  });
+});
+
+it("establishes initially unknown placements only for the exact core release",()=>{
+ const next=instagramFixture(),pending={...next,placements:[],feed:null};
+ expect(acceptInitialPublicRefresh(pending,next)).toEqual(next);
+ expect(acceptInitialPublicRefresh(pending,{...next,releaseId:"00000000-0000-4000-8000-000000000099"})).toBeNull();
+ expect(acceptInitialPublicRefresh(pending,{...next,locale:"en"})).toBeNull();
+});
+it("recovers absent/expired/empty feeds without scheduling revoked or unplaced ones",()=>{
+ const now=Date.now(),ready=instagramFixture(15,now),pending={...ready,placements:[],feed:null},none=new Set<string>();
+ expect(instagramNeedsRecovery(pending,false,none,now,true)).toBe(true);
+ expect(instagramNeedsRecovery(pending,false,none,now,false)).toBe(false);
+ expect(instagramNeedsRecovery(ready,false,none,now,false)).toBe(false);
+ expect(instagramNeedsRecovery(ready,true,none,now+240001,false)).toBe(true);
+ expect(instagramNeedsRecovery(ready,false,new Set(ready.feed!.items.map(i=>i.id)),now,false)).toBe(true);
+ expect(instagramNeedsRecovery({...ready,feed:{state:"unavailable",sourceEpoch:null,revision:null,verifiedAt:null,validUntil:null,items:[]}},false,none,now,false)).toBe(true);
+ expect(instagramNeedsRecovery({...ready,feed:{state:"suspended",sourceEpoch:null,revision:null,verifiedAt:null,validUntil:null,items:[]}},true,none,now,false)).toBe(false);
 });

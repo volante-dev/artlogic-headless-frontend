@@ -86,3 +86,19 @@ test("Reduced-motion visitors see the scroll story immediately",async({page})=>{
  await track.scrollIntoViewIfNeeded();await expect(track.locator("a").first()).toHaveCSS("opacity","1");
  await expect(track).toHaveAttribute("data-instagram-ring","false");
 });
+
+
+import {instagramFixture} from "../fixtures/instagram-strip";
+for(const story of ["initial-read-recovery","empty-feed-recovery"] as const)test(`recovers ${story} without reloading core content`,async({page})=>{
+ let calls=0;await page.route("https://link-bio-images.example.test/**",route=>route.fulfill({path:"public/demo/gallery-mobile/main.webp",contentType:"image/webp"}));
+ await page.route("**/api/presentation/instagram?*",route=>{calls++;const projection=instagramFixture();return calls===1?route.fulfill({status:503,json:{error:{code:"instagram_unavailable"}}}):route.fulfill({json:{schemaVersion:1,requestedReleaseId:projection.releaseId,projection}});});
+ await page.goto(`/iframe.html?id=sections-instagramstrip--${story}&viewMode=story&globals=locale:fr`);
+ const core=page.locator('[id="00000000-0000-4000-8000-000000000099"]');await expect(core).toBeVisible();await core.evaluate(n=>n.setAttribute("data-initial-core","yes"));
+ await expect(page.locator("[data-instagram-post]")).toHaveCount(15,{timeout:15000});await expect(core).toHaveAttribute("data-initial-core","yes");expect(calls).toBe(2);
+ await expect(page.locator("[data-instagram-strip]")).toBeVisible();
+});
+test("does not add a previously unknown strip from an incompatible release",async({page})=>{
+ let calls=0;await page.route("**/api/presentation/instagram?*",route=>{calls++;const projection=instagramFixture(),requestedReleaseId=projection.releaseId;projection.releaseId="00000000-0000-4000-8000-000000000098";return route.fulfill({json:{schemaVersion:1,requestedReleaseId,projection}});});
+ await page.goto("/iframe.html?id=sections-instagramstrip--initial-read-recovery&viewMode=story&globals=locale:fr");
+ await expect(page.getByText("Contenu de la page",{exact:true})).toBeVisible();await expect.poll(()=>calls).toBe(1);await page.waitForTimeout(2000);await expect(page.locator("[data-instagram-strip]")).toHaveCount(0);expect(calls).toBe(1);
+});

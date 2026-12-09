@@ -2,7 +2,7 @@
 import {createContext,useCallback,useContext,useEffect,useLayoutEffect,useRef,useState,type ReactNode} from "react";
 import type {InstagramStripExtension,InstagramStripItem} from "../../lib/presentation/instagram-types";
 import {validateInstagramEnvelope,validateInstagramProjection} from "../../lib/presentation/validate-instagram-response";
-import {acceptPublicRefresh,authorizedItems,focusReplacement} from "./feed-state";
+import {acceptInitialPublicRefresh,acceptPublicRefresh,authorizedItems,focusReplacement,instagramNeedsRecovery} from "./feed-state";
 
 type State={projection:InstagramStripExtension;expired:boolean;omitted:ReadonlySet<string>;retries:ReadonlyMap<string,number>;observedAt:number};
 type FocusRecovery={active:HTMLElement;region:HTMLElement;occurrence:string;replacement:string|null;after:HTMLElement[];before:HTMLElement[]};
@@ -12,11 +12,12 @@ export function useInstagramFeed(){return useContext(InstagramContext);}
 export function instagramProjectionIdentity(p:InstagramStripExtension){return [p.scope,p.scope==="preview"?p.snapshotId:p.releaseId,p.pageKey,p.locale,p.feed?.revision,p.feed?.verifiedAt].join(":");}
 function disabled(p:InstagramStripExtension):InstagramStripExtension{return {...p,placements:[],resolvedTeamPlacement:null,feed:null,...(p.scope==="preview"?{source:null}:{})};}
 async function limitedJson(response:Response){const reader=response.body?.getReader();if(!reader)throw new Error();try{let size=0,body="";const decoder=new TextDecoder();for(;;){const chunk=await reader.read();if(chunk.done)break;size+=chunk.value.byteLength;if(size>524288)throw new Error();body+=decoder.decode(chunk.value,{stream:true});}return JSON.parse(body+decoder.decode()) as unknown;}finally{await reader.cancel().catch(()=>undefined);reader.releaseLock();}}
-export function InstagramFeedProvider({projection,children,revalidate=true}:{projection:InstagramStripExtension;children:ReactNode;revalidate?:boolean}){
+export function InstagramFeedProvider({projection,children,revalidate=true,initialRecovery=false}:{projection:InstagramStripExtension;children:ReactNode;revalidate?:boolean;initialRecovery?:boolean}){
  const [state,setState]=useState<State>(()=>({projection,expired:false,omitted:new Set(),retries:new Map(),observedAt:Date.now()}));
  const current=useRef(state),visible=useRef(new Set<string>()),alive=useRef(true),pending=useRef<Promise<boolean>|null>(null),request=useRef<AbortController|null>(null);
  const interval=useRef<ReturnType<typeof setTimeout>|null>(null),deadline=useRef<ReturnType<typeof setTimeout>|null>(null),repairs=useRef(new Set<string>()),repairPending=useRef(new Set<string>());
- const focusRecovery=useRef<FocusRecovery|null>(null);
+ const focusRecovery=useRef<FocusRecovery|null>(null),awaitingInitial=useRef(initialRecovery),recoveryAttempts=useRef(0);
+ const recoveryNeeded=useCallback(()=>{const value=current.current;return instagramNeedsRecovery(value.projection,value.expired,value.omitted,Date.now(),awaitingInitial.current);},[]);
  const publish=useCallback((next:State)=>{
   if(!alive.current)return;next={...next,observedAt:Date.now()};
   const active=document.activeElement,region=active instanceof HTMLElement?active.closest<HTMLElement>("[data-instagram-occurrence]"):null;
@@ -45,7 +46,7 @@ export function InstagramFeedProvider({projection,children,revalidate=true}:{pro
   if(until&&Date.parse(until)<=Date.now()&&!value.expired)publish({...value,expired:true});
  },[publish]);
  const refresh=useCallback(async():Promise<boolean>=>{
-  if(!revalidate||!alive.current||!current.current.projection.placements.length)return false;
+  if(!revalidate||!alive.current||!current.current.projection.placements.length&&!awaitingInitial.current)return false;
   if(pending.current)return pending.current;
   const original=current.current.projection,controller=new AbortController();request.current=controller;
   const work=(async()=>{
@@ -53,22 +54,31 @@ export function InstagramFeedProvider({projection,children,revalidate=true}:{pro
     const isPublic=original.scope==="public",id=isPublic?original.releaseId:original.snapshotId,query=new URLSearchParams({pageKey:original.pageKey,locale:original.locale,[isPublic?"releaseId":"snapshotId"]:id});
     const response=await fetch("/api/presentation/instagram"+(isPublic?"":"/preview")+"?"+query,{cache:"no-store",credentials:isPublic?"omit":"same-origin",redirect:"error",headers:{Accept:"application/json"},signal:AbortSignal.any([controller.signal,AbortSignal.timeout(10000)])});
     if(!alive.current||controller.signal.aborted){await response.body?.cancel().catch(()=>undefined);return false;}
-    if(!response.ok){await response.body?.cancel().catch(()=>undefined);if([400,401,403,404,409].includes(response.status))publish({...current.current,projection:disabled(current.current.projection),expired:true});else checkExpiry();return false;}
+    if(!response.ok){await response.body?.cancel().catch(()=>undefined);if([400,401,403,404,409].includes(response.status)){awaitingInitial.current=false;publish({...current.current,projection:disabled(current.current.projection),expired:true});}else checkExpiry();return false;}
     const raw=await limitedJson(response);if(!alive.current||controller.signal.aborted)return false;
-    const next=original.scope==="public"?acceptPublicRefresh(original,validateInstagramEnvelope(raw,{scope:"public",id:original.releaseId,pageKey:original.pageKey,locale:original.locale})):validateInstagramProjection(raw,{scope:"preview",id:original.snapshotId,pageKey:original.pageKey,locale:original.locale});
+    const candidate=original.scope==="public"?validateInstagramEnvelope(raw,{scope:"public",id:original.releaseId,pageKey:original.pageKey,locale:original.locale}):validateInstagramProjection(raw,{scope:"preview",id:original.snapshotId,pageKey:original.pageKey,locale:original.locale});
+    const next=original.scope==="public"&&candidate.scope==="public"?(awaitingInitial.current?acceptInitialPublicRefresh(original,candidate):acceptPublicRefresh(original,candidate)):candidate;
+    const recovering=recoveryNeeded();awaitingInitial.current=false;
+    if(!next){publish({...current.current,projection:disabled(current.current.projection),expired:true});return false;}
     const prior=current.current,sameEpoch=prior.projection.feed?.sourceEpoch===next.feed?.sourceEpoch;
-    if(!sameEpoch)repairs.current.clear();
-    publish({projection:next,expired:Boolean(next.feed?.validUntil&&Date.parse(next.feed.validUntil)<=Date.now()),omitted:sameEpoch?prior.omitted:new Set(),retries:sameEpoch?prior.retries:new Map(),observedAt:Date.now()});
+    const freshImages=recovering&&prior.omitted.size>0&&authorizedItems(next,Date.now()).some(item=>item.image.variants.some(v=>!prior.projection.feed?.items.find(i=>i.id===item.id)?.image.variants.some(old=>old.url===v.url)));
+    const resetImages=!sameEpoch||freshImages;
+    if(resetImages)repairs.current.clear();
+    if(!recovering&&authorizedItems(next,Date.now()).length)recoveryAttempts.current=0;
+    publish({projection:next,expired:Boolean(next.feed?.validUntil&&Date.parse(next.feed.validUntil)<=Date.now()),omitted:resetImages?new Set():prior.omitted,retries:resetImages?new Map():prior.retries,observedAt:Date.now()});
     return true;
    }catch{checkExpiry();return false;}
   })();pending.current=work;
   try{return await work;}finally{if(pending.current===work)pending.current=null;if(request.current===controller)request.current=null;}
- },[publish,checkExpiry,revalidate]);
+ },[publish,checkExpiry,revalidate,recoveryNeeded]);
  const schedule=useCallback(function scheduleTimer(){
   if(interval.current)clearTimeout(interval.current);interval.current=null;
-  if(!revalidate||!visible.current.size||document.hidden||!current.current.projection.placements.length)return;
-  interval.current=setTimeout(async()=>{await refresh();if(alive.current)scheduleTimer();},60000);
- },[refresh,revalidate]);
+  if(!revalidate||!alive.current||document.hidden)return;
+  const recovering=recoveryNeeded(),delays=[500,1500,4000,10000];
+  if(recovering){if(recoveryAttempts.current>=delays.length)return;}
+  else if(!visible.current.size||!current.current.projection.placements.length)return;
+  interval.current=setTimeout(async()=>{if(recovering)recoveryAttempts.current++;await refresh();if(alive.current)scheduleTimer();},recovering?delays[recoveryAttempts.current]:60000);
+ },[refresh,revalidate,recoveryNeeded]);
  const visibility=useCallback((id:string,value:boolean)=>{
   const before=visible.current.size;if(value)visible.current.add(id);else visible.current.delete(id);
   if(!before&&visible.current.size){checkExpiry();void refreshIfExpired();}
@@ -77,11 +87,13 @@ export function InstagramFeedProvider({projection,children,revalidate=true}:{pro
  },[checkExpiry,refresh,schedule]);
  useEffect(()=>{
   alive.current=true;
-  const handle=()=>{checkExpiry();if(!document.hidden&&visible.current.size){void refresh().finally(schedule);}else schedule();};
+  let wasHidden=document.hidden;
+  const handle=(event:Event)=>{if(event.type==="pageshow"&&!(event as PageTransitionEvent).persisted)return;checkExpiry();if(wasHidden&&!document.hidden)recoveryAttempts.current=0;wasHidden=document.hidden;if(!document.hidden&&(visible.current.size||recoveryNeeded())){if(recoveryNeeded())schedule();else void refresh().finally(schedule);}else schedule();};
   document.addEventListener("visibilitychange",handle);window.addEventListener("pageshow",handle);
   schedule();
   return()=>{alive.current=false;request.current?.abort();request.current=null;pending.current=null;if(interval.current)clearTimeout(interval.current);if(deadline.current)clearTimeout(deadline.current);document.removeEventListener("visibilitychange",handle);window.removeEventListener("pageshow",handle);};
- },[checkExpiry,refresh,schedule]);
+ },[checkExpiry,refresh,schedule,recoveryNeeded]);
+ useEffect(()=>{schedule();},[state.projection,state.expired,state.omitted,schedule]);
  useEffect(()=>{
   if(deadline.current)clearTimeout(deadline.current);
   const until=state.projection.feed?.validUntil;if(until&&!state.expired)deadline.current=setTimeout(checkExpiry,Math.max(0,Date.parse(until)-Date.now()));
