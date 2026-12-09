@@ -1,13 +1,12 @@
 import {publicReadCache} from '../api/public-read-cache';
 import {splitArtworkAddresses,attachArtworkAddresses} from '../artworks/addresses';
 import {languageBusinessHeaders} from '../i18n/request-language';
-import {withPublicTeam} from "./team-client";
-import {withPublicInstagram} from "./instagram-client";
+import {loadPresentationWithExtensions} from "./public-extensions";
 import "server-only";
 import {diagnosticId,failureKind,presentationReadLog,type PresentationReadEvent} from "./diagnostics";
 import {loadConfig,stringValue,numberValue} from "../config/env";
 import {PublicApiError,responseLanguagePolicyChanged} from "../api/client";
-import {pageKeys,type PageKey} from "./types";
+import {pageKeys,type PageKey,type PublicPresentation} from "./types";
 import {validatePresentationAddress,validatePublicPresentation} from "./validate-response";
 
 export async function getPublicBasePresentation(pageKey:PageKey,locale:string,expectedReleaseId?:string,renderId?:string,addresses=true,location=true){
@@ -17,7 +16,9 @@ export async function getPublicBasePresentation(pageKey:PageKey,locale:string,ex
   return presentationJson("presentation",query,locale,raw=>validatePublicPresentation(raw,{profileId:stringValue(config,"SITE_PROFILE"),pageKey,locale}),pageKey,renderId,addresses,location);
 }
 
-export async function getPublicPresentation(pageKey:PageKey,locale:string,expectedReleaseId?:string,renderId?:string,addresses=true,location=true,instagram=true){const load=()=>getPublicBasePresentation(pageKey,locale,expectedReleaseId,renderId,addresses,location);const withTeam=async()=>withPublicTeam(await load(),load);const presentation=await withTeam();return instagram?withPublicInstagram(presentation,withTeam,expectedReleaseId):presentation;}
+export async function getPublicPresentation(pageKey:PageKey,locale:string,expectedReleaseId?:string,renderId?:string,addresses=true,location=true,instagram=true,onBase?:(presentation:PublicPresentation)=>void){
+ return loadPresentationWithExtensions(()=>getPublicBasePresentation(pageKey,locale,expectedReleaseId,renderId,addresses,location),{instagram,expectedReleaseId,onBase});
+}
 
 async function presentationJson<T>(operation:'presentation'|'page-address',query:URLSearchParams,locale:string,validate:(raw:unknown)=>T,pageKey?:string,renderId?:string,addresses=true,location=true):Promise<T>{
  const config=loadConfig(),readId=crypto.randomUUID(),timeoutMs=numberValue(config,"PUBLIC_PAGE_REQUEST_TIMEOUT_MS"),started=performance.now();
