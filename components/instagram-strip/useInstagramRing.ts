@@ -1,6 +1,7 @@
 "use client";
 import {useCallback,useEffect,useLayoutEffect,useRef,useState,type RefObject} from "react";
 import {useEditorialPageVisible,useEditorialReducedMotion} from "../../lib/editorial/preferences";
+import {warmInstagramImage} from "./image-warming";
 import {focusPhase,makeRing,ringPhase,ringPosition,ringSpeed,type RingGeometry} from "./ring";
 
 type Options={list:RefObject<HTMLUListElement|null>;region:RefObject<HTMLElement|null>;ids:readonly string[];visible:boolean;hold:boolean;manual?:boolean;onMissing:(id:string)=>void};
@@ -82,7 +83,7 @@ export function useInstagramRing({list,region,ids,visible,hold,manual=false,onMi
    for(let i=0;i<items.current.length;i++){
     const li=items.current[i]!,id=li.dataset.instagramItem!,p=ringPosition(ring,i,proposed);
     if(p.x+ring.width<=-ring.pitch||p.x>=ring.viewport+ring.pitch*2)continue;
-    const img=li.querySelector("img");if(img&&img.loading!=="eager")img.loading="eager";
+    const img=li.querySelector("img");if(img&&img.dataset.instagramWarm!=="true")warmInstagramImage(img);
     if(p.x+ring.width<=0||p.x>=ring.viewport)continue;
     if(img?.dataset.instagramImageReady==="true"){missing.current.delete(id);continue;}
     decoded=false;const since=missing.current.get(id);if(since===undefined)missing.current.set(id,now);else if(now-since>2200){missing.current.delete(id);onMissing(id);}

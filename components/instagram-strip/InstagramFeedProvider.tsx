@@ -88,7 +88,7 @@ export function InstagramFeedProvider({projection,children,revalidate=true,initi
   if(interval.current)clearTimeout(interval.current);interval.current=null;
   if(!revalidate||!alive.current||document.hidden)return;
   const recovering=recoveryNeeded(),delays=[500,1500,4000,10000];
-  if(recovering){if(recoveryAttempts.current>=(boundedInitial&&awaitingInitial.current?1:delays.length))return;}
+  if(recovering){if(recoveryAttempts.current>=(boundedInitial&&awaitingInitial.current?2:delays.length))return;}
   else if(!visible.current.size||!current.current.projection.placements.length)return;
   interval.current=setTimeout(async()=>{if(recovering)recoveryAttempts.current++;await refresh();if(alive.current)scheduleTimer();},recovering?delays[recoveryAttempts.current]:60000);
  },[refresh,revalidate,recoveryNeeded,boundedInitial]);

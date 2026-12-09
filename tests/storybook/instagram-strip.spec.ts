@@ -102,3 +102,18 @@ test("does not add a previously unknown strip from an incompatible release",asyn
  await page.goto("/iframe.html?id=sections-instagramstrip--initial-read-recovery&viewMode=story&globals=locale:fr");
  await expect(page.getByText("Contenu de la page",{exact:true})).toBeVisible();await expect.poll(()=>calls).toBe(1);await page.waitForTimeout(2000);await expect(page.locator("[data-instagram-strip]")).toHaveCount(0);expect(calls).toBe(1);
 });
+
+for(const width of [390,1440])test("defers the offscreen Instagram window and progressively warms only the approaching tiles at "+width,async({page})=>{
+ await page.setViewportSize({width,height:844});
+ await page.goto("/iframe.html?id=sections-instagramstrip--deferred-below-fold&viewMode=story&globals=locale:fr;width:"+width);
+ const strip=page.locator("[data-instagram-strip]"),track=strip.locator("[data-instagram-track]");
+ await expect(track.locator("img")).toHaveCount(15);
+ await expect(track.locator("img[src]")).toHaveCount(0);
+ await page.waitForTimeout(500);await expect(track.locator("img[src]")).toHaveCount(0);
+ await track.scrollIntoViewIfNeeded();
+ await expect(track).toHaveAttribute("data-instagram-ring","true");
+ await expect(strip.locator("[data-instagram-entrance]")).toHaveAttribute("data-instagram-entrance","complete");
+ const initial=await track.locator("img[src]").count();expect(initial).toBeGreaterThan(0);expect(initial).toBeLessThan(15);
+ await expect.poll(()=>track.locator("img[data-instagram-image-ready=true]").count()).toBeGreaterThanOrEqual(Math.min(initial,2));
+ await expect(track.locator("a")).toHaveCount(15);
+});

@@ -2,7 +2,6 @@
 import {useCallback,useEffect,useRef,useState} from "react";
 import type {PresentationAsset} from "../lib/presentation/types";
 import {presentationAssetPath} from "../lib/presentation/types";
-import {readHeroWebp,singlePassWebp} from "../lib/media/single-pass-webp";
 import {useMediaDisplayContext} from "../lib/media/MediaDisplayProvider";
 import {currentMediaPath} from "../lib/media/progressive-video/authorization";
 import {AnimatedAssetImage} from "./AnimatedAssetImage";
@@ -19,15 +18,15 @@ function SinglePassOverlay({asset,scope,className}:{asset:PresentationAsset;scop
  const started=useRef(false),timer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
  useEffect(()=>{
   const abort=new AbortController();let objectUrl:string|undefined;
-  void fetch(original,{signal:abort.signal,credentials:"same-origin"}).then(readHeroWebp).then(bytes=>{
+  if(staticPath&&matchMedia("(prefers-reduced-motion: reduce)").matches){queueMicrotask(()=>{if(!abort.signal.aborted)setMedia({url:staticPath,durationMs:null});});return()=>abort.abort();}
+  void Promise.all([fetch(original,{signal:abort.signal,credentials:"same-origin"}),import("../lib/media/single-pass-webp")]).then(async ([response,module])=>({bytes:await module.readHeroWebp(response),singlePassWebp:module.singlePassWebp})).then(({bytes,singlePassWebp})=>{
    if(abort.signal.aborted)return;
    const animation=singlePassWebp(bytes);
-   if(!animation){setMedia({url:original,durationMs:null});return;}
-   objectUrl=URL.createObjectURL(new Blob([animation.bytes],{type:"image/webp"}));
-   setMedia({url:objectUrl,durationMs:animation.durationMs});
+   objectUrl=URL.createObjectURL(new Blob([animation?.bytes??new Uint8Array(bytes)],{type:"image/webp"}));
+   setMedia({url:objectUrl,durationMs:animation?.durationMs??null});
   }).catch(()=>{if(!abort.signal.aborted)setFinished(true);});
   return()=>{abort.abort();if(objectUrl)URL.revokeObjectURL(objectUrl);};
- },[original]);
+ },[original,staticPath]);
  useEffect(()=>()=>clearTimeout(timer.current),[]);
  useEffect(()=>{if(finished&&media?.url.startsWith("blob:"))URL.revokeObjectURL(media.url);},[finished,media]);
  const loaded=useCallback(()=>{
