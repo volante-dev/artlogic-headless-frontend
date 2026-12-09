@@ -56,9 +56,15 @@ test("anticipates one page, appends in order without moving existing cards, then
  expect(await page.getByTestId("artwork-card").evaluateAll(nodes=>new Set(nodes.map(node=>node.querySelector("a")!.href)).size)).toBe(54);
 });
 test("keeps displayed works on failure, retries explicitly and refuses a changed catalogue",async({page})=>{
- let calls=0;await page.route("**/api/artwork-catalog?*",async route=>{calls++;if(calls===1)await route.fulfill({status:503,json:{error:{code:"service_unavailable"}}});else await route.fulfill(catalogReply({...infiniteCatalogPage(2),catalogRevision:2}));});
- await page.goto(url);await expect(page.getByTestId("artwork-card")).toHaveCount(18);await expect(page.locator("[data-catalog-continuation]")).toBeAttached();await page.evaluate(()=>scrollTo(0,document.body.scrollHeight));await expect(page.locator("[data-catalog-continuation] a")).toHaveText(/Réessayer/);await expect(page.getByTestId("artwork-card")).toHaveCount(18);expect(calls).toBe(1);
- await page.locator("[data-catalog-continuation] a").click();await expect(page.locator("[data-catalog-continuation] a")).toHaveText(/première page/);await expect(page.getByTestId("artwork-card")).toHaveCount(18);expect(calls).toBe(2);
+ let calls=0;await page.route("**/api/artwork-catalog?*",async route=>{calls++;if(calls<=2)await route.fulfill({status:503,json:{error:{code:"service_unavailable"}}});else await route.fulfill(catalogReply({...infiniteCatalogPage(2),catalogRevision:2}));});
+ await page.goto(url);await expect(page.getByTestId("artwork-card")).toHaveCount(18);await expect(page.locator("[data-catalog-continuation]")).toBeAttached();await page.evaluate(()=>scrollTo(0,document.body.scrollHeight));await expect(page.locator("[data-catalog-continuation] a")).toHaveText(/Réessayer/);await expect(page.getByTestId("artwork-card")).toHaveCount(18);expect(calls).toBe(2);
+ await page.locator("[data-catalog-continuation] a").click();await expect(page.locator("[data-catalog-continuation] a")).toHaveText(/première page/);await expect(page.getByTestId("artwork-card")).toHaveCount(18);expect(calls).toBe(3);
+});
+test("recovers automatically from a transient service error without dropping or duplicating works",async({page})=>{
+ const calls:string[]=[];await page.route("**/api/artwork-catalog?*",async route=>{calls.push(route.request().url());if(calls.length===1)await route.fulfill({status:503,json:{error:{code:"service_unavailable"}}});else await route.fulfill(catalogReply(infiniteCatalogPage(2)));});
+ await page.goto(url);await expect(page.getByTestId("artwork-card")).toHaveCount(18);await page.evaluate(()=>scrollTo(0,document.body.scrollHeight));
+ await expect(page.getByTestId("artwork-card")).toHaveCount(36);expect(calls).toHaveLength(2);expect(calls[0]).toBe(calls[1]);
+ expect(await page.getByTestId("artwork-card").evaluateAll(nodes=>new Set(nodes.map(n=>n.querySelector("a")!.href)).size)).toBe(36);
 });
 test("restarts after a query change and honours reduced motion",async({page})=>{
  await page.emulateMedia({reducedMotion:"reduce"});const queries:string[]=[];

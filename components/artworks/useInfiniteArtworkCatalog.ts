@@ -1,5 +1,6 @@
 "use client";
 import {useCallback,useEffect,useRef,useState,useMemo,useSyncExternalStore,type RefObject} from "react";
+import {fetchCatalogContinuation} from "@/lib/artworks/catalog-continuation";
 import {catalogQueryString} from "@/lib/artworks/catalog-query";
 import {parseAddressedCatalog} from "@/lib/artworks/addresses";
 import type {GalleryCatalog} from "@/lib/artworks/types";
@@ -16,7 +17,7 @@ export function useInfiniteArtworkCatalog(initial:GalleryCatalog|null,locale:str
   const controller=new AbortController();request.current=controller;setLoading(true);setError(null);
   try{
    const query=catalogQueryString({q:initial?.query||undefined,types:initial?.typeFilters?.selectedIds,page:last.page+1,pageSize:last.pageSize,catalogRevision:last.catalogRevision});
-   const response=await fetch("/api/artwork-catalog"+query+"&locale="+encodeURIComponent(locale),{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(45000)]),headers:{Accept:"application/json","X-Artwork-Card-Focus":"1","X-Artwork-Address-Contract":"1"}});
+   const response=await fetchCatalogContinuation("/api/artwork-catalog"+query+"&locale="+encodeURIComponent(locale),{headers:{Accept:"application/json","X-Artwork-Card-Focus":"1","X-Artwork-Address-Contract":"1"}},AbortSignal.any([controller.signal,AbortSignal.timeout(45000)]));
    if(!response.ok){if(response.status===429){const delay=Number(response.headers.get("retry-after"));setRetryAt(Date.now()+(Number.isFinite(delay)&&delay>0?Math.min(delay,3600):60)*1000);}throw new Error(response.status===409?"catalog_changed":response.status===429?"rate_limited":"service_unavailable");}
    const contract=response.headers.get("x-artwork-address-contract");if(contract!=="1"&&contract!=="0")throw new Error("service_unavailable");const page=parseAddressedCatalog(await response.json(),true,contract==="1");
    const ids=new Set(pages.flatMap(page=>page.items.map(item=>item.id)));
@@ -37,7 +38,8 @@ export function useInfiniteArtworkCatalog(initial:GalleryCatalog|null,locale:str
   const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting))void load();},{rootMargin:"1600px 0px"});observer.observe(node);
   const resume=()=>{observer.unobserve(node);observer.observe(node);};
   const background=node.closest("[data-artwork-background]"),mutation=new MutationObserver(resume);if(background)mutation.observe(background,{attributes:true,attributeFilter:["inert"]});
-  return()=>{observer.disconnect();mutation.disconnect();};
+  const visibility=()=>{if(!document.hidden)resume();};document.addEventListener("visibilitychange",visibility);
+  return()=>{observer.disconnect();mutation.disconnect();document.removeEventListener("visibilitychange",visibility);};
  },[active,hasMore,error,load,sentinelRef]);
  const items=useMemo(()=>pages.flatMap(page=>page.items),[pages]);
  return {active,items,eagerFrom:pages.length>1?pages.slice(0,-1).reduce((n,p)=>n+p.items.length,0):0,hasMore,loading,error,retryAt,load,nextPage:last?last.page+1:1};
