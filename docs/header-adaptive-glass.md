@@ -6,7 +6,7 @@ Le contrôleur expose l'apparence effective après stabilisation de l'ouverture 
 
 ## Composition
 
-Quatre feuilles décoratives hors flux, non interactives, à rayon fixe (3, 8, 16 et 24 px), et un voile thématique indépendant. Les masques verticaux se recouvrent pour restaurer graduellement les détails du contenu. La retombée est limitée à 96 px. Aucun filtre, masque ou opacité de groupe sur le header, le frame ou les ancêtres du volet fixe. Pas d'ajout d'écouteur de scroll, de requête ou de ressource. Les couches ne sont peintes que dans les états flottants ordinaires ; elles sont retirées au parcage, à la priorité d'une surface et pendant le menu.
+Quatre feuilles décoratives hors flux, non interactives, à rayon fixe (3, 8, 16 et 24 px), et un voile thématique indépendant. Les masques verticaux se recouvrent pour restaurer graduellement les détails du contenu. La retombée est limitée à 96 px. Aucun filtre, masque ou opacité de groupe sur le header, le frame ou les ancêtres du volet fixe. Pas d'ajout d'écouteur de scroll, de requête ou de ressource. Les couches ne sont peintes que dans les états flottants ordinaires ; elles sont retirées au parcage et à la priorité d'une surface externe. Le menu ordinaire ouvert depuis un header flottant conserve les feuilles du header pendant toute son animation, afin de ne pas substituer un fond opaque au verre. Le menu immersif naturel ne change pas.
 
 Le fond naturel ordinaire conserve une bordure structurelle transparente et le fond du thème. Le menu ordinaire utilise la palette du thème, le menu immersif conserve l'inverse. Le fallback sans filtre/masque, en transparence réduite ou couleurs forcées, est lisible sans modification des actions.
 

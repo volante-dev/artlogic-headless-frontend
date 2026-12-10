@@ -89,8 +89,8 @@
 .glassLayer,.glassTint { position:absolute; inset:0; pointer-events:none; }
 .glassLayer { display:none; }
 .glassTint { background:linear-gradient(to bottom,var(--site-color-background) 0%,var(--site-color-background) var(--glass-edge),transparent 100%); }
-.header[data-header-scroll-fixed="true"]:is([data-header-scroll-state="entering"],[data-header-scroll-state="floating"],[data-header-scroll-state="leaving"]):not([data-header-scroll-priority="surface"]):not([data-header-menu-appearance]) { background-color:transparent; }
-.header[data-header-scroll-fixed="true"]:is([data-header-scroll-state="entering"],[data-header-scroll-state="floating"],[data-header-scroll-state="leaving"]):not([data-header-scroll-priority="surface"]):not([data-header-menu-appearance]) .glass { display:block; }
+.header[data-header-scroll-fixed="true"]:is([data-header-scroll-state="entering"],[data-header-scroll-state="floating"],[data-header-scroll-state="leaving"]):not([data-header-scroll-priority="surface"]):not([data-header-menu-appearance="immersive"]) { background-color:transparent; }
+.header[data-header-scroll-fixed="true"]:is([data-header-scroll-state="entering"],[data-header-scroll-state="floating"],[data-header-scroll-state="leaving"]):not([data-header-scroll-priority="surface"]):not([data-header-menu-appearance="immersive"]) .glass { display:block; }
 .header[data-header-scroll-state="leaving"] :is(.glassLayer,.glassTint) { animation:glass-depart 260ms cubic-bezier(.23,1,.32,1) both; }
 @keyframes glass-depart { from { opacity:1; } to { opacity:0; } }
 
@@ -131,7 +131,9 @@
 
 .header:is([data-header-menu-appearance="standard"],[data-header-appearance="standard"]:not([data-header-menu-appearance="immersive"])) .languages a { min-width:44px;justify-content:center; }
 
-/* Compact menu appearance is frozen from opening to the end of closing. */
+/* Compact menu appearance is frozen from opening to the end of closing.
+   The more specific floating-glass rules above retain the translucent header
+   while the ordinary menu panel animates below it. */
 .header[data-header-menu-appearance="standard"] {
   --header-menu-edge-color:var(--site-color-text);
   color:var(--site-color-text);background-color:var(--site-color-background);

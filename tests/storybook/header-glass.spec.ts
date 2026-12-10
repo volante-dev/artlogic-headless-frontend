@@ -64,3 +64,22 @@ test("latch overrides route appearance and logo while a compact menu is open",as
  await toggle.click();await expect(h).toHaveAttribute("data-header-menu-appearance","standard");
  await expect(h.locator('[data-logo-tone="dark"]')).toHaveCSS("opacity","1");
 });
+for(const story of ["scroll-reveal","scroll-reveal-immersive"])test("floating header retains its glass during the full compact menu cycle "+story,async({page})=>{
+ await visit(page,390,story);await float(page);
+ const h=page.locator("header"),toggle=h.locator("button[aria-controls=site-navigation]"),layer=h.locator("[data-header-glass-layer]").first();
+ await expect(h).toHaveCSS("background-color","rgba(0, 0, 0, 0)");
+ await expect(layer).toBeVisible();
+ const mask=await layer.evaluate(n=>getComputedStyle(n).maskImage);
+ await toggle.click();await expect(h).toHaveAttribute("data-header-menu-appearance","standard");
+ await expect(h).toHaveAttribute("data-menu-motion","open");
+ await expect(h).toHaveCSS("background-color","rgba(0, 0, 0, 0)");
+ await expect(layer).toBeVisible();await expect(layer).toHaveCSS("mask-image",mask);
+ await toggle.click();await expect(h).toHaveAttribute("data-menu-state","closing");
+ await expect(h).toHaveCSS("background-color","rgba(0, 0, 0, 0)");
+ await expect(layer).toBeVisible();
+ await toggle.click();await expect(h).toHaveAttribute("data-menu-motion","open");
+ await expect(layer).toBeVisible();
+ await page.keyboard.press("Escape");await expect(h).toHaveAttribute("data-menu-state","closed");
+ await expect(h).toHaveCSS("background-color","rgba(0, 0, 0, 0)");
+ await expect(layer).toBeVisible();
+});

@@ -35,7 +35,8 @@ test("home returns from deep ordinary glass to its original immersive menu",asyn
  await expect(h).toHaveAttribute("data-header-appearance","standard");
  await expect(h.locator("[data-header-glass-layer]").first()).toBeVisible();
  await toggle.click();await expect(h).toHaveAttribute("data-header-menu-appearance","standard");
- await expect(h.locator("[data-header-glass-layer]").first()).toBeHidden();
+ await expect(h.locator("[data-header-glass-layer]").first()).toBeVisible();
+ await expect(h).toHaveCSS("background-color","rgba(0, 0, 0, 0)");
  await page.keyboard.press("Escape");await expect(h).toHaveAttribute("data-menu-state","closed");
  await page.locator("main").evaluate(n=>{(n as HTMLElement).focus({preventScroll:true});});await page.evaluate(()=>scrollTo(0,0));
  await expect(h).toHaveAttribute("data-header-scroll-state","natural");await expect(h).toHaveAttribute("data-header-appearance","immersive");
