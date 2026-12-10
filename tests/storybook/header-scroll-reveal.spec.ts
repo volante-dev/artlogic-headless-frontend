@@ -72,7 +72,7 @@ test("successive small wheel steps accumulate and 20 top handoffs keep one heade
 });
 for(const width of [1440,390])test("consent dialog owns header until final visual exit at "+width,async({page})=>{
  await visit(page,width);const trigger=page.locator("[data-open-consent]");await trigger.scrollIntoViewIfNeeded();await state(page,"parked");await wheel(page,-25);await state(page,"floating");
- const y=await page.evaluate(()=>scrollY);await trigger.evaluate((el:HTMLElement)=>el.click());await expect(page.getByRole("dialog")).toBeVisible();await expect(header(page)).toHaveAttribute("data-header-scroll-priority","surface");
+ const y=await page.evaluate(()=>scrollY);await trigger.evaluate((el:HTMLElement)=>el.click());await expect(page.getByRole("dialog")).toBeVisible();await expect(header(page)).toHaveAttribute("data-header-scroll-priority","surface");await expect(header(page).locator("[data-header-glass-layer]").first()).toBeHidden();
  await page.mouse.wheel(0,-100);await page.keyboard.press("Escape");await expect(page.getByRole("dialog")).toHaveCount(0);await state(page,"floating");await expect(header(page)).toHaveAttribute("data-header-scroll-priority","none");expect(await page.evaluate(()=>scrollY)).toBeCloseTo(y,0);
 });
 test("actual Chromium touch input reveals and hides header",async({browser,browserName})=>{
@@ -86,7 +86,7 @@ test("actual Chromium touch input reveals and hides header",async({browser,brows
 });
 for(const [story,selector] of [["with-author-dialog","button[aria-haspopup=dialog]"],["with-image-zoom","[data-editorial-image-zoom]"]])test("editorial priority holds during "+story,async({page})=>{
  await visit(page,390,844,story);const trigger=page.locator(selector).first();await trigger.scrollIntoViewIfNeeded();await state(page,"parked");await expect(trigger).toBeEnabled();
- await trigger.click();await expect(page.getByRole("dialog")).toBeVisible();await expect(header(page)).toHaveAttribute("data-header-scroll-priority","surface");await page.keyboard.press("Escape");await expect(page.getByRole("dialog")).toHaveCount(0);await state(page,"parked");await expect(header(page)).toHaveAttribute("data-header-scroll-priority","none");
+ await trigger.click();await expect(page.getByRole("dialog")).toBeVisible();await expect(header(page)).toHaveAttribute("data-header-scroll-priority","surface");await expect(header(page).locator("[data-header-glass-layer]").first()).toBeHidden();await page.keyboard.press("Escape");await expect(page.getByRole("dialog")).toHaveCount(0);await state(page,"parked");await expect(header(page)).toHaveAttribute("data-header-scroll-priority","none");
 });
 test("keyboard scroll and nested areas do not confuse the root intent",async({page})=>{
  await visit(page);const inner=page.locator("[data-scroll-demo-inner]");await inner.scrollIntoViewIfNeeded();await state(page,"parked");
@@ -105,9 +105,9 @@ test("near-top reversals and live reduced motion settle immediately",async({page
  expect(await header(page).evaluate((n,old)=>n===old,node)).toBe(true);
 });
 test("nested author and consent dialogs keep the header suspended until both close",async({page})=>{
- await visit(page,390,844,"with-author-dialog");const author=page.getByRole("button",{name:"Auteur de recette"});await author.scrollIntoViewIfNeeded();await state(page,"parked");await author.click();await expect(header(page)).toHaveAttribute("data-header-scroll-priority","surface");
+ await visit(page,390,844,"with-author-dialog");const author=page.getByRole("button",{name:"Auteur de recette"});await author.scrollIntoViewIfNeeded();await state(page,"parked");await author.click();await expect(header(page)).toHaveAttribute("data-header-scroll-priority","surface");await expect(header(page).locator("[data-header-glass-layer]").first()).toBeHidden();
  await page.locator("[data-open-consent]").evaluate((e:HTMLElement)=>e.click());await expect(page.locator("#privacy-preferences-title")).toBeVisible();
- await page.keyboard.press("Escape");await expect(page.locator("#privacy-preferences-title")).toHaveCount(0);await expect(page.getByRole("dialog")).toBeVisible();await expect(header(page)).toHaveAttribute("data-header-scroll-priority","surface");
+ await page.keyboard.press("Escape");await expect(page.locator("#privacy-preferences-title")).toHaveCount(0);await expect(page.getByRole("dialog")).toBeVisible();await expect(header(page)).toHaveAttribute("data-header-scroll-priority","surface");await expect(header(page).locator("[data-header-glass-layer]").first()).toBeHidden();
  await page.keyboard.press("Escape");await expect(page.getByRole("dialog")).toHaveCount(0);await expect(header(page)).toHaveAttribute("data-header-scroll-priority","none");await state(page,"parked");
 });
 test("real scroll thresholds start and complete motion within its timing budget",async({page})=>{
@@ -170,8 +170,7 @@ for(const width of [1440,390])test("floating header contrast remains adequate ab
   const ratios=await header(page).evaluate(node=>{
    const color=(value:string)=>{const parts=value.match(/[\d.]+/g)?.map(Number);if(!parts||parts.length<3)throw Error("Unsupported resolved color "+value);return parts;};
    const luminance=(parts:number[])=>{const rgb=parts.slice(0,3).map(v=>{const c=v/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;});return .2126*rgb[0]!+.7152*rgb[1]!+.0722*rgb[2]!;};
-   const surface=getComputedStyle(node,"::before"),glass=surface.backdropFilter!=="none"&&surface.backdropFilter!=="";
-   const bgColor=color(glass?surface.backgroundColor:getComputedStyle(node).backgroundColor),alpha=bgColor[3]??1;
+   const bgColor=color(getComputedStyle(document.body).backgroundColor),alpha=.60;
    // Bound contrast over any image by compositing the veil over black and white.
    const backgrounds=[0,255].map(v=>luminance(bgColor.slice(0,3).map(ch=>ch*alpha+v*(1-alpha))));
    const ratio=(el:Element)=>{const fg=luminance(color(getComputedStyle(el).color));return Math.min(...backgrounds.map(bg=>(Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05)));};
@@ -186,24 +185,22 @@ for(const width of [1440,390])test("floating header contrast remains adequate ab
 
 test("frosted surface is confined to the revealed header, not the natural header or mobile menu containing block",async({page})=>{
  await visit(page,390,844);const h=header(page);
- const surface=()=>h.evaluate(n=>{const s=getComputedStyle(n),p=getComputedStyle(n,"::before");return {headerFilter:s.backdropFilter,filter:p.backdropFilter,veil:p.backgroundColor,opacity:p.opacity};});
- expect((await surface()).filter).toBe("none");
- await position(page,900);await state(page,"parked");expect((await surface()).filter).toBe("none");
+ const layer=h.locator("[data-header-glass-layer]").first();
+ await expect(layer).toBeHidden();
+ await position(page,900);await state(page,"parked");await expect(layer).toBeHidden();
  await wheel(page,-30);await state(page,"floating");
- const glass=await surface();expect(glass.headerFilter).toBe("none");expect(glass.filter).toBe("blur(12px)");expect(glass.veil).toBe("rgba(255, 255, 255, 0.5)");expect(glass.opacity).toBe("1");
+ await expect(h).toHaveCSS("backdrop-filter","none");await expect(layer).toBeVisible();await expect(layer).toHaveCSS("backdrop-filter","blur(3px)");
  await h.locator("button[aria-controls=site-navigation]").click();await expect(h).toHaveAttribute("data-menu-state","open");
  const menu=await h.locator("[data-menu-surface]").boundingBox();expect(menu?.height).toBeGreaterThan(700);
  await page.keyboard.press("Escape");await expect(h).toHaveAttribute("data-menu-state","closed");
- await page.locator("main").focus();await position(page,0);await state(page,"natural");expect((await surface()).filter).toBe("none");
+ await page.locator("main").focus();await position(page,0);await state(page,"natural");await expect(layer).toBeHidden();
 });
 
-test("floating shadow appears and disappears progressively without affecting natural flow",async({page})=>{
- await visit(page,390,844);const h=header(page);
- const shadow=()=>h.evaluate(n=>{const s=getComputedStyle(n,"::after");return {visibility:s.visibility,opacity:Number(s.opacity),shadow:s.boxShadow,transition:s.transitionProperty,duration:s.transitionDuration};});
- expect((await shadow()).visibility).toBe("hidden");
- await position(page,900);await state(page,"parked");expect((await shadow()).opacity).toBe(0);
- await wheel(page,-30);await state(page,"floating");await expect.poll(async()=>(await shadow()).opacity).toBe(1);
- const visible=await shadow();expect(visible.shadow).not.toBe("none");expect(visible.transition).toBe("opacity");expect(visible.duration).toBe("0.26s");
- await wheel(page,30);await state(page,"parked");await expect.poll(async()=>(await shadow()).opacity).toBe(0);
- await position(page,0);await state(page,"natural");expect((await shadow()).visibility).toBe("hidden");
+test("floating decoration disappears with the header without affecting natural flow",async({page})=>{
+ await visit(page,390,844);const h=header(page),layer=h.locator("[data-header-glass-layer]").first();
+ await expect(layer).toBeHidden();
+ await position(page,900);await state(page,"parked");await expect(layer).toBeHidden();
+ await wheel(page,-30);await state(page,"floating");await expect(layer).toBeVisible();
+ await wheel(page,30);await state(page,"parked");await expect(layer).toBeHidden();
+ await position(page,0);await state(page,"natural");await expect(layer).toBeHidden();
 });

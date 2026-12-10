@@ -29,10 +29,13 @@ export async function verifyArtworkOrigin(page:Page,header:Locator,y:number,floa
  await expect(header).toHaveAttribute("data-header-scroll-priority","none");
  await expect.poll(()=>page.evaluate(y=>Math.abs(scrollY-y),y),{timeout:15000}).toBeLessThanOrEqual(1);
  await expect(header).toHaveAttribute("data-header-scroll-state",floating?"floating":"parked");
+ const layers=header.locator("[data-header-glass-layer]");await expect(layers).toHaveCount(4);
+ if(floating)await expect(layers.first()).toBeVisible();else await expect(layers.first()).toBeHidden();
  const href=await page.evaluate(()=>Reflect.get(window,"header044ArtworkOrigin")?.href);
  expect(href).toBeTruthy();await expect.poll(()=>page.evaluate(()=>document.activeElement?.closest("a[href]")?.getAttribute("href"))).toBe(href);
 }
 export async function verifyModalKeepsRoot(page:Page,header:Locator){
+ await expect(header.locator("[data-header-glass-layer]").first()).toBeHidden();
  const dialog=page.getByRole("dialog").filter({visible:true});await expect(dialog).toHaveCount(1);
  const origin=await page.evaluate(()=>scrollY),rect=await dialog.boundingBox();expect(rect).not.toBeNull();
  await page.mouse.move(rect!.x+rect!.width*.55,rect!.y+rect!.height*.55);await page.mouse.wheel(0,200);

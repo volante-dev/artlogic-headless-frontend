@@ -2,10 +2,11 @@
 import {useLayoutEffect,useRef,type RefObject} from "react";
 import {alignmentTolerance,atOrigin,boundedViewportTop,resumedTarget,clampScroll,destinationTarget,easedProgress,geometry,initialScrollIntent,naturalReservation,naturalVisible,placementTarget,recoveredTarget,sampleIntent,targetTop,transitionDuration,type HeaderMode,type IntentSource,type OriginGeometry,type OriginSnapshot,type ScrollPolicy,type StableMode} from "../../lib/header/scroll-reveal-state";
 import {headerScrollSnapshot,subscribeHeaderScroll} from "../../lib/header/scroll-intent";
+import {effectiveHeaderAppearance,type HeaderAppearance} from "../../lib/header/glass-presentation";
 type Ref<T extends HTMLElement>=RefObject<T|null>;
 type PriorityStore={subscribe:(fn:()=>void)=>()=>void;headerPrioritySnapshot?:()=>number;headerPriorityOrigin?:()=>number|undefined};
 type Options={immersive:boolean;menuPhase:"closed"|"open"|"closing";identity:string;busy:boolean;store?:PriorityStore};
-type Controller={sync:(options:Options)=>void;settleForMenu:()=>void;dispose:()=>void};
+type Controller={sync:(options:Options)=>void;settleForMenu:()=>HeaderAppearance;dispose:()=>void};
 type Motion={from:number;started:number;target:StableMode};
 const properties=["--header-reveal-top","--header-reveal-left","--header-reveal-width","--header-reveal-anchor-offset","--site-menu-header-height"];
 const px=(value:number)=>value+"px";
@@ -64,7 +65,7 @@ function createController(header:HTMLElement,origin:HTMLElement,frame:HTMLElemen
  }
  function setMode(next:HeaderMode,g:OriginGeometry,visualTop:number){
   mode=next;attr(header,"data-header-scroll-state",next);
-  attr(header,"data-header-appearance",next==="natural"&&options.immersive?"immersive":"standard");
+  attr(header,"data-header-appearance",effectiveHeaderAppearance(options.immersive,next));
   if(next==="natural"){
    origin.removeAttribute("data-header-scroll-reserved");origin.removeAttribute("data-header-scroll-scrim");
    header.removeAttribute("data-header-scroll-fixed");header.style.removeProperty("transform");
@@ -186,13 +187,14 @@ function createController(header:HTMLElement,origin:HTMLElement,frame:HTMLElemen
  }
  function visibility(){if(document.hidden)suspend();else resume();}
  function settleForMenu(){
-  if(disposed||isExternal())return;
-  const g=measure();if(!g)return;
+  if(disposed||isExternal())return effectiveHeaderAppearance(options.immersive,mode);
+  const g=measure();if(!g)return effectiveHeaderAppearance(options.immersive,mode);
   settle(mode==="natural"&&g.originTop>=g.viewportTop-alignmentTolerance?"natural":"floating",g);rebase();
+  return effectiveHeaderAppearance(options.immersive,mode);
  }
  function sync(next:Options){
   const changed=next.identity!==options.identity,appearance=next.immersive!==options.immersive,menu=next.menuPhase!==options.menuPhase,storeChanged=next.store!==options.store;
-  options=next;if(storeChanged){stopStore?.();stopStore=options.store?.subscribe(priorityChanged);}
+  options=next;attr(header,"data-header-appearance",effectiveHeaderAppearance(options.immersive,mode));if(storeChanged){stopStore?.();stopStore=options.store?.subscribe(priorityChanged);}
   if(changed||appearance)requestReset("reset-destination");
   if(menu&&next.menuPhase==="closed")rebase();
   if(next.menuPhase!=="closed")settleForMenu();
@@ -264,5 +266,5 @@ export function useHeaderScrollReveal(header:Ref<HTMLElement>,origin:Ref<HTMLDiv
   const value=createController(header.current,origin.current,frame.current,latest.current);controller.current=value;
   return()=>{value.dispose();controller.current=null;};
  },[header,origin,frame]);
- return {settleForMenu:()=>controller.current?.settleForMenu()};
+ return {settleForMenu:()=>controller.current?.settleForMenu()??effectiveHeaderAppearance(options.immersive)};
 }

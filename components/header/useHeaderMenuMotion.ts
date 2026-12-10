@@ -17,7 +17,7 @@ export function useHeaderMenuMotion(header:RefObject<HTMLElement|null>,compact:b
   let lastSize='',frame=0,recover=false;
   const geometry=()=>{
    const bounds=surface.getBoundingClientRect(),source=icon.getBoundingClientRect(),top=root.getBoundingClientRect().bottom-bounds.top;
-   return {bounds,source,top,key:[bounds.left,bounds.top,bounds.width,bounds.height,source.left,source.top,source.width,source.height,top].join(':')};
+   return {bounds,source,top,key:[bounds.left,bounds.top,bounds.width,bounds.height,source.left,source.top,source.width,source.height,top,getComputedStyle(root).getPropertyValue("--header-menu-edge-color")].join(':')};
   };
   const build=safe!(()=>{
    const {bounds,source,top,key}=geometry();
@@ -40,7 +40,7 @@ export function useHeaderMenuMotion(header:RefObject<HTMLElement|null>,compact:b
    t.addLabel('join',0).to(motion,{join:1,duration:.16,ease:'power2.inOut'},'join')
     .addLabel('extend').to(motion,{x:left,y:top,width:bounds.width-left-right,fill:1,duration:.4,ease:'power3.inOut'},'extend')
     .to(scrim,{opacity:1,duration:.4,ease:'power2.inOut'},'extend')
-    .to(edges,{color:getComputedStyle(root).getPropertyValue('--site-color-inverseText').trim(),opacity:.35,duration:.4},'extend')
+    .to(edges,{color:getComputedStyle(root).getPropertyValue('--header-menu-edge-color').trim(),opacity:.35,duration:.4},'extend')
     .to(lines,{opacity:1,rotation:(i:number)=>i===0?45:-45,y:0,duration:.24,ease:'power2.inOut'},'extend+=.16')
     .addLabel('descend').to(motion,{height:Math.max(8,bounds.height-bottom-top),duration:.6,ease:'power3.inOut'},'descend')
     .addLabel('reveal').to(content,{opacity:1,y:0,duration:.28,stagger:.025,ease:'power2.out'},'reveal');

@@ -1,4 +1,4 @@
-.header { --header-standard-border-width:1px; position:relative; display:flex; align-items:center; padding:20px clamp(24px,3.28vw,64px); width:100%; max-width:none; border-bottom:var(--header-standard-border-width) solid var(--site-color-border); font-family:var(--site-navigation-fontFamily); font-weight:var(--site-navigation-fontWeight); color:var(--site-color-text); background-color:var(--site-color-background); isolation:isolate; transition:color 240ms cubic-bezier(.23,1,.32,1),background-color 240ms cubic-bezier(.23,1,.32,1); }
+.header { --header-standard-border-width:1px; position:relative; display:flex; align-items:center; padding:20px clamp(24px,3.28vw,64px); width:100%; max-width:none; border-bottom:var(--header-standard-border-width) solid transparent; font-family:var(--site-navigation-fontFamily); font-weight:var(--site-navigation-fontWeight); color:var(--site-color-text); background-color:var(--site-color-background); isolation:isolate; transition:color 240ms cubic-bezier(.23,1,.32,1),background-color 240ms cubic-bezier(.23,1,.32,1); }
 .frame { min-height:48px; display:flex; align-items:center; gap:24px; width:100%; min-width:0; }
 .immersive { position:absolute; inset:0 0 auto; z-index:5; border:0; color:var(--site-color-inverseText); background-color:transparent; }
 .header::before { content:""; position:absolute; inset:0 0 -96px; z-index:-1; background:linear-gradient(to bottom,color-mix(in srgb,var(--site-color-inverseSurface) 72%,transparent) 0%,color-mix(in srgb,var(--site-color-inverseSurface) 68%,transparent) 20%,color-mix(in srgb,var(--site-color-inverseSurface) 54%,transparent) 40%,color-mix(in srgb,var(--site-color-inverseSurface) 32%,transparent) 60%,color-mix(in srgb,var(--site-color-inverseSurface) 12%,transparent) 80%,color-mix(in srgb,var(--site-color-inverseSurface) 3%,transparent) 92%,transparent 100%); pointer-events:none; opacity:0; transition:opacity 240ms cubic-bezier(.23,1,.32,1); }
@@ -74,30 +74,76 @@
 .scrollOrigin{position:relative;width:100%;height:0;flex:none;pointer-events:none}
 .scrollOrigin[data-header-scroll-reserved="true"]{height:var(--header-natural-height,0px)}
 .scrollOrigin[data-header-scroll-scrim="true"]::before{content:"";position:absolute;top:var(--header-reveal-anchor-offset,0px);left:0;right:0;height:calc(var(--header-natural-height,0px) + 96px);z-index:4;pointer-events:none;background:linear-gradient(to bottom,color-mix(in srgb,var(--site-color-inverseSurface) 72%,transparent) 0%,color-mix(in srgb,var(--site-color-inverseSurface) 68%,transparent) 20%,color-mix(in srgb,var(--site-color-inverseSurface) 54%,transparent) 40%,color-mix(in srgb,var(--site-color-inverseSurface) 32%,transparent) 60%,color-mix(in srgb,var(--site-color-inverseSurface) 12%,transparent) 80%,color-mix(in srgb,var(--site-color-inverseSurface) 3%,transparent) 92%,transparent 100%)}
-.header[data-header-scroll-fixed="true"]{position:fixed;inset:auto;top:var(--header-reveal-top,0px);left:var(--header-reveal-left,0px);width:var(--header-reveal-width,100%);z-index:8;border-bottom:var(--header-standard-border-width) solid var(--site-color-border);color:var(--site-color-text);background-color:var(--site-color-background)}
+.header[data-header-scroll-fixed="true"]{position:fixed;inset:auto;top:var(--header-reveal-top,0px);left:var(--header-reveal-left,0px);width:var(--header-reveal-width,100%);z-index:8;border-bottom:var(--header-standard-border-width) solid transparent;color:var(--site-color-text);background-color:var(--site-color-background)}
 .header[data-header-scroll-fixed="true"]::before{opacity:0;transition:none}
-/* Frost only the visible floating surface. Keep the header itself free of
-   backdrop-filter so the fixed mobile menu remains viewport-relative. */
-@supports ((backdrop-filter:blur(12px)) or (-webkit-backdrop-filter:blur(12px))){
-  .header[data-header-scroll-fixed="true"]:not([data-header-scroll-state="parked"]){background-color:transparent}
-  .header[data-header-scroll-fixed="true"]:not([data-header-scroll-state="parked"])::before{
-    inset:0;opacity:1;background:rgb(255 255 255 / 50%);
-    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+/* The route class still controls natural placement; the menu latch controls
+   presentation only. No filter/mask/opacity on the header or fixed-menu ancestors. */
+.header { --header-menu-edge-color:var(--site-color-text); }
+.immersive:not([data-header-scroll-fixed="true"]),.header[data-header-menu-appearance="immersive"] { --header-menu-edge-color:var(--site-color-inverseText); }
+.header[data-header-scroll-fixed="true"] .logoVariant[data-logo-tone="dark"] { opacity:1; }
+.header[data-header-scroll-fixed="true"] .logoVariant[data-logo-tone="light"] { opacity:0; }
+
+/* Leaves paint weak-to-strong; each fades independently. The tail lives outside
+   the measured header box and is never interactive. */
+.glass { --glass-edge:calc(100% - 96px); display:none; position:absolute; inset:0 0 -96px; z-index:-1; pointer-events:none; }
+.glassLayer,.glassTint { position:absolute; inset:0; pointer-events:none; }
+.glassLayer { display:none; }
+.glassTint { background:linear-gradient(to bottom,var(--site-color-background) 0%,var(--site-color-background) var(--glass-edge),transparent 100%); }
+.header[data-header-scroll-fixed="true"]:is([data-header-scroll-state="entering"],[data-header-scroll-state="floating"],[data-header-scroll-state="leaving"]):not([data-header-scroll-priority="surface"]):not([data-header-menu-appearance]) { background-color:transparent; }
+.header[data-header-scroll-fixed="true"]:is([data-header-scroll-state="entering"],[data-header-scroll-state="floating"],[data-header-scroll-state="leaving"]):not([data-header-scroll-priority="surface"]):not([data-header-menu-appearance]) .glass { display:block; }
+.header[data-header-scroll-state="leaving"] :is(.glassLayer,.glassTint) { animation:glass-depart 260ms cubic-bezier(.23,1,.32,1) both; }
+@keyframes glass-depart { from { opacity:1; } to { opacity:0; } }
+
+@supports ((backdrop-filter:blur(3px)) or (-webkit-backdrop-filter:blur(3px))) and ((mask-image:linear-gradient(black,transparent)) or (-webkit-mask-image:linear-gradient(black,transparent))) {
+  .glassLayer {
+    display:block;
+    -webkit-backdrop-filter:blur(var(--glass-radius));
+    backdrop-filter:blur(var(--glass-radius));
+    -webkit-mask-image:linear-gradient(to bottom,black 0%,black var(--glass-full),transparent var(--glass-end));
+    mask-image:linear-gradient(to bottom,black 0%,black var(--glass-full),transparent var(--glass-end));
   }
+  .glassLayer[data-header-glass-layer="3"] { --glass-radius:3px; --glass-full:62%; --glass-end:100%; }
+  .glassLayer[data-header-glass-layer="8"] { --glass-radius:8px; --glass-full:48%; --glass-end:85%; }
+  .glassLayer[data-header-glass-layer="16"] { --glass-radius:16px; --glass-full:36%; --glass-end:70%; }
+  .glassLayer[data-header-glass-layer="24"] { --glass-radius:24px; --glass-full:24%; --glass-end:58%; }
+  .glassTint { background:linear-gradient(to bottom,color-mix(in srgb,var(--site-color-background) 64%,transparent) 0%,color-mix(in srgb,var(--site-color-background) 60%,transparent) var(--glass-edge),color-mix(in srgb,var(--site-color-background) 22%,transparent) calc(var(--glass-edge) + 40px),transparent 100%); }
 }
-/* Layered shadow fades in with the reveal and out with the departure. */
-.header::after{
-  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  box-shadow:0 4px 10px -7px rgb(0 0 0 / 22%),0 12px 26px -14px rgb(0 0 0 / 22%);
-  opacity:0;visibility:hidden;transition:opacity 260ms cubic-bezier(.23,1,.32,1);
+@media(prefers-reduced-transparency:reduce) {
+  .glassLayer { display:none; }
+  .glassTint { background:linear-gradient(to bottom,var(--site-color-background) 0%,var(--site-color-background) var(--glass-edge),transparent 100%); }
 }
-.header[data-header-scroll-fixed="true"]::after{visibility:visible}
-.header[data-header-scroll-fixed="true"]:is([data-header-scroll-state="entering"],[data-header-scroll-state="floating"])::after{opacity:1}
-@media(prefers-reduced-motion:reduce){
-  .header::after{transition:none}
+
+.header:is([data-header-menu-appearance="standard"],[data-header-appearance="standard"]:not([data-header-menu-appearance="immersive"])) .languages a { min-width:44px;justify-content:center; }
+
+/* Compact menu appearance is frozen from opening to the end of closing. */
+.header[data-header-menu-appearance="standard"] {
+  --header-menu-edge-color:var(--site-color-text);
+  color:var(--site-color-text);background-color:var(--site-color-background);
 }
-.header[data-header-scroll-fixed="true"] .logoVariant[data-logo-tone="dark"]{opacity:1}
-.header[data-header-scroll-fixed="true"] .logoVariant[data-logo-tone="light"]{opacity:0}
+.header[data-header-menu-appearance="standard"]::before { opacity:0; }
+.header[data-header-menu-appearance="standard"] .logoVariant[data-logo-tone="dark"] { opacity:1; }
+.header[data-header-menu-appearance="standard"] .logoVariant[data-logo-tone="light"] { opacity:0; }
+.header[data-header-menu-appearance="immersive"] { color:var(--site-color-inverseText);background-color:transparent; }
+.header[data-header-menu-appearance="immersive"]::before { opacity:1; }
+.scrollOrigin[data-header-scroll-scrim="true"]:has(+ .header[data-header-menu-appearance="immersive"])::before { opacity:0; }
+.header[data-header-menu-appearance="immersive"] .logoVariant[data-logo-tone="dark"]:not([data-logo-shared]) { opacity:0; }
+.header[data-header-menu-appearance="immersive"] .logoVariant[data-logo-tone="light"] { opacity:1; }
+@media(max-width:1099px) {
+  .header[data-header-menu-appearance="standard"] .controls { color:var(--site-color-text); }
+  .header[data-header-menu-appearance="standard"] .menuFill { background:color-mix(in srgb,var(--site-color-background) 94%,transparent); }
+}
+@media(prefers-reduced-transparency:reduce) {
+  .header[data-header-menu-appearance="standard"] .menuFill { background:var(--site-color-background);backdrop-filter:none;-webkit-backdrop-filter:none; }
+}
+@media(forced-colors:active) {
+  .header:not([data-header-appearance="immersive"]):not([data-header-menu-appearance="immersive"]) { color:CanvasText; background:Canvas!important; }
+  .glass { display:none!important; }
+  .header[data-header-menu-appearance="standard"] .menuFill { background:Canvas;backdrop-filter:none;-webkit-backdrop-filter:none; }
+  .header[data-header-menu-appearance="standard"] .controls { color:CanvasText; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .header[data-header-scroll-state="leaving"] :is(.glassLayer,.glassTint) { animation:none;display:none; }
+}
 .header[data-header-scroll-state="parked"],.header[data-header-scroll-priority="surface"]{pointer-events:none}
 @media(max-width:1099px){.header[data-header-scroll-fixed="true"]:not([data-menu-state="closed"]){z-index:1000}}
 .header[data-header-scroll-priority="surface"] .controls{pointer-events:none}

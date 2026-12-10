@@ -46,3 +46,16 @@ export const ScrollRevealImmersive:Story={render:()=> <DirectionalStory immersiv
 export const ScrollRevealShort:Story={render:()=> <DirectionalStory short/>};
 export const WithAuthorDialog:Story={render:()=> <DirectionalStory surface="author"/>};
 export const WithImageZoom:Story={render:()=> <DirectionalStory surface="zoom"/>};
+
+/** Repeatable broad and fine luminance detail below a real scrolling header. */
+function GlassPatternStory(){
+ return <><style>{`main { background-image:repeating-linear-gradient(90deg,transparent 0 4px,rgba(255,255,255,.3) 4px 8px),repeating-linear-gradient(90deg,#222 0 80px,#aaa 80px 160px);background-attachment:fixed; }
+ main > section,main > [data-scroll-demo-landmark] { background:transparent!important; }`}</style><DirectionalStory/></>;
+}
+export const GlassPattern:Story={render:()=> <GlassPatternStory/>};
+function GlassPhotoStory({dark=false}:{dark?:boolean}){
+ return <><style>{`main { background-image:linear-gradient(${dark?"rgba(0,0,0,.6),rgba(0,0,0,.6)":"rgba(255,255,255,.35),rgba(255,255,255,.35)"}),url('/demo/projection-poster.png');background-size:cover;background-position:center;background-attachment:fixed; }
+ main > section,main > [data-scroll-demo-landmark] { background:transparent!important; }`}</style><DirectionalStory/></>;
+}
+export const GlassPhotoLight:Story={render:()=> <GlassPhotoStory/>};
+export const GlassPhotoDark:Story={render:()=> <GlassPhotoStory dark/>};

@@ -1,5 +1,6 @@
 "use client";
 import {hasRuntimeModule} from "@/lib/i18n/site-messages";
+import {freezeMenuAppearance,type HeaderAppearance} from "../lib/header/glass-presentation";
 import {useHeaderScrollReveal} from "./header/useHeaderScrollReveal";
 import {useHeaderNavigation} from "./header/HeaderNavigationProvider";
 import {useEditorialRuntime} from "./editorial/immersive/EditorialInteractionProvider";
@@ -26,17 +27,20 @@ export function SiteHeader({masterpieces,masterpiecesActive=false,commerce,store
   const menu=dynamic?.translation?.navigation??navigation,links=menu?.items??[],hasCompactContent=links.length>0||Boolean(storeHref||commerce||masterpieces)||languageCount>1;
   const compact=useSyncExternalStore(subscribeCompact,readCompact,()=>false);
   const [phase,setPhase]=useState<"closed"|"open"|"closing">("closed");
+  const [menuAppearance,setMenuAppearance]=useState<HeaderAppearance|null>(null);
   const header=useRef<HTMLElement>(null),frame=useRef<HTMLDivElement>(null),button=useRef<HTMLButtonElement>(null),controls=useRef<HTMLDivElement>(null),origin=useRef<HTMLDivElement>(null);
   const routeNavigation=useHeaderNavigation(),{store}=useEditorialRuntime();
-  const reveal=useHeaderScrollReveal(header,origin,frame,{immersive,menuPhase:compact?phase:"closed",identity:(routeNavigation?.snapshot.hrefKey??section??"home")+":"+locale,busy:Boolean(dynamic?.pending||routeNavigation&&routeNavigation.status!=="ready"),store});
+  const identity=(routeNavigation?.snapshot.hrefKey??section??"home")+":"+locale;
+  const reveal=useHeaderScrollReveal(header,origin,frame,{immersive,menuPhase:compact?phase:"closed",identity,busy:Boolean(dynamic?.pending||routeNavigation&&routeNavigation.status!=="ready"),store});
   useHeaderMenuMotion(header,compact,phase,finishClose);
   const afterClose=useRef<(()=>void)|null>(null);
   const active=hasCompactContent&&compact&&phase!=="closed",open=hasCompactContent&&compact&&phase==="open";
   const [previousCompact,setPreviousCompact]=useState(compact);
-  if(previousCompact!==compact){setPreviousCompact(compact);setPhase("closed");}
-  useLayoutEffect(()=>{afterClose.current=null;},[compact]);
+  const [previousIdentity,setPreviousIdentity]=useState(identity);
+  if(previousCompact!==compact||previousIdentity!==identity){setPreviousCompact(compact);setPreviousIdentity(identity);setPhase("closed");setMenuAppearance(null);}
+  useLayoutEffect(()=>{afterClose.current=null;},[compact,identity]);
  useEditorialSurface(active,"header-menu");
-  function finishClose(){setPhase("closed");const next=afterClose.current;afterClose.current=null;next?.();}
+  function finishClose(){setPhase("closed");setMenuAppearance(null);const next=afterClose.current;afterClose.current=null;next?.();}
   function close(next?:()=>void){
     afterClose.current=next??null;
     setPhase("closing");button.current?.focus({preventScroll:true});
@@ -44,16 +48,16 @@ export function SiteHeader({masterpieces,masterpiecesActive=false,commerce,store
   }
   function toggle(){
     if(open){close();return;}
-    reveal.settleForMenu();afterClose.current=null;button.current?.focus({preventScroll:true});setPhase("open");
+    const effective=reveal.settleForMenu();setMenuAppearance(freezeMenuAppearance(menuAppearance,effective));afterClose.current=null;button.current?.focus({preventScroll:true});setPhase("open");
   }
   function navigate(){
-    afterClose.current=null;setPhase("closed");button.current?.focus({preventScroll:true});
+    afterClose.current=null;setPhase("closed");setMenuAppearance(null);button.current?.focus({preventScroll:true});
   }
   useEffect(()=>{
     const query=matchMedia(compactQuery);let focused:EventTarget|null=document.activeElement;
     const track=(event:FocusEvent)=>{focused=event.target;};
     const reset=()=>{
-      afterClose.current=null;setPhase("closed");
+      afterClose.current=null;setPhase("closed");setMenuAppearance(null);
       if(query.matches&&focused instanceof Node&&controls.current?.contains(focused))button.current?.focus();
       else if(!query.matches&&focused===button.current)controls.current?.querySelector<HTMLAnchorElement>("a")?.focus();
     };
@@ -68,7 +72,7 @@ export function SiteHeader({masterpieces,masterpiecesActive=false,commerce,store
     return ()=>{root.style.overflow=overflow;body.style.overflow=bodyOverflow;for(const {node,inert}of background)node.inert=node.id==="contenu"&&node.hasAttribute("data-header-state")?node.getAttribute("data-header-state")!=="ready":inert;};
   },[active]);
   const storeEntry=hasRuntimeModule(messages,locale,'store')?<li data-menu-content style={{'--menu-item':links.length} as CSSProperties}><HeaderLink href={storeHref??localizedPath('/store',locale,defaultLocale)} onAccepted={navigate} aria-current={storeActive?'page':undefined}>{messages['commerce.store']}</HeaderLink></li>:null;
-  return <><a className="skip" href="#contenu">{messages["header.skipToContent"]}</a><div ref={origin} className={styles.scrollOrigin} data-header-scroll-origin aria-hidden="true"/><header ref={header} className={`${styles.header} ${immersive?styles.immersive:""}`} data-menu-state={compact?phase:"closed"} data-header-appearance={immersive?"immersive":"standard"} onKeyDown={event=>{
+  return <><a className="skip" href="#contenu">{messages["header.skipToContent"]}</a><div ref={origin} className={styles.scrollOrigin} data-header-scroll-origin aria-hidden="true"/><header ref={header} className={`${styles.header} ${immersive?styles.immersive:""}`} data-menu-state={compact?phase:"closed"} data-header-menu-appearance={active?menuAppearance??undefined:undefined} data-header-appearance={immersive?"immersive":"standard"} onKeyDown={event=>{
     if(!active)return;
     if(event.key==="Escape"){event.preventDefault();close();}
     if(event.key==="Tab"){
@@ -77,6 +81,10 @@ export function SiteHeader({masterpieces,masterpiecesActive=false,commerce,store
       if(targets.length){event.preventDefault();targets[(index+(event.shiftKey?-1:1)+targets.length)%targets.length]?.focus();}
     }
   }}>
+    <div className={styles.glass} aria-hidden="true">
+      {[3,8,16,24].map(radius=><span key={radius} className={styles.glassLayer} data-header-glass-layer={radius} aria-hidden="true"/>)}
+      <span className={styles.glassTint} data-header-glass-tint aria-hidden="true"/>
+    </div>
     <div ref={frame} className={styles.frame} role={active?"dialog":undefined} aria-modal={active?true:undefined} aria-label={active?messages["header.navigationLabel"]:undefined}>
       <div className={styles.menuScrim} data-menu-scrim aria-hidden="true"/>
       <div className={styles.menuSurface} data-menu-surface aria-hidden="true"><div className={styles.menuFill} data-menu-fill/>{["top","bottom","left","right"].map(edge=><span key={edge} className={styles.menuEdge} data-menu-edge={edge}/>)}</div>
