@@ -85,6 +85,38 @@ for(const width of [390,1440])test("glass softens continuously through the tail 
  expect(ratios.at(-2)).toBeGreaterThanOrEqual(.95);
  expect(ratios.at(-1)!-ratios.at(-3)!).toBeLessThanOrEqual(.06);
 });
+for(const width of [390,1440])test("glass fades without a horizontal shoulder on a large image edge "+width,async({page},info)=>{
+ const header=await floating(page,width);
+ const bottom=(await header.boundingBox())!.height,center=Math.floor(width/2);
+ // A crisp, full-height image boundary and flat fields isolate the blur
+ // footprint and the veil, including the region just below the controls.
+ await page.addStyleTag({content:"main{background-image:linear-gradient(90deg,#222 0 50%,#ddd 50%)!important;background-attachment:fixed!important;background-size:100vw 100vh!important;background-position:center!important}main>*{visibility:hidden!important}header a,header button{visibility:hidden!important}"});
+ const pixels=await page.screenshot();
+ const samples=await page.evaluate(async({png,center,bottom})=>{
+  const img=new Image();img.src="data:image/png;base64,"+png;await img.decode();
+  const canvas=document.createElement("canvas");canvas.width=img.width;canvas.height=img.height;const ctx=canvas.getContext("2d")!;ctx.drawImage(img,0,0);
+  const dpr=img.width/innerWidth;
+  const lum=(x:number,y:number)=>{const rgba=ctx.getImageData(Math.round(x*dpr),Math.round(y*dpr),1,1).data;return .2126*rgba[0]!+.7152*rgba[1]!+.0722*rgba[2]!;};
+  const result=[];
+  for(let y=16;y<=bottom+112;y+=8){
+   const l=lum(center-88,y),r=lum(center+88,y),span=Math.max(1,r-l);
+   const spread=[2,4,8,16,24,32].reduce((sum,d)=>sum+(lum(center-d,y)-l+r-lum(center+d,y))/span,0)/12;
+   result.push({y,tint:l/255,spread});
+  }
+  return result;
+ },{png:pixels.toString("base64"),center,bottom});
+ const tintCurvature=samples.slice(1,-1).map((v,i)=>Math.abs(samples[i+2]!.tint-2*v.tint+samples[i]!.tint));
+ const edgeCurvature=samples.slice(1,-1).map((v,i)=>Math.abs(samples[i+2]!.spread-2*v.spread+samples[i]!.spread));
+ console.log("glass contour",info.project.name,width,JSON.stringify({samples,tintCurvature,edgeCurvature}));
+ await info.attach("large-edge-profile",{body:JSON.stringify({samples,tintCurvature,edgeCurvature}),contentType:"application/json"});
+ await info.attach("large-edge-visual",{body:pixels,contentType:"image/png"});
+ expect(Math.max(...tintCurvature)).toBeLessThanOrEqual(.025);
+ if(info.project.name!=="webkit"||samples[0]!.spread>.02){
+  expect(samples[0]!.spread).toBeGreaterThan(.10);
+  expect(Math.max(...edgeCurvature)).toBeLessThanOrEqual(.055);
+  expect(Math.abs(samples.at(-1)!.spread)).toBeLessThanOrEqual(.015);
+ }
+});
 test("ordinary forced colors and reduced transparency do not require blur",async({page,browserName})=>{
  await floating(page,390);
  const layers=page.locator("[data-header-glass-layer]");

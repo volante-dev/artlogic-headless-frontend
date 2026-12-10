@@ -102,26 +102,27 @@
     -webkit-mask-image:var(--glass-mask);
     mask-image:var(--glass-mask);
   }
-  /* Stagger the shoulders and ease each mask toward zero. A linear ramp on
-     overlapping filters keeps the background heavily blurred for too long,
-     then releases detail abruptly when the strongest layers end together. */
+  /* Use one continuous, eased vertical profile over the whole painted area.
+     No plateau or change of slope at the measured header boundary: that
+     horizontal shoulder was visible on large, low-frequency photo areas.
+     Different radii share smoothly overlapping ramps; all reach zero. */
   .glassLayer[data-header-glass-layer="3"] {
     --glass-radius:3px;
-    --glass-mask:linear-gradient(to bottom,black 0%,black 20%,rgb(0 0 0 / 65%) calc(var(--glass-edge) - 16px),rgb(0 0 0 / 42%) calc(var(--glass-edge) + 18px),rgb(0 0 0 / 20%) calc(var(--glass-edge) + 44px),rgb(0 0 0 / 6%) calc(var(--glass-edge) + 70px),rgb(0 0 0 / 1%) calc(var(--glass-edge) + 86px),transparent 100%);
+    --glass-mask:linear-gradient(to bottom,black 0%,rgb(0 0 0 / 0.99) 10%,rgb(0 0 0 / 0.91) 20%,rgb(0 0 0 / 0.78) 30%,rgb(0 0 0 / 0.62) 40%,rgb(0 0 0 / 0.44) 50%,rgb(0 0 0 / 0.28) 60%,rgb(0 0 0 / 0.17) 70%,rgb(0 0 0 / 0.09) 80%,rgb(0 0 0 / 0.025) 90%,transparent 100%);
   }
   .glassLayer[data-header-glass-layer="8"] {
     --glass-radius:8px;
-    --glass-mask:linear-gradient(to bottom,black 0%,black 16%,rgb(0 0 0 / 72%) calc(var(--glass-edge) - 32px),rgb(0 0 0 / 42%) var(--glass-edge),rgb(0 0 0 / 18%) calc(var(--glass-edge) + 28px),rgb(0 0 0 / 4%) calc(var(--glass-edge) + 52px),transparent calc(var(--glass-edge) + 76px));
+    --glass-mask:linear-gradient(to bottom,black 0%,rgb(0 0 0 / 0.99) 10%,rgb(0 0 0 / 0.9) 20%,rgb(0 0 0 / 0.74) 30%,rgb(0 0 0 / 0.54) 40%,rgb(0 0 0 / 0.33) 50%,rgb(0 0 0 / 0.16) 60%,rgb(0 0 0 / 0.055) 70%,rgb(0 0 0 / 0.012) 80%,transparent 90%);
   }
   .glassLayer[data-header-glass-layer="16"] {
     --glass-radius:16px;
-    --glass-mask:linear-gradient(to bottom,black 0%,black 12%,rgb(0 0 0 / 68%) calc(var(--glass-edge) - 44px),rgb(0 0 0 / 32%) calc(var(--glass-edge) - 4px),rgb(0 0 0 / 10%) calc(var(--glass-edge) + 20px),rgb(0 0 0 / 2%) calc(var(--glass-edge) + 38px),transparent calc(var(--glass-edge) + 54px));
+    --glass-mask:linear-gradient(to bottom,black 0%,rgb(0 0 0 / 0.98) 10%,rgb(0 0 0 / 0.85) 20%,rgb(0 0 0 / 0.66) 30%,rgb(0 0 0 / 0.42) 40%,rgb(0 0 0 / 0.22) 50%,rgb(0 0 0 / 0.09) 60%,rgb(0 0 0 / 0.025) 70%,transparent 80%);
   }
   .glassLayer[data-header-glass-layer="24"] {
     --glass-radius:24px;
-    --glass-mask:linear-gradient(to bottom,black 0%,black 8%,rgb(0 0 0 / 70%) calc(var(--glass-edge) - 52px),rgb(0 0 0 / 34%) calc(var(--glass-edge) - 20px),rgb(0 0 0 / 10%) calc(var(--glass-edge) + 6px),rgb(0 0 0 / 2%) calc(var(--glass-edge) + 23px),transparent calc(var(--glass-edge) + 38px));
+    --glass-mask:linear-gradient(to bottom,black 0%,rgb(0 0 0 / 0.97) 10%,rgb(0 0 0 / 0.76) 20%,rgb(0 0 0 / 0.49) 30%,rgb(0 0 0 / 0.25) 40%,rgb(0 0 0 / 0.1) 50%,rgb(0 0 0 / 0.025) 60%,transparent 70%);
   }
-  .glassTint { background:linear-gradient(to bottom,color-mix(in srgb,var(--site-color-background) 64%,transparent) 0%,color-mix(in srgb,var(--site-color-background) 60%,transparent) calc(var(--glass-edge) - 12px),color-mix(in srgb,var(--site-color-background) 52%,transparent) var(--glass-edge),color-mix(in srgb,var(--site-color-background) 34%,transparent) calc(var(--glass-edge) + 24px),color-mix(in srgb,var(--site-color-background) 14%,transparent) calc(var(--glass-edge) + 48px),color-mix(in srgb,var(--site-color-background) 3%,transparent) calc(var(--glass-edge) + 72px),transparent 100%); }
+  .glassTint { background:linear-gradient(to bottom,color-mix(in srgb,var(--site-color-background) 68%,transparent) 0%,color-mix(in srgb,var(--site-color-background) 67%,transparent) 10%,color-mix(in srgb,var(--site-color-background) 64%,transparent) 20%,color-mix(in srgb,var(--site-color-background) 58%,transparent) 30%,color-mix(in srgb,var(--site-color-background) 48%,transparent) 40%,color-mix(in srgb,var(--site-color-background) 36%,transparent) 50%,color-mix(in srgb,var(--site-color-background) 24%,transparent) 60%,color-mix(in srgb,var(--site-color-background) 13%,transparent) 70%,color-mix(in srgb,var(--site-color-background) 5%,transparent) 80%,color-mix(in srgb,var(--site-color-background) 1%,transparent) 90%,transparent 100%); }
 }
 @media(prefers-reduced-transparency:reduce) {
   .glassLayer { display:none; }
