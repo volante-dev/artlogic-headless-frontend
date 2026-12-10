@@ -62,6 +62,29 @@ for(const width of [390,1440])test("progressive pixel detail versus identical ti
  expect(Math.abs(glass[2]!.mean-clean[2]!.mean)).toBeLessThanOrEqual(clean[2]!.mean*.05);
  await expect(header).toHaveCSS("backdrop-filter","none");await expect(header).toHaveCSS("transform","none");
 });
+for(const width of [390,1440])test("glass softens continuously through the tail "+width,async({page},info)=>{
+ const header=await floating(page,width);
+ const bottom=(await header.boundingBox())!.height;
+ const offsets=[-10,0,12,24,36,48,60,72,84,96,114];
+ const y=offsets.map(offset=>Math.round(bottom+offset));
+ const filtered=await bands(page,await page.screenshot(),y);
+ const noFilter=await page.addStyleTag({content:"[data-header-glass-layer]{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}"});
+ const witness=await bands(page,await page.screenshot(),y);
+ await noFilter.evaluate(n=>n.parentNode?.removeChild(n));
+ const ratios=filtered.map((g,i)=>g.detail/witness[i]!.detail);
+ await info.attach("tail-detail",{body:JSON.stringify({offsets,ratios}),contentType:"application/json"});
+ console.log("glass tail detail",info.project.name,width,JSON.stringify(ratios));
+ // The engine's independent bare-filter control is covered by the pixel test above.
+ test.skip(info.project.name==="webkit"&&ratios.every(r=>r>.95),"WebKit automation does not rasterize the backdrop filter.");
+ expect(ratios[0]).toBeLessThan(.85);
+ for(let i=1;i<ratios.length;i++){
+  expect(ratios[i]!-ratios[i-1]!,`detail step at ${offsets[i]}px`).toBeLessThanOrEqual(.20);
+  expect(ratios[i]!-ratios[i-1]!,`detail reversal at ${offsets[i]}px`).toBeGreaterThanOrEqual(-.08);
+ }
+ expect(ratios.at(-1)).toBeGreaterThanOrEqual(.95);
+ expect(ratios.at(-2)).toBeGreaterThanOrEqual(.95);
+ expect(ratios.at(-1)!-ratios.at(-3)!).toBeLessThanOrEqual(.06);
+});
 test("ordinary forced colors and reduced transparency do not require blur",async({page,browserName})=>{
  await floating(page,390);
  const layers=page.locator("[data-header-glass-layer]");

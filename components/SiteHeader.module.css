@@ -99,14 +99,29 @@
     display:block;
     -webkit-backdrop-filter:blur(var(--glass-radius));
     backdrop-filter:blur(var(--glass-radius));
-    -webkit-mask-image:linear-gradient(to bottom,black 0%,black var(--glass-full),transparent var(--glass-end));
-    mask-image:linear-gradient(to bottom,black 0%,black var(--glass-full),transparent var(--glass-end));
+    -webkit-mask-image:var(--glass-mask);
+    mask-image:var(--glass-mask);
   }
-  .glassLayer[data-header-glass-layer="3"] { --glass-radius:3px; --glass-full:62%; --glass-end:100%; }
-  .glassLayer[data-header-glass-layer="8"] { --glass-radius:8px; --glass-full:48%; --glass-end:85%; }
-  .glassLayer[data-header-glass-layer="16"] { --glass-radius:16px; --glass-full:36%; --glass-end:70%; }
-  .glassLayer[data-header-glass-layer="24"] { --glass-radius:24px; --glass-full:24%; --glass-end:58%; }
-  .glassTint { background:linear-gradient(to bottom,color-mix(in srgb,var(--site-color-background) 64%,transparent) 0%,color-mix(in srgb,var(--site-color-background) 60%,transparent) var(--glass-edge),color-mix(in srgb,var(--site-color-background) 22%,transparent) calc(var(--glass-edge) + 40px),transparent 100%); }
+  /* Stagger the shoulders and ease each mask toward zero. A linear ramp on
+     overlapping filters keeps the background heavily blurred for too long,
+     then releases detail abruptly when the strongest layers end together. */
+  .glassLayer[data-header-glass-layer="3"] {
+    --glass-radius:3px;
+    --glass-mask:linear-gradient(to bottom,black 0%,black 20%,rgb(0 0 0 / 65%) calc(var(--glass-edge) - 16px),rgb(0 0 0 / 42%) calc(var(--glass-edge) + 18px),rgb(0 0 0 / 20%) calc(var(--glass-edge) + 44px),rgb(0 0 0 / 6%) calc(var(--glass-edge) + 70px),rgb(0 0 0 / 1%) calc(var(--glass-edge) + 86px),transparent 100%);
+  }
+  .glassLayer[data-header-glass-layer="8"] {
+    --glass-radius:8px;
+    --glass-mask:linear-gradient(to bottom,black 0%,black 16%,rgb(0 0 0 / 72%) calc(var(--glass-edge) - 32px),rgb(0 0 0 / 42%) var(--glass-edge),rgb(0 0 0 / 18%) calc(var(--glass-edge) + 28px),rgb(0 0 0 / 4%) calc(var(--glass-edge) + 52px),transparent calc(var(--glass-edge) + 76px));
+  }
+  .glassLayer[data-header-glass-layer="16"] {
+    --glass-radius:16px;
+    --glass-mask:linear-gradient(to bottom,black 0%,black 12%,rgb(0 0 0 / 68%) calc(var(--glass-edge) - 44px),rgb(0 0 0 / 32%) calc(var(--glass-edge) - 4px),rgb(0 0 0 / 10%) calc(var(--glass-edge) + 20px),rgb(0 0 0 / 2%) calc(var(--glass-edge) + 38px),transparent calc(var(--glass-edge) + 54px));
+  }
+  .glassLayer[data-header-glass-layer="24"] {
+    --glass-radius:24px;
+    --glass-mask:linear-gradient(to bottom,black 0%,black 8%,rgb(0 0 0 / 70%) calc(var(--glass-edge) - 52px),rgb(0 0 0 / 34%) calc(var(--glass-edge) - 20px),rgb(0 0 0 / 10%) calc(var(--glass-edge) + 6px),rgb(0 0 0 / 2%) calc(var(--glass-edge) + 23px),transparent calc(var(--glass-edge) + 38px));
+  }
+  .glassTint { background:linear-gradient(to bottom,color-mix(in srgb,var(--site-color-background) 64%,transparent) 0%,color-mix(in srgb,var(--site-color-background) 60%,transparent) calc(var(--glass-edge) - 12px),color-mix(in srgb,var(--site-color-background) 52%,transparent) var(--glass-edge),color-mix(in srgb,var(--site-color-background) 34%,transparent) calc(var(--glass-edge) + 24px),color-mix(in srgb,var(--site-color-background) 14%,transparent) calc(var(--glass-edge) + 48px),color-mix(in srgb,var(--site-color-background) 3%,transparent) calc(var(--glass-edge) + 72px),transparent 100%); }
 }
 @media(prefers-reduced-transparency:reduce) {
   .glassLayer { display:none; }
