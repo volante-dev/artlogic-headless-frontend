@@ -3,11 +3,13 @@ import {useLayoutEffect,useRef,type RefObject} from "react";
 import {alignmentTolerance,atOrigin,boundedViewportTop,resumedTarget,clampScroll,destinationTarget,easedProgress,geometry,initialScrollIntent,naturalReservation,naturalVisible,placementTarget,recoveredTarget,sampleIntent,targetTop,transitionDuration,type HeaderMode,type IntentSource,type OriginGeometry,type OriginSnapshot,type ScrollPolicy,type StableMode} from "../../lib/header/scroll-reveal-state";
 import {headerScrollSnapshot,subscribeHeaderScroll} from "../../lib/header/scroll-intent";
 import {effectiveHeaderAppearance,type HeaderAppearance} from "../../lib/header/glass-presentation";
+import {revealSequence,type RevealOpacity} from "../../lib/header/reveal-sequence";
 type Ref<T extends HTMLElement>=RefObject<T|null>;
 type PriorityStore={subscribe:(fn:()=>void)=>()=>void;headerPrioritySnapshot?:()=>number;headerPriorityOrigin?:()=>number|undefined};
 type Options={immersive:boolean;menuPhase:"closed"|"open"|"closing";identity:string;busy:boolean;store?:PriorityStore};
 type Controller={sync:(options:Options)=>void;settleForMenu:()=>HeaderAppearance;dispose:()=>void};
-type Motion={from:number;started:number;target:StableMode};
+type Motion={kind:"position";from:number;started:number;target:StableMode}|{kind:"reveal";started:number;target:"floating"|"parked";duration:number;interactiveAt:number};
+const revealEasing="cubic-bezier(.23,1,.32,1)";
 const properties=["--header-reveal-top","--header-reveal-left","--header-reveal-width","--header-reveal-anchor-offset","--site-menu-header-height"];
 const px=(value:number)=>value+"px";
 const num=(value:string)=>Number.parseFloat(value)||0;
@@ -20,6 +22,7 @@ function rootY(){const root=document.scrollingElement??document.documentElement;
 
 function createController(header:HTMLElement,origin:HTMLElement,frame:HTMLElement,initial:Options):Controller{
  let options=initial,mode:HeaderMode="natural",target:StableMode="natural",motion:Motion|null=null;
+ let revealAnimations:Animation[]=[];
  let pendingFrame=0,disposed=false,naturalOffset=0,geometryEpoch=0,measured:OriginGeometry|null=null;
  let intent=initialScrollIntent(rootY()),inputSource:IntentSource|null=null,lastInput=-Infinity,lastMovement=-Infinity,touch:null|{x:number;y:number;vertical:boolean}=null,scrollbar=false,scrollEnded=false;
  let wheelBudget=0;
@@ -66,6 +69,7 @@ function createController(header:HTMLElement,origin:HTMLElement,frame:HTMLElemen
  function setMode(next:HeaderMode,g:OriginGeometry,visualTop:number){
   mode=next;attr(header,"data-header-scroll-state",next);
   attr(header,"data-header-appearance",effectiveHeaderAppearance(options.immersive,next));
+  if(motion)attr(header,"data-header-scroll-motion",motion.kind);else header.removeAttribute("data-header-scroll-motion");
   if(next==="natural"){
    origin.removeAttribute("data-header-scroll-reserved");origin.removeAttribute("data-header-scroll-scrim");
    header.removeAttribute("data-header-scroll-fixed");header.style.removeProperty("transform");
@@ -77,28 +81,64 @@ function createController(header:HTMLElement,origin:HTMLElement,frame:HTMLElemen
   if(options.immersive)attr(origin,"data-header-scroll-scrim","true");else origin.removeAttribute("data-header-scroll-scrim");
   writeStyle(header,"--header-reveal-width",px(g.width));writeStyle(header,"--header-reveal-left",px(g.left));
   // Stable states never retain a transform: fixed descendants of the compact menu must remain viewport-relative.
-  if(next==="entering"||next==="leaving"){
+  if((next==="entering"||next==="leaving")&&motion?.kind!=="reveal"){
    writeStyle(header,"--header-reveal-top",px(g.viewportTop));writeStyle(header,"transform","translate3d(0,"+px(visualTop-g.viewportTop)+",0)");
   }else{
    writeStyle(header,"--header-reveal-top",px(visualTop));header.style.removeProperty("transform");
   }
  }
+ function stopReveal(){
+  for(const animation of revealAnimations)animation.cancel();revealAnimations=[];
+  header.removeAttribute("data-header-reveal-interactive");
+ }
  function settle(next:StableMode,g:OriginGeometry){
-  target=next;motion=null;setMode(next,g,next==="natural"?g.originTop:targetTop(next,g));
+  stopReveal();target=next;motion=null;setMode(next,g,next==="natural"?g.originTop:targetTop(next,g));
+ }
+ function currentReveal(show:boolean):RevealOpacity{
+  if(motion?.kind!=="reveal")return {glass:show?0:1,content:show?0:1};
+  const opacity=(selector:string)=>{const element=header.querySelector<HTMLElement>(selector);return element?Number.parseFloat(getComputedStyle(element).opacity):0;};
+  return {glass:opacity("[data-header-glass-tint]"),content:opacity("[data-header-reveal-content]")};
+ }
+ function startReveal(next:"floating"|"parked",g:OriginGeometry,now:number){
+  const show=next==="floating",from=currentReveal(show),plan=revealSequence(from,show);
+  stopReveal();
+  if(!plan.duration){settle(next,g);return;}
+  target=next;motion={kind:"reveal",started:now,target:next,duration:plan.duration,interactiveAt:show?(from.content>0?0:plan.content.delay):Infinity};
+  setMode(show?"entering":"leaving",g,g.viewportTop);
+  const animateChannel=(selector:string,channel:typeof plan.glass,translate:boolean)=>{
+   const frameFor=(opacity:number):Keyframe=>({opacity,...(translate?{transform:`translate3d(0,${-8*(1-opacity)}px,0)`}:{})});
+   for(const node of header.querySelectorAll<HTMLElement>(selector))revealAnimations.push(node.animate([frameFor(channel.from),frameFor(channel.to)],{duration:channel.duration,delay:channel.delay,easing:revealEasing,fill:"both"}));
+  };
+  // Keep the fixed backdrop's filter radii and masks untouched. WAAPI only
+  // animates the leaves' opacity and the visible controls' opacity/transform.
+  animateChannel("[data-header-glass-layer],[data-header-glass-tint]",plan.glass,false);
+  animateChannel("[data-header-reveal-content]",plan.content,true);
+  if(motion.interactiveAt===0)attr(header,"data-header-reveal-interactive","true");
  }
  function move(next:StableMode,g:OriginGeometry,now:number,immediate=false){
   if(next===target&&motion&&!immediate)return;
   const current=header.getBoundingClientRect().top;
-  if(immediate||media.matches||mode==="natural"&&next==="parked"||mode==="parked"&&next==="natural"||mode==="natural"&&next==="natural"||same(current,next==="natural"?g.originTop:targetTop(next,g))){
+  if(immediate||media.matches||mode==="natural"&&next==="parked"||mode==="parked"&&next==="natural"||mode==="natural"&&next==="natural"){
    settle(next,g);return;
   }
+  if(next!=="natural"&&typeof header.animate==="function"&&(motion?.kind==="reveal"||mode==="parked"&&next==="floating"||mode==="floating"&&next==="parked"||mode==="natural"&&!naturalVisible(g)&&next==="floating")){
+   startReveal(next,g,now);return;
+  }
+  if(same(current,next==="natural"?g.originTop:targetTop(next,g))){settle(next,g);return;}
   // Entering toward the top can be handed to the natural origin without restarting its clock.
-  if(motion&&motion.target==="floating"&&next==="natural"&&atOrigin(g)){target="natural";motion.target="natural";return;}
+  if(motion?.kind==="position"&&motion.target==="floating"&&next==="natural"&&atOrigin(g)){target="natural";motion.target="natural";return;}
   if(next===target&&!motion&&mode===next){setMode(next,g,targetTop(next,g));return;}
-  target=next;motion={from:current,started:now,target:next};setMode(next==="floating"?"entering":"leaving",g,current);
+  stopReveal();target=next;motion={kind:"position",from:current,started:now,target:next};setMode(next==="floating"?"entering":"leaving",g,current);
  }
  function animate(g:OriginGeometry,now:number){
   const m=motion;if(!m)return;
+  if(m.kind==="reveal"){
+   if(revealAnimations.every(animation=>animation.playState==="finished")||now-m.started>=m.duration+50){settle(m.target,g);return;}
+   // A compositor animation can start a frame after this controller. Do not
+   // intercept pointer input until the first actual content pixel appears.
+   if(now-m.started>=m.interactiveAt&&!header.hasAttribute("data-header-reveal-interactive")&&currentReveal(true).content>0)attr(header,"data-header-reveal-interactive","true");
+   setMode(m.target==="floating"?"entering":"leaving",g,g.viewportTop);schedule();return;
+  }
   if(m.target==="natural"&&!naturalVisible(g)&&!atOrigin(g)){m.target="parked";target="parked";}
   const end=targetTop(m.target,g),p=Math.min(1,Math.max(0,(now-m.started)/transitionDuration)),y=m.from+(end-m.from)*easedProgress(p);
   if(p>=1||same(y,end)&&p>.85){settle(m.target,g);return;}

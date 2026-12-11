@@ -10,6 +10,8 @@ Quatre feuilles décoratives hors flux, non interactives, à rayon fixe (3, 8, 1
 
 Le fond naturel ordinaire conserve une bordure structurelle transparente et le fond du thème. Le menu ordinaire utilise la palette du thème, le menu immersif conserve l'inverse. Le fallback sans filtre/masque, en transparence réduite ou couleurs forcées, est lisible sans modification des actions.
 
+Lors d'une réapparition flottante, le header reste à sa position finale : les cinq feuilles du verre fondent pendant 120 ms, puis le logo, les commandes et la navigation apparaissent pendant 140 ms (fondu et léger déplacement vertical). La disparition inverse les deux phases. Les opacités réellement peintes servent de point de départ lors d'une inversion rapide du scroll. La Web Animations API anime seulement les feuilles et les éléments de contenu ; le contrôleur conserve la géométrie et les cas particuliers de retour à l'origine, de focus, de menu et de surface prioritaire. En mouvement réduit, la stabilisation reste immédiate ; sans Web Animations API, le mouvement positionnel historique est conservé.
+
 ## Compatibilité et recette
 
 Le navigateur Safari contrôle seul son chrome Liquid Glass. La page conserve viewport-fit cover et la gestion de visualViewport/safe areas de 044. Les tests Chromium et WebKit desktop n'établissent pas une preuve sur iPhone physique ou Chrome Android. Voir la matrice et les limites dans `../specs/047-adaptive-glass-header/review/qualification.md` côté workspace backend.

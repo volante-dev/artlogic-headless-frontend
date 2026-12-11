@@ -91,7 +91,13 @@
 .glassTint { background:linear-gradient(to bottom,var(--site-color-background) 0%,var(--site-color-background) var(--glass-edge),transparent 100%); }
 .header[data-header-scroll-fixed="true"]:is([data-header-scroll-state="entering"],[data-header-scroll-state="floating"],[data-header-scroll-state="leaving"]):not([data-header-scroll-priority="surface"]):not([data-header-menu-appearance="immersive"]) { background-color:transparent; }
 .header[data-header-scroll-fixed="true"]:is([data-header-scroll-state="entering"],[data-header-scroll-state="floating"],[data-header-scroll-state="leaving"]):not([data-header-scroll-priority="surface"]):not([data-header-menu-appearance="immersive"]) .glass { display:block; }
-.header[data-header-scroll-state="leaving"] :is(.glassLayer,.glassTint) { animation:glass-depart 260ms cubic-bezier(.23,1,.32,1) both; }
+/* A staged reveal keeps the root stationary and transparent. Each glass leaf
+   and each control animates independently; no opacity on their ancestors. */
+.header[data-header-scroll-motion="reveal"] { transition:none; }
+.header[data-header-scroll-motion="reveal"] :is(.glassLayer,.glassTint,[data-header-reveal-content]) { opacity:0; }
+.header[data-header-scroll-motion="reveal"]:not([data-header-reveal-interactive="true"]) { pointer-events:none; }
+/* Alignment with the natural origin remains its existing positional handoff. */
+.header[data-header-scroll-motion="position"][data-header-scroll-state="leaving"] :is(.glassLayer,.glassTint) { animation:glass-depart 260ms cubic-bezier(.23,1,.32,1) both; }
 @keyframes glass-depart { from { opacity:1; } to { opacity:0; } }
 
 @supports ((backdrop-filter:blur(3px)) or (-webkit-backdrop-filter:blur(3px))) and ((mask-image:linear-gradient(black,transparent)) or (-webkit-mask-image:linear-gradient(black,transparent))) {
@@ -160,7 +166,7 @@
   .header[data-header-menu-appearance="standard"] .controls { color:CanvasText; }
 }
 @media(prefers-reduced-motion:reduce) {
-  .header[data-header-scroll-state="leaving"] :is(.glassLayer,.glassTint) { animation:none;display:none; }
+  .header[data-header-scroll-motion="position"][data-header-scroll-state="leaving"] :is(.glassLayer,.glassTint) { animation:none;display:none; }
 }
 .header[data-header-scroll-state="parked"],.header[data-header-scroll-priority="surface"]{pointer-events:none}
 @media(max-width:1099px){.header[data-header-scroll-fixed="true"]:not([data-menu-state="closed"]){z-index:1000}}

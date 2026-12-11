@@ -80,7 +80,16 @@ test("actual Chromium touch input reveals and hides header",async({browser,brows
  const context=await browser.newContext({baseURL:process.env.STORYBOOK_TEST_ORIGIN,viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try{const page=await context.newPage();await visit(page,390,844);await position(page,1000);await state(page,"parked");
  const cdp=await context.newCDPSession(page);
- async function swipe(from:number,to:number){await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:180,y:from}]});for(let i=1;i<=8;i++){await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:180,y:from+(to-from)*i/8}]});await page.waitForTimeout(25);}await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});}
+ async function swipe(from:number,to:number){
+  // A touch fling can settle at a different document offset on each engine.
+  // Start in the main's side gutter so the second gesture cannot land in the
+  // fixture's nested scroller (which must not change root header intent).
+  const x=await page.locator("main").evaluate(n=>Math.round(n.getBoundingClientRect().left+8));
+  expect(await page.evaluate(({x,y})=>Boolean(document.elementFromPoint(x,y)?.closest("[data-scroll-demo-inner],[data-scroll-demo-horizontal]")),{x,y:from})).toBe(false);
+  const initial=await page.evaluate(()=>scrollY);
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y:from}]});for(let i=1;i<=8;i++){await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x,y:from+(to-from)*i/8}]});await page.waitForTimeout(25);}await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+  await expect.poll(()=>page.evaluate(()=>scrollY).then(y=>(y-initial)*Math.sign(from-to))).toBeGreaterThanOrEqual(16);
+ }
  await swipe(300,480);await state(page,"floating");await page.waitForTimeout(500);await swipe(480,300);await state(page,"parked");
  }finally{await context.close();}
 });
