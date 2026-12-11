@@ -110,6 +110,8 @@ for(const width of [390,1440])test("glass fades without a horizontal shoulder on
  console.log("glass contour",info.project.name,width,JSON.stringify({samples,tintCurvature,edgeCurvature}));
  await info.attach("large-edge-profile",{body:JSON.stringify({samples,tintCurvature,edgeCurvature}),contentType:"application/json"});
  await info.attach("large-edge-visual",{body:pixels,contentType:"image/png"});
+ // Preserve the dark field through the glass instead of washing it out.
+ expect(samples[0]!.tint).toBeLessThanOrEqual(.625);
  expect(Math.max(...tintCurvature)).toBeLessThanOrEqual(.025);
  if(info.project.name!=="webkit"||samples[0]!.spread>.02){
   expect(samples[0]!.spread).toBeGreaterThan(.10);
