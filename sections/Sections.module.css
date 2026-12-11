@@ -13,6 +13,7 @@
 .figure figcaption { display:block; margin-top:12px; color:var(--site-color-mutedText); }
 .imagePlaceholder { display:grid; place-items:center; aspect-ratio:4/5; padding:24px; background:var(--site-color-mutedSurface); color:var(--site-color-mutedText); }
 .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px; list-style:none; padding:0; margin:40px 0 0; }
+.grid.expertiseSteps { gap:clamp(28px,4vw,56px); }
 .grid > *,.strip > * { min-width:0; }
 .strip { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(240px,35%); align-items:start; overflow-x:auto; overscroll-behavior-x:contain; gap:2px; padding:8px 6px 24px; margin:32px -6px 0; list-style:none; scroll-snap-type:x proximity; }
 .strip > * { scroll-snap-align:start; }

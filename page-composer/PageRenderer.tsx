@@ -79,7 +79,7 @@ function CorePageContents({presentation,siteName,demonstration=false,data,contac
       if(data?.contactArtwork&&section.id===contactReference?.blockId&&(section.type==="form"||section.type==="formImage"))return <Fragment key={section.id}>{before}<ContactArtworkSection section={section} artwork={data.contactArtwork}/></Fragment>;
       // Correlation was checked above; the mapped registry gives each view its exact union member.
       const View=sectionRegistry[section.type] as ComponentType<{section:PresentationSection}&SectionContext>;
-      return <Fragment key={section.id}>{before}<SectionMediaPriority deferred={defer(index)}>{createElement(View,{section,headingLevel:!business&&section.id===firstTitle?.id?"h1":"h2",siteName,demonstration,data,prioritizeHeroPoster:Boolean(presentation.homeOptimized&&pageKey==="home"&&index===0),exploreTarget:sections[index+1]?.id})}</SectionMediaPriority></Fragment>;
+      return <Fragment key={section.id}>{before}<SectionMediaPriority deferred={defer(index)}>{createElement(View,{section,pageKey,headingLevel:!business&&section.id===firstTitle?.id?"h1":"h2",siteName,demonstration,data,prioritizeHeroPoster:Boolean(presentation.homeOptimized&&pageKey==="home"&&index===0),exploreTarget:sections[index+1]?.id})}</SectionMediaPriority></Fragment>;
     })}
     {slot(sections.length)}
     {includeContactForm&&pageKey==="contact"&&<ContactForm configuration={contactConfiguration} mode={contactMode} headingLevel={sections.length?"h2":"h1"}/>}

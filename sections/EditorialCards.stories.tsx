@@ -1,5 +1,7 @@
 import type {Meta,StoryObj} from "@storybook/nextjs-vite";
 import {SectionStory} from "../.storybook/SectionStory";
+import {EditorialCards} from "./EditorialCards";
+import {fixtureId} from "../.storybook/section-fixtures";
 const meta={title:"Sections/EditorialCards",component:SectionStory,args:{type:"editorialCards"},tags:["autodocs"]} satisfies Meta<typeof SectionStory>;
 export default meta;
 type Story=StoryObj<typeof meta>;
@@ -7,3 +9,4 @@ export const Grid:Story={args:{variant:"grid",state:"normal"}};
 export const List:Story={args:{variant:"list",state:"normal"}};
 export const Long:Story={args:{variant:"grid",state:"long"}};
 export const Empty:Story={args:{variant:"grid",state:"empty"}};
+export const ExpertiseSteps:Story={args:{variant:"grid"},render:()=> <main id="contenu" data-page-key="expertise"><EditorialCards pageKey="expertise" headingLevel="h1" section={{id:fixtureId(700),schemaVersion:1,type:"editorialCards",variant:"grid",props:{heading:"Votre demande en 5 étapes",items:Array.from({length:5},(_,i)=>({id:fixtureId(701+i),heading:`0${i+1}. Étape de démonstration`,excerpt:"Un paragraphe pour vérifier l’espace entre les étapes et leur lisibilité sur tous les écrans."}))}}}/></main>};
