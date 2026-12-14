@@ -41,3 +41,18 @@
 @media(prefers-reduced-motion:reduce) { .close,.languages { transition:none; } }
 
 .paper:has([data-artwork-experience][data-rail-tone="image"]) .close svg { filter:drop-shadow(0 1px 2px rgba(0,0,0,.8)) drop-shadow(0 3px 7px rgba(0,0,0,.4)); }
+
+.documentLoader {
+  display:block;
+  inline-size:30px;
+  block-size:30px;
+  border:1px solid currentColor;
+  border-inline-end-color:transparent;
+  border-radius:50%;
+  animation:artwork-document-loading 850ms linear infinite;
+}
+.documentLoaderImage { inline-size:auto; block-size:auto; max-inline-size:96px; max-block-size:96px; }
+@keyframes artwork-document-loading { to { transform:rotate(1turn); } }
+@media(prefers-reduced-motion:reduce) { .documentLoader { animation:none; } }
+
+:global(html[data-artwork-document-suspended="true"]) .deferredControls{visibility:hidden;pointer-events:none}

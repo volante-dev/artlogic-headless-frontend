@@ -1,6 +1,8 @@
 "use client";
 import {useId,useRef,useState,useSyncExternalStore,useCallback,useLayoutEffect,type ReactNode} from "react";
 import Dialog from "@mui/material/Dialog";
+import {ArtworkLoadingIndicator} from "./ArtworkLoadingIndicator";
+import type {ArtworkLoaderPreview} from "../../lib/artworks/artwork-document-validate";
 import {LoadingIndicator} from '../SiteLoading';
 import {useSiteContent} from "../SiteContentProvider";
 import {localizedPath} from "../../lib/i18n/routes";
@@ -11,7 +13,7 @@ import {ArtworkDialogInteractionContext} from "./ArtworkDialogInteractionContext
 import {useArtworkOpening} from "./ArtworkOpeningBoundary";
 import {ArtworkDialogControlsContext,useDialogControlsCoverage} from "./ArtworkDialogControlsContext";
 import styles from "./ArtworkDialogShell.module.css";
-export function ArtworkDialogShell({children,title,artworkRef,locale,publicAddress,suspended=false,transient=false}:{children:ReactNode;title?:string;artworkRef?:string;locale?:string;publicAddress?:import("../../lib/artworks/addresses").ArtworkAddress;suspended?:boolean;transient?:boolean}){
+export function ArtworkDialogShell({children,title,artworkRef,locale,publicAddress,suspended=false,transient=false,optimized=false,loaderPreview}:{children:ReactNode;title?:string;artworkRef?:string;locale?:string;publicAddress?:import("../../lib/artworks/addresses").ArtworkAddress;suspended?:boolean;transient?:boolean;optimized?:boolean;loaderPreview?:ArtworkLoaderPreview|null}){
  const site=useSiteContent(),navigation=useArtworkNavigation(),opening=useArtworkOpening(),label=useId(),heading=useId(),activeLocale=locale??site.locale;
  useSyncExternalStore(opening?.subscribe??(()=>()=>{}),opening?.snapshot??(()=>0),()=>0);
  const [closeRequested,setCloseRequested]=useState(false),closing=(opening?opening.isClosing:closeRequested)||Boolean(navigation?.restoring);
@@ -25,11 +27,13 @@ export function ArtworkDialogShell({children,title,artworkRef,locale,publicAddre
  useLayoutEffect(()=>{if(!transient&&!suspended)frameReady?.();},[frameReady,transient,suspended]);
  const close=useCallback(()=>{setCloseRequested(true);if(navigation)navigation.close();else void (async()=>{await opening?.startClosing();window.location.replace(localizedPath("/artworks",activeLocale,site.defaultLocale));})();},[opening,navigation,activeLocale,site.defaultLocale]);
  useLayoutEffect(()=>{if(suspended)return;const escape=(event:KeyboardEvent)=>{if(event.key!=="Escape"||!opening||opening.phase==="complete")return;event.preventDefault();event.stopPropagation();if(!handler.current?.run())close();};document.addEventListener("keydown",escape,true);return ()=>document.removeEventListener("keydown",escape,true);},[opening,close,suspended]);
+ // The opening boundary owns the optimized entrance. Starting the MUI
+ // Fade at zero opacity would hide the server-rendered image until hydration.
  // disablePortal preserves the routed DOM; the default body container owns the page scroll lock.
  return <Dialog data-artwork-dialog-shell hideBackdrop={Boolean(opening)} open={!suspended} keepMounted fullScreen disablePortal lang={activeLocale} transitionDuration={0}
   aria-labelledby={label+" "+heading} onClose={(_event,reason)=>{if(reason==="escapeKeyDown"&&!handler.current?.run())close();}}
-  slotProps={{paper:{className:styles.paper,ref:paper,sx:{backgroundColor:"transparent"}},backdrop:{className:styles.backdrop}}}>
-   <div className={styles.loading} data-artwork-loading aria-hidden="true"><LoadingIndicator centered decorative/></div>
+  slotProps={{transition:optimized?{appear:false}:undefined,paper:{className:styles.paper,ref:paper,sx:{backgroundColor:"transparent"}},backdrop:{className:styles.backdrop}}}>
+   <div className={styles.loading} data-artwork-loading aria-hidden="true">{optimized?<ArtworkLoadingIndicator pending={!suspended&&(!navigation?.visit||navigation.visit.state==="pending")} started={navigation?.visit?.started} preview={loaderPreview}/>:<LoadingIndicator centered decorative/>}</div>
    <span id={label} className={styles.srOnly}>{title??site.messages["gallery.presentation"]}</span>
    <div ref={controls} className={styles.controls} data-artwork-dialog-controls>
     <div className={styles.deferredControls}>{(artworkRef??navigation?.activeReference)&&<ArtworkLanguageSelector publicAddress={publicAddress} artworkRef={(artworkRef??navigation?.activeReference)!} locale={activeLocale}/>}</div>

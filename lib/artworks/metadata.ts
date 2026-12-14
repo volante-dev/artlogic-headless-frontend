@@ -4,12 +4,22 @@ import {cache} from "react";
 import type {Metadata} from "next";
 import {getGalleryExperience} from "./server";
 import {getPublicPresentation} from "../presentation/client";
+import {loadOptimizedArtworkDocument} from "./artwork-document-server";
+import {loadConfig} from "../config/env";
+import {artworkRequestContext} from "./artwork-document-request";
+import {artworkFetchSignal} from "./artwork-document-budget";
 import {loadSiteContent} from "../i18n/load-site-content";
 /** Request-local memoization only; visibility is never cached between requests. */
 export const resolveArtworkDocument=cache(async(reference:string,locale:string)=>{
-  const [experience,presentation]=await Promise.all([getGalleryExperience(reference,locale),getPublicPresentation("artworkDetail",locale,undefined,undefined,true,true,false)]);
+  if(loadConfig().PUBLIC_ARTWORK_DOCUMENT_RENDER_ENABLED==="true"){
+    const document=await loadOptimizedArtworkDocument(reference,locale);
+    if(!document)throw new Error("artwork_document_unavailable");
+    return {experience:document.experience,presentation:document.presentation,optimized:true as const,loaderPreview:document.loaderPreview};
+  }
+  const context=await artworkRequestContext();
+  const [experience,presentation]=await Promise.all([getGalleryExperience(reference,locale,context?artworkFetchSignal(context.budget.apiRemaining()):undefined),getPublicPresentation("artworkDetail",locale,undefined,undefined,true,true,false)]);
   if(experience.presentationReleaseId!==presentation.releaseId)throw new Error("artwork_release_changed");
-  return {experience,presentation};
+  return {experience,presentation,optimized:false as const,loaderPreview:null};
 });
 export async function artworkMetadata(reference:string,locale:string):Promise<Metadata>{
   const site=await loadSiteContent(),m=site.messages;

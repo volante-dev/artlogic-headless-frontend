@@ -1,5 +1,6 @@
 "use client";
 import {createContext,useContext,type RefObject} from "react";
+import type {ArtworkVisitSnapshot} from "../../lib/artworks/artwork-visit-state";
 import type {MobileArtworkVisualSnapshot} from "../../lib/artworks/interaction";
 export interface ArtworkNavigation {
   collection?:"artworks"|"masterpieces";
@@ -18,6 +19,14 @@ export interface ArtworkNavigation {
   activeLocale?:string;
   activeReference?:string;
   frameReady?:()=>void;
+  /** The absolute visitor attempt owns admission independently of route/frame mount. */
+  visit?:ArtworkVisitSnapshot;
+  acceptsVisit?:(generation:number,reference?:string,locale?:string)=>boolean;
+  markVisit?:(generation:number,state:"essentialReady"|"ready"|"unavailable"|"error")=>boolean;
+  restartVisit?:()=>number|null;
+  /** Retry the navigation request without duplicating its visit history entry. */
+  retryVisit?:()=>void;
+  requiresFreshRead?:boolean;
 }
 export const ArtworkNavigationContext=createContext<ArtworkNavigation|null>(null);
 export function useArtworkNavigation(){return useContext(ArtworkNavigationContext);}

@@ -27,7 +27,7 @@ function projection<T>(read:ExtensionRead<T>,module:string,presentation:PublicPr
 /** The base and capability checks are independent; both sidecars only depend
  * on the base's release. Never mix different publication revisions, even if
  * one sidecar reports a release change while the other succeeds. */
-export async function loadPresentationWithExtensions(load:()=>Promise<PublicPresentation>,options:{instagram:boolean;expectedReleaseId?:string;onBase?:(presentation:PublicPresentation)=>void}){
+export async function loadPresentationWithExtensions(load:()=>Promise<PublicPresentation>,options:{instagram:boolean;expectedReleaseId?:string;onBase?:(presentation:PublicPresentation)=>void;signal?:AbortSignal}){
  const base=load(),team=availability(teamAvailable),instagram=options.instagram?availability(instagramAvailable):Promise.resolve<Availability>("disabled");
  const reads=(p:PublicPresentation):Promise<[ExtensionRead<TeamExtension>,ExtensionRead<InstagramStripExtension>]>=>
   Promise.all([
@@ -36,7 +36,7 @@ export async function loadPresentationWithExtensions(load:()=>Promise<PublicPres
   ]);
  let presentation=await base;
  options.onBase?.(presentation);
- let results=await reads(presentation);
+ let results=await (options.signal?abortable(reads(presentation),options.signal):reads(presentation));
  if(!options.expectedReleaseId&&results.some(result=>result.state==="release_changed")){
   try{
    const fresh=await load();
@@ -48,4 +48,12 @@ export async function loadPresentationWithExtensions(load:()=>Promise<PublicPres
  }
  const teamExtension=projection(results[0],"team",presentation),instagramExtension=projection(results[1],"instagram",presentation);
  return {...presentation,...(teamExtension!==undefined?{teamExtension}:{}),...(instagramExtension!==undefined?{instagramExtension}:{})};
+}
+
+function abortable<T>(work:Promise<T>,signal:AbortSignal):Promise<T>{
+ return new Promise((resolve,reject)=>{
+  const abort=()=>reject(signal.reason);
+  if(signal.aborted)abort();else signal.addEventListener("abort",abort,{once:true});
+  void work.then(resolve,reject).finally(()=>signal.removeEventListener("abort",abort));
+ });
 }

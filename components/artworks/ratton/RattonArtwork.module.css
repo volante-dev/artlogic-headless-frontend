@@ -65,3 +65,11 @@
  .timelineStep[aria-current]>span{opacity:1}
 }
 @media(prefers-reduced-motion:reduce){.photo,.photo[data-current="true"],.navigation button{transition:none}}
+
+.documentLinks{display:none}
+:global(html[data-artwork-document="static"]) .experience:has(.documentLinks){display:block;height:auto;overflow:visible}
+:global(html[data-artwork-document="static"]) .experience:has(.documentLinks) .viewport{display:block;overflow:visible}
+:global(html[data-artwork-document="static"]) .experience:has(.documentLinks) .media{height:40svh}
+:global(html[data-artwork-document="static"]) .experience:has(.documentLinks) .reading{overflow:visible}
+:global(html[data-artwork-document="static"]) .experience:has(.documentLinks) .navigation{display:none}
+:global(html[data-artwork-document="static"]) .documentLinks{display:flex;flex-wrap:wrap;gap:16px;padding:12px 20px}

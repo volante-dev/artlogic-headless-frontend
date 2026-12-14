@@ -22,6 +22,13 @@ const loadHeaderCommerce=cache(async(locale:string):Promise<HeaderCommerceAvaila
 });
 export const loadHeaderRouteContext=cache(async():Promise<HeaderRouteSnapshot>=>{
  const context=await headers(),path=context.get('x-site-path')??'/',section=context.get('x-site-section');
+ const artwork=/^\/artworks\/([a-z0-9-]{1,113})$/i.exec(path);
+ if(artwork&&loadConfig().PUBLIC_ARTWORK_DOCUMENT_RENDER_ENABLED==="true"){
+  const site=await loadSiteContent();
+  const {loadOptimizedArtworkDocument}=await import('../artworks/artwork-document-server');
+  const document=site.contentUnavailable?null:await loadOptimizedArtworkDocument(artwork[1]!,site.locale).catch(()=>null);
+  return {version:1,requestId:randomUUID(),scope:'public',site,locale:site.locale,hrefKey:localizedPath(path,site.locale,site.policy.defaultLocale)+(context.get('x-site-query')??''),pageKey:'artworkDetail',section:'artworks',immersive:false,status:'ready',presentation:document?.presentation};
+ }
  const [site,presentationRead]=await Promise.all([loadSiteContent(),context.get('x-site-error')==='page'?Promise.resolve(null):loadPublicPresentation().catch(()=>null)]);
  const result:HeaderRouteSnapshot={version:1,requestId:randomUUID(),scope:'public',site,locale:site.locale,hrefKey:localizedPath(path,site.locale,site.policy.defaultLocale)+(context.get('x-site-query')??''),pageKey:'unknown',section:sections.includes(section as Section)?section as Section:null,immersive:false,status:'ready'};
 

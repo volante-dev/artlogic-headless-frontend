@@ -1,7 +1,10 @@
+import {logArtworkRequest} from "./lib/artworks/artwork-document-diagnostics";
+import {ARTWORK_ROUTING_CONTEXT,ARTWORK_ROUTING_ID,ARTWORK_ROUTING_PATH,currentArtworkRequestContext,newArtworkRequestContext,setArtworkRequestContext,stripArtworkRequestContext,withArtworkRequestContext} from "./lib/artworks/artwork-document-request";
+import {ARTWORK_TRACE_HEADER,artworkFetchSignal} from "./lib/artworks/artwork-document-budget";
 import {artworkHistoryFallback} from './lib/seo/artwork-legacy-routing';
 import {getSiteContent} from './lib/api/site-content';
 import {hasRuntimeModule} from './lib/i18n/site-messages';
-import {readRuntimeLanguagePolicy} from './lib/i18n/runtime-policy';
+import {readArtworkLanguagePolicy,readRuntimeLanguagePolicy} from './lib/i18n/runtime-policy';
 import {routingLanguagePolicy,encodeLanguageRequest,languageContextHeader} from './lib/i18n/runtime-routing';
 import {isLanguagePolicyChanged,withRuntimeLanguageRequest} from './lib/i18n/request-language';
 import type {RoutingPolicy} from './lib/i18n/routes';
@@ -14,6 +17,7 @@ import {classifyRoute,isTechnicalPath,localizedPath,preservedQuery} from "./lib/
 
 export async function proxy(request:NextRequest){
   const pathname=request.nextUrl.pathname,context=new Headers(request.headers);
+  stripArtworkRequestContext(context);
   for(const key of ["x-site-page-status","x-site-page-key","x-site-page-release-id","x-site-page-canonical","x-site-locale","x-site-path","x-site-section","x-site-query","x-site-error","x-site-artwork-status","x-site-article-id","x-site-article-status"])context.delete(key);
   for(const key of [...context.keys()])if(key.startsWith("x-site-language-"))context.delete(key);
   // Dedicated cache/probe endpoints must never resolve their own runtime policy.
@@ -26,11 +30,25 @@ export async function proxy(request:NextRequest){
   }
   if(pathname==='/api/link-in-bio')return NextResponse.next({request:{headers:context}});
   if(isTechnicalPath(pathname))return NextResponse.next({headers:privateHeaders,request:{headers:context}});
+  if(/^\/(?:[a-z]{2,3}(?:-[a-z0-9]{2,8})*\/)?artworks\/[^/]+$/i.test(pathname)||artworkHistoryFallback(pathname)){
+    const started=performance.now();
+    const artwork=newArtworkRequestContext(loadConfig().PUBLIC_ARTWORK_DOCUMENT_RENDER_ENABLED==="true");
+    setArtworkRequestContext(context,artwork);
+    logArtworkRequest(artwork.traceId,"ingress",started,{remainingMs:artwork.budget.remaining()});
+    const response=await withArtworkRequestContext(artwork,()=>resolveProxyLanguage(request,context));
+    response.headers.set(ARTWORK_TRACE_HEADER,artwork.traceId);
+    logArtworkRequest(artwork.traceId,"routing",started,{status:response.status,remainingMs:artwork.budget.remaining()});
+    return response;
+  }
   return resolveProxyLanguage(request,context);
 }
 async function resolveProxyLanguage(request:NextRequest,cleanContext:Headers,retried=false){
   const context=new Headers(cleanContext);
-  const read=await readRuntimeLanguagePolicy(retried),resolved=routingLanguagePolicy(read);
+  const artwork=currentArtworkRequestContext();
+  const read=artwork?.strict
+    ?await readArtworkLanguagePolicy(artworkFetchSignal(artwork.budget.apiRemaining(),request.signal))
+    :await readRuntimeLanguagePolicy(retried);
+  const resolved=routingLanguagePolicy(read);
   if(resolved.kind==='unavailable'){
     const main=String(loadConfig().SITE_DEFAULT_LOCALE);context.set('x-site-locale',main);context.set('x-site-path','/');context.set('x-site-section','');context.set('x-site-error','page');context.set('x-site-page-status','503');context.set('x-site-language-unavailable','1');
     return NextResponse.rewrite(new URL('/'+main,request.url),{status:request.headers.get('rsc')==='1'?200:503,headers:privateHeaders,request:{headers:context}});
@@ -105,7 +123,12 @@ async function routePublicRequest(request:NextRequest,context:Headers,policy:Rou
   }
   if(route.kind==="artwork")try{
     const {resolveArtworkAddress}=await import("./lib/artworks/server");
-    const resolution=await resolveArtworkAddress(route.artworkId!,route.locale);
+    const resolution=await resolveArtworkAddress(route.artworkId!,route.locale,request.signal);
+    if(currentArtworkRequestContext()?.strict){
+      context.set(ARTWORK_ROUTING_ID,resolution.address.artworkId);
+      context.set(ARTWORK_ROUTING_PATH,resolution.address.canonicalPath);
+      context.set(ARTWORK_ROUTING_CONTEXT,resolution.contextRevision);
+    }
     if(resolution.redirect||route.explicitDefault)return NextResponse.redirect(new URL(resolution.address.canonicalPath,request.url),{status:resolution.redirectStatus??308,headers:privateHeaders});
   }catch(error){if(isLanguagePolicyChanged(error))throw error;
     artworkStatus=error instanceof PublicApiError&&error.status===404?404:503;context.set("x-site-artwork-status",String(artworkStatus));

@@ -4,9 +4,14 @@ import {gsap} from "gsap";
 import {useGSAP} from "@gsap/react";
 import {useArtworkOpening} from "../ArtworkOpeningBoundary";
 gsap.registerPlugin(useGSAP);
-export function useRattonArtworkEntrance(root:RefObject<HTMLElement|null>,visitKey:string){
+export function useRattonArtworkEntrance(root:RefObject<HTMLElement|null>,visitKey:string,optimized=false){
  const opening=useArtworkOpening();
  useGSAP((_,safe)=>{const node=root.current;if(!node||!opening)return;const unregister=opening.register("root",node);
+  if(optimized){
+   node.setAttribute("data-ratton-image-ready","ready");
+   opening.claimContentReveal();
+   return unregister;
+  }
   if(opening.hasRevealedContent)return unregister;
   let alive=true,revealed=false,pendingSource='';node.setAttribute('data-ratton-image-ready','pending');gsap.set(node,{autoAlpha:0});
   const reveal=safe!(()=>{if(!alive||revealed||opening.isClosing)return;revealed=true;node.setAttribute('data-ratton-image-ready','ready');
@@ -22,5 +27,5 @@ export function useRattonArtworkEntrance(root:RefObject<HTMLElement|null>,visitK
   const observer=new MutationObserver(scan);observer.observe(node,{childList:true,subtree:true,attributes:true,attributeFilter:['src','srcset','data-ratton-current']});
   node.addEventListener('load',scan,true);node.addEventListener('error',scan,true);scan();
   return()=>{alive=false;observer.disconnect();node.removeEventListener('load',scan,true);node.removeEventListener('error',scan,true);node.removeAttribute('data-ratton-image-ready');unregister();};
- },{scope:root,dependencies:[opening,visitKey],revertOnUpdate:true});
+ },{scope:root,dependencies:[opening,visitKey,optimized],revertOnUpdate:true});
 }

@@ -13,3 +13,17 @@ it('warms the whole series with at most three outstanding decodes and responsive
 it('continues after a failed speculative image and stops queuing when the visit closes',async()=>{
  const h=harness(),warm=preloadRattonArtworkImages(photos,true,h.create);h.jobs[0]!.reject();await Promise.resolve();await Promise.resolve();expect(h.jobs).toHaveLength(4);expect(h.jobs[0]!.image.sizes).toContain('100dvh');warm.dispose();await warm.done;expect(h.jobs).toHaveLength(4);
 });
+it('warms a single background candidate and reuses the same 046 path on the next schedule',async()=>{
+ const h=harness(),decoded=new Set<string>();
+ const options={concurrency:1,durable:true,navigation:true,decoded};
+ const first=preloadRattonArtworkImages(photos.slice(0,2),false,h.create,options);
+ expect(h.jobs).toHaveLength(1);
+ expect(h.declarations[0]![0]).toContain('/public-media/v1/artwork/');
+ expect(h.jobs[0]!.image.sizes).toContain('40svh - 48px');
+ h.jobs[0]!.resolve();
+ await Promise.resolve();
+ h.jobs[1]!.resolve();
+ await first.done;
+ await preloadRattonArtworkImages(photos.slice(0,2),false,h.create,options).done;
+ expect(h.jobs).toHaveLength(2);
+});

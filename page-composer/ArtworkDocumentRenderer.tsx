@@ -1,27 +1,25 @@
 "use client";
 import {useArtworkView} from "../components/artworks/ArtworkViewProvider";
-import {RattonArtworkExperience} from "../components/artworks/ratton/RattonArtworkExperience";
-import {useContactExecutionMode} from "../lib/contact/execution";
+import dynamic from "next/dynamic";
+import type {ReactNode} from "react";
 import {ClientComponentsProvider,useClientComponents} from "../clients/ClientComponentsProvider";
-import {PageRenderer} from "./PageRenderer";
+import {ArtworkSupplementalSections} from "./ArtworkSupplementalSections";
 import {assertRenderableSection} from "./registry";
 import type {PublicPresentation} from "../lib/presentation/types";
 import type {ArtworkContent} from "../components/artworks/ArtworkInformation";
-export interface ArtworkDocumentRendererProps {presentation:Omit<PublicPresentation,"releaseId">&{releaseId?:string};content:ArtworkContent;siteName:string;demonstration?:boolean}
+const RattonArtworkExperience=dynamic(()=>import("../components/artworks/ratton/RattonArtworkExperience").then(module=>module.RattonArtworkExperience));
+export interface ArtworkDocumentRendererProps {presentation:Omit<PublicPresentation,"releaseId">&{releaseId?:string};content:ArtworkContent;siteName:string;demonstration?:boolean;optimized?:boolean;supplementalContent?:ReactNode}
 /** The required artwork scene always leads; additional sections keep their relative order. */
-export function ArtworkDocumentRenderer({presentation,content,siteName,demonstration}:ArtworkDocumentRendererProps){
-  return <ClientComponentsProvider profileId={presentation.profileId}><ArtworkContents presentation={presentation} content={content} siteName={siteName} demonstration={demonstration}/></ClientComponentsProvider>;
+export function ArtworkDocumentRenderer({presentation,content,siteName,demonstration,optimized,supplementalContent}:ArtworkDocumentRendererProps){
+  return <ClientComponentsProvider profileId={presentation.profileId}><ArtworkContents supplementalContent={supplementalContent} optimized={optimized} presentation={presentation} content={content} siteName={siteName} demonstration={demonstration}/></ClientComponentsProvider>;
 }
-function ArtworkContents({presentation,content,siteName,demonstration}:ArtworkDocumentRendererProps){
+function ArtworkContents({presentation,content,siteName,demonstration,optimized,supplementalContent}:ArtworkDocumentRendererProps){
   const view=useArtworkView();
-  const contactMode=useContactExecutionMode("live");
   const {ArtworkExperience,ArtworkInformation,ArtworkProgress}=useClientComponents();
   for(const section of presentation.sections)assertRenderableSection(section);
   const required=presentation.sections.filter(section=>section.type==="artworkDetails");
   if(required.length!==1)throw new Error("artwork_scene_required");
-  const sections=presentation.sections.filter(section=>section.type!=="artworkDetails");
-  const extension=presentation.teamExtension;const teamExtension=extension?{...extension,section:extension.section?{...extension.section,afterSectionId:extension.section.afterSectionId===required[0]!.id?null:extension.section.afterSectionId}:null,...("diagnostic" in extension?{diagnostic:extension.diagnostic?{...extension.diagnostic,afterSectionId:extension.diagnostic.afterSectionId===required[0]!.id?null:extension.diagnostic.afterSectionId}:null}:{})}:undefined;
-  const supplementalContent=sections.length>0||teamExtension?.section||teamExtension&&"diagnostic" in teamExtension&&teamExtension.diagnostic||presentation.instagramExtension?.placements.length?<PageRenderer presentation={{...presentation,sections,teamExtension}} data={{artwork:content.artwork}} siteName={siteName} demonstration={demonstration} includeContactForm={false} contactMode={contactMode} applyTranslation={false} instagramSupplementalAnchor={required[0]!.id}/>:undefined;
-  if(view==="lucas-ratton")return <RattonArtworkExperience id={required[0]!.id} content={content} supplementalContent={supplementalContent}/>;
-  return <ArtworkExperience id={required[0]!.id} content={content} InformationView={ArtworkInformation} ProgressView={ArtworkProgress} supplementalContent={supplementalContent}/>;
+  const supplements=optimized?supplementalContent:<ArtworkSupplementalSections presentation={presentation} artwork={content.artwork} siteName={siteName} demonstration={demonstration}/>;
+  if(view==="lucas-ratton")return <RattonArtworkExperience optimized={optimized} id={required[0]!.id} content={content} supplementalContent={supplements}/>;
+  return <ArtworkExperience optimized={optimized} id={required[0]!.id} content={content} InformationView={ArtworkInformation} ProgressView={ArtworkProgress} supplementalContent={supplements}/>;
 }

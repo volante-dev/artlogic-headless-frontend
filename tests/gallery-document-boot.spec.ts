@@ -1,10 +1,15 @@
 import {test,expect} from '@playwright/test';import {readFileSync} from 'node:fs';
 const site=()=>JSON.parse(readFileSync(process.env.E2E_GALLERY_FIXTURE!,'utf8')).sites[0];
-test('a bundle delayed beyond ten seconds still enters the normal modal',async({page})=>{
- test.setTimeout(60000);let release!:()=>void;const gate=new Promise<void>(r=>{release=r;});await page.route('**/_next/static/**/*.js',async r=>{await gate;await r.continue();});
- const navigation=page.goto('/artworks/'+site().finaleArtworkIds[3],{waitUntil:'commit'});await navigation;await page.waitForTimeout(11000);
- expect(await page.locator('html').getAttribute('data-artwork-document')).toBe('preparing');await expect(page.locator('[data-document-description]')).not.toBeVisible();release();
- await expect(page.getByTestId('artwork-experience')).toHaveAttribute('data-artwork-opening-phase','complete',{timeout:20000});
+test('a bundle delayed past the visitor deadline reaches a terminal native or local error state, never late ownership',async({page})=>{
+ test.setTimeout(60000);let release!:()=>void;const gate=new Promise<void>(r=>{release=r;});await page.route('**/_next/static/**/*.js',async r=>{await gate;await r.continue().catch(()=>undefined);});
+ const navigation=page.goto('/artworks/'+site().finaleArtworkIds[3],{waitUntil:'commit'});await navigation;
+ try{
+  await expect(page.locator('html')).toHaveAttribute('data-artwork-document-terminal',/^(native|parser-error)$/,{timeout:10500});
+  const terminal=await page.locator('html').getAttribute('data-artwork-document-terminal');
+  if(terminal==='native')await expect(page.locator('[data-artwork-readable]')).toBeVisible();
+  else {await expect(page.locator('[data-artwork-parser-terminal]')).toBeVisible();await expect(page.locator('[data-artwork-parser-terminal] a')).toHaveCount(2);}
+ }finally{release();}
+ await page.waitForTimeout(1000);await expect(page.getByTestId('artwork-experience')).toHaveCount(0);
 });
 test('confirmed application script failure exposes the same native document',async({page})=>{
  await page.route('**/_next/static/**/*.js',r=>r.abort());await page.goto('/artworks/'+site().finaleArtworkIds[3],{waitUntil:'domcontentloaded'});
