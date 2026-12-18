@@ -58,8 +58,15 @@ const sectionSchemas=[presentationSchemas.PresentationHeroMediaSection,presentat
 const optionalContent:Partial<Record<string,ReadonlySet<string>>>={heroMedia:new Set(["heading"])};
 export const sectionDefinitions=sectionSchemas.map(schema=>{
   const type=schema.properties.type.const;
-  // Optional animated assets are negotiated independently of provisioned manifests.
-  const propsSchema=type==="heroMedia"?{...schema.properties.props,properties:Object.fromEntries(Object.entries(schema.properties.props.properties).filter(([key])=>key!=="overlayId"))}:schema.properties.props;
+  // Runtime image extensions leave provisioned manifest fingerprints intact.
+  const propsSchema=structuredClone(schema.properties.props) as unknown as Schema;
+  const props=record(propsSchema.properties);
+  delete props.overlayId;
+  delete props.imageVisibility;
+  if(props.items){
+   const itemProps=record(record(record(props.items).items).properties);
+   delete itemProps.imageVisibility;
+  }
   const requiredOn:PageKey[]=type==="artworkCatalog"?["artworks"]:type==="artworkDetails"?["artworkDetail"]:[];
   const allowedPages:PageKey[]=type==="heroMedia"?["home"]:requiredOn.length?requiredOn:[...pageKeys];
   const contrastPairs:ContrastPair[]=type==="heroMedia"?[

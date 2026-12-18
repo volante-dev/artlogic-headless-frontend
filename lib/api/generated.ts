@@ -1924,6 +1924,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/artwork-catalog/type-filters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lister les choix éditoriaux des filtres Artlogic */
+        get: operations["listAdminArtworkTypeFilters"];
+        /** Afficher ou masquer un filtre d’œuvre */
+        put: operations["updateAdminArtworkTypeFilter"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/editorial/composition/capabilities": {
         parameters: {
             query?: never;
@@ -7009,6 +7027,8 @@ export interface components {
                 };
                 decorative?: boolean;
                 focalPoint?: components["schemas"]["PresentationFocalPoint"];
+                /** @enum {string} */
+                imageVisibility?: "all" | "desktop-only" | "mobile-only";
             };
         };
         ResolvedPresentationTextImageSection: {
@@ -7030,6 +7050,8 @@ export interface components {
                 decorative?: boolean;
                 focalPoint?: components["schemas"]["PresentationFocalPoint"];
                 image?: components["schemas"]["PresentationPublicAsset"] | null;
+                /** @enum {string} */
+                imageVisibility?: "all" | "desktop-only" | "mobile-only";
             };
         };
         PresentationArtworkSelectionSection: {
@@ -7107,6 +7129,8 @@ export interface components {
                     };
                     decorative?: boolean;
                     focalPoint?: components["schemas"]["PresentationFocalPoint"];
+                    /** @enum {string} */
+                    imageVisibility?: "all" | "desktop-only" | "mobile-only";
                 }[];
             };
         };
@@ -7133,6 +7157,8 @@ export interface components {
                     decorative?: boolean;
                     focalPoint?: components["schemas"]["PresentationFocalPoint"];
                     image?: components["schemas"]["PresentationPublicAsset"] | null;
+                    /** @enum {string} */
+                    imageVisibility?: "all" | "desktop-only" | "mobile-only";
                 }[];
             };
         };
@@ -7162,6 +7188,8 @@ export interface components {
                     };
                     decorative?: boolean;
                     focalPoint?: components["schemas"]["PresentationFocalPoint"];
+                    /** @enum {string} */
+                    imageVisibility?: "all" | "desktop-only" | "mobile-only";
                 }[];
             };
         };
@@ -7184,6 +7212,8 @@ export interface components {
                     decorative?: boolean;
                     focalPoint?: components["schemas"]["PresentationFocalPoint"];
                     image?: components["schemas"]["PresentationPublicAsset"] | null;
+                    /** @enum {string} */
+                    imageVisibility?: "all" | "desktop-only" | "mobile-only";
                 }[];
             };
         };
@@ -7483,6 +7513,12 @@ export interface components {
                 contractVersion: 1;
             };
             animatedWebp?: {
+                /** @constant */
+                writable: true;
+                /** @constant */
+                contractVersion: 1;
+            };
+            imageVisibility?: {
                 /** @constant */
                 writable: true;
                 /** @constant */
@@ -7813,6 +7849,8 @@ export interface components {
                 imageSide: "left" | "right";
                 /** @description Hide the form heading at this placement only; omitted means visible. */
                 hideTitle?: boolean;
+                /** @enum {string} */
+                imageVisibility?: "all" | "desktop-only" | "mobile-only";
             };
         };
         ResolvedPresentationFormImageSection: {
@@ -7834,6 +7872,8 @@ export interface components {
                 imageSide: "left" | "right";
                 /** @description Hide the form heading at this placement only; omitted means visible. */
                 hideTitle?: boolean;
+                /** @enum {string} */
+                imageVisibility?: "all" | "desktop-only" | "mobile-only";
             };
         };
         PresentationFooterText: {
@@ -9380,6 +9420,27 @@ export interface components {
             /** Format: date-time */
             updatedAt: string | null;
             enabled: boolean;
+        };
+        ArtworkTypeFilter: {
+            id: number;
+            name: string;
+            hidden: boolean;
+        };
+        ArtworkTypeFilterPage: {
+            available: boolean;
+            catalogRevision: string;
+            items: components["schemas"]["ArtworkTypeFilter"][];
+            nextTypeId: number | null;
+        };
+        ArtworkTypeFilterUpdate: {
+            typeId: number;
+            hidden: boolean;
+            expectedRevision: string;
+        };
+        ArtworkTypeFilterResult: {
+            catalogRevision: string;
+            type: components["schemas"]["ArtworkTypeFilter"];
+            changed: boolean;
         };
         CompositionBrief: {
             locale: string;
@@ -38071,6 +38132,53 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlpError"];
+                };
+            };
+        };
+    };
+    listAdminArtworkTypeFilters: {
+        parameters: {
+            query?: {
+                afterTypeId?: string;
+                expectedRevision?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Réglage des filtres publics d’œuvres */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArtworkTypeFilterPage"];
+                };
+            };
+        };
+    };
+    updateAdminArtworkTypeFilter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArtworkTypeFilterUpdate"];
+            };
+        };
+        responses: {
+            /** @description Réglage des filtres publics d’œuvres */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArtworkTypeFilterResult"];
                 };
             };
         };
@@ -74478,4 +74586,4 @@ export interface operations {
     };
 }
 
-export const sourceSha256 = "8e13849a1bfbf949ef54c7ff2aa50aba292a6dd09924a34a2c224e1f6fefeec8";
+export const sourceSha256 = "440aabff1ee00cbcfd24f5637e893d25d96b4a01ec6d34e50c7cc9eca1c7f6b0";

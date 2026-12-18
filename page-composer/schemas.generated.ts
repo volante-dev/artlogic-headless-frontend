@@ -3566,6 +3566,14 @@ export const presentationSchemas = {
               "x",
               "y"
             ]
+          },
+          "imageVisibility": {
+            "type": "string",
+            "enum": [
+              "all",
+              "desktop-only",
+              "mobile-only"
+            ]
           }
         },
         "required": []
@@ -3925,6 +3933,14 @@ export const presentationSchemas = {
               {
                 "type": "null"
               }
+            ]
+          },
+          "imageVisibility": {
+            "type": "string",
+            "enum": [
+              "all",
+              "desktop-only",
+              "mobile-only"
             ]
           }
         },
@@ -4468,6 +4484,14 @@ export const presentationSchemas = {
                     "x",
                     "y"
                   ]
+                },
+                "imageVisibility": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "desktop-only",
+                    "mobile-only"
+                  ]
                 }
               },
               "required": [
@@ -4849,6 +4873,14 @@ export const presentationSchemas = {
                       "type": "null"
                     }
                   ]
+                },
+                "imageVisibility": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "desktop-only",
+                    "mobile-only"
+                  ]
                 }
               },
               "required": [
@@ -4996,6 +5028,14 @@ export const presentationSchemas = {
                   "required": [
                     "x",
                     "y"
+                  ]
+                },
+                "imageVisibility": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "desktop-only",
+                    "mobile-only"
                   ]
                 }
               },
@@ -5271,6 +5311,14 @@ export const presentationSchemas = {
                     {
                       "type": "null"
                     }
+                  ]
+                },
+                "imageVisibility": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "desktop-only",
+                    "mobile-only"
                   ]
                 }
               },
@@ -6734,6 +6782,14 @@ export const presentationSchemas = {
                   "x",
                   "y"
                 ]
+              },
+              "imageVisibility": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "desktop-only",
+                  "mobile-only"
+                ]
               }
             },
             "required": []
@@ -7117,6 +7173,14 @@ export const presentationSchemas = {
                         "x",
                         "y"
                       ]
+                    },
+                    "imageVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "all",
+                        "desktop-only",
+                        "mobile-only"
+                      ]
                     }
                   },
                   "required": [
@@ -7265,6 +7329,14 @@ export const presentationSchemas = {
                       "required": [
                         "x",
                         "y"
+                      ]
+                    },
+                    "imageVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "all",
+                        "desktop-only",
+                        "mobile-only"
                       ]
                     }
                   },
@@ -8018,6 +8090,14 @@ export const presentationSchemas = {
               "hideTitle": {
                 "type": "boolean",
                 "description": "Hide the form heading at this placement only; omitted means visible."
+              },
+              "imageVisibility": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "desktop-only",
+                  "mobile-only"
+                ]
               }
             },
             "required": [
@@ -9431,6 +9511,14 @@ export const presentationSchemas = {
                     "type": "null"
                   }
                 ]
+              },
+              "imageVisibility": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "desktop-only",
+                  "mobile-only"
+                ]
               }
             },
             "required": []
@@ -9964,6 +10052,14 @@ export const presentationSchemas = {
                           "type": "null"
                         }
                       ]
+                    },
+                    "imageVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "all",
+                        "desktop-only",
+                        "mobile-only"
+                      ]
                     }
                   },
                   "required": [
@@ -10237,6 +10333,14 @@ export const presentationSchemas = {
                         {
                           "type": "null"
                         }
+                      ]
+                    },
+                    "imageVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "all",
+                        "desktop-only",
+                        "mobile-only"
                       ]
                     }
                   },
@@ -11150,6 +11254,14 @@ export const presentationSchemas = {
               "hideTitle": {
                 "type": "boolean",
                 "description": "Hide the form heading at this placement only; omitted means visible."
+              },
+              "imageVisibility": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "desktop-only",
+                  "mobile-only"
+                ]
               }
             },
             "required": [
@@ -11873,6 +11985,14 @@ export const presentationSchemas = {
                         "x",
                         "y"
                       ]
+                    },
+                    "imageVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "all",
+                        "desktop-only",
+                        "mobile-only"
+                      ]
                     }
                   },
                   "required": []
@@ -12256,6 +12376,14 @@ export const presentationSchemas = {
                               "x",
                               "y"
                             ]
+                          },
+                          "imageVisibility": {
+                            "type": "string",
+                            "enum": [
+                              "all",
+                              "desktop-only",
+                              "mobile-only"
+                            ]
                           }
                         },
                         "required": [
@@ -12404,6 +12532,14 @@ export const presentationSchemas = {
                             "required": [
                               "x",
                               "y"
+                            ]
+                          },
+                          "imageVisibility": {
+                            "type": "string",
+                            "enum": [
+                              "all",
+                              "desktop-only",
+                              "mobile-only"
                             ]
                           }
                         },
@@ -13157,6 +13293,14 @@ export const presentationSchemas = {
                     "hideTitle": {
                       "type": "boolean",
                       "description": "Hide the form heading at this placement only; omitted means visible."
+                    },
+                    "imageVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "all",
+                        "desktop-only",
+                        "mobile-only"
+                      ]
                     }
                   },
                   "required": [
@@ -15374,6 +15518,14 @@ export const presentationSchemas = {
                             "x",
                             "y"
                           ]
+                        },
+                        "imageVisibility": {
+                          "type": "string",
+                          "enum": [
+                            "all",
+                            "desktop-only",
+                            "mobile-only"
+                          ]
                         }
                       },
                       "required": []
@@ -15757,6 +15909,14 @@ export const presentationSchemas = {
                                   "x",
                                   "y"
                                 ]
+                              },
+                              "imageVisibility": {
+                                "type": "string",
+                                "enum": [
+                                  "all",
+                                  "desktop-only",
+                                  "mobile-only"
+                                ]
                               }
                             },
                             "required": [
@@ -15905,6 +16065,14 @@ export const presentationSchemas = {
                                 "required": [
                                   "x",
                                   "y"
+                                ]
+                              },
+                              "imageVisibility": {
+                                "type": "string",
+                                "enum": [
+                                  "all",
+                                  "desktop-only",
+                                  "mobile-only"
                                 ]
                               }
                             },
@@ -16658,6 +16826,14 @@ export const presentationSchemas = {
                         "hideTitle": {
                           "type": "boolean",
                           "description": "Hide the form heading at this placement only; omitted means visible."
+                        },
+                        "imageVisibility": {
+                          "type": "string",
+                          "enum": [
+                            "all",
+                            "desktop-only",
+                            "mobile-only"
+                          ]
                         }
                       },
                       "required": [
@@ -17943,6 +18119,14 @@ export const presentationSchemas = {
                     "type": "null"
                   }
                 ]
+              },
+              "imageVisibility": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "desktop-only",
+                  "mobile-only"
+                ]
               }
             },
             "required": []
@@ -18199,6 +18383,14 @@ export const presentationSchemas = {
                           "type": "null"
                         }
                       ]
+                    },
+                    "imageVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "all",
+                        "desktop-only",
+                        "mobile-only"
+                      ]
                     }
                   },
                   "required": [
@@ -18280,6 +18472,14 @@ export const presentationSchemas = {
                         {
                           "type": "null"
                         }
+                      ]
+                    },
+                    "imageVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "all",
+                        "desktop-only",
+                        "mobile-only"
                       ]
                     }
                   },
@@ -18828,6 +19028,14 @@ export const presentationSchemas = {
               "hideTitle": {
                 "type": "boolean",
                 "description": "Hide the form heading at this placement only; omitted means visible."
+              },
+              "imageVisibility": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "desktop-only",
+                  "mobile-only"
+                ]
               }
             },
             "required": [
@@ -20270,6 +20478,22 @@ export const presentationSchemas = {
             "const": 1
           }
         }
+      },
+      "imageVisibility": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "writable": {
+            "const": true
+          },
+          "contractVersion": {
+            "const": 1
+          }
+        },
+        "required": [
+          "writable",
+          "contractVersion"
+        ]
       }
     },
     "required": [
@@ -21511,6 +21735,14 @@ export const presentationSchemas = {
                     "type": "null"
                   }
                 ]
+              },
+              "imageVisibility": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "desktop-only",
+                  "mobile-only"
+                ]
               }
             },
             "required": []
@@ -21767,6 +21999,14 @@ export const presentationSchemas = {
                           "type": "null"
                         }
                       ]
+                    },
+                    "imageVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "all",
+                        "desktop-only",
+                        "mobile-only"
+                      ]
                     }
                   },
                   "required": [
@@ -21848,6 +22088,14 @@ export const presentationSchemas = {
                         {
                           "type": "null"
                         }
+                      ]
+                    },
+                    "imageVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "all",
+                        "desktop-only",
+                        "mobile-only"
                       ]
                     }
                   },
@@ -22396,6 +22644,14 @@ export const presentationSchemas = {
               "hideTitle": {
                 "type": "boolean",
                 "description": "Hide the form heading at this placement only; omitted means visible."
+              },
+              "imageVisibility": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "desktop-only",
+                  "mobile-only"
+                ]
               }
             },
             "required": [
@@ -24932,6 +25188,14 @@ export const presentationSchemas = {
                     "type": "null"
                   }
                 ]
+              },
+              "imageVisibility": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "desktop-only",
+                  "mobile-only"
+                ]
               }
             },
             "required": []
@@ -25188,6 +25452,14 @@ export const presentationSchemas = {
                           "type": "null"
                         }
                       ]
+                    },
+                    "imageVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "all",
+                        "desktop-only",
+                        "mobile-only"
+                      ]
                     }
                   },
                   "required": [
@@ -25269,6 +25541,14 @@ export const presentationSchemas = {
                         {
                           "type": "null"
                         }
+                      ]
+                    },
+                    "imageVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "all",
+                        "desktop-only",
+                        "mobile-only"
                       ]
                     }
                   },
@@ -25817,6 +26097,14 @@ export const presentationSchemas = {
               "hideTitle": {
                 "type": "boolean",
                 "description": "Hide the form heading at this placement only; omitted means visible."
+              },
+              "imageVisibility": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "desktop-only",
+                  "mobile-only"
+                ]
               }
             },
             "required": [
@@ -26661,6 +26949,14 @@ export const presentationSchemas = {
           "hideTitle": {
             "type": "boolean",
             "description": "Hide the form heading at this placement only; omitted means visible."
+          },
+          "imageVisibility": {
+            "type": "string",
+            "enum": [
+              "all",
+              "desktop-only",
+              "mobile-only"
+            ]
           }
         },
         "required": [
@@ -26925,6 +27221,14 @@ export const presentationSchemas = {
           "hideTitle": {
             "type": "boolean",
             "description": "Hide the form heading at this placement only; omitted means visible."
+          },
+          "imageVisibility": {
+            "type": "string",
+            "enum": [
+              "all",
+              "desktop-only",
+              "mobile-only"
+            ]
           }
         },
         "required": [

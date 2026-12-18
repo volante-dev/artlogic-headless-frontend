@@ -1070,6 +1070,14 @@ export const homeCoreSchema={
                       "type": "null"
                     }
                   ]
+                },
+                "imageVisibility": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "desktop-only",
+                    "mobile-only"
+                  ]
                 }
               },
               "required": []
@@ -1326,6 +1334,14 @@ export const homeCoreSchema={
                             "type": "null"
                           }
                         ]
+                      },
+                      "imageVisibility": {
+                        "type": "string",
+                        "enum": [
+                          "all",
+                          "desktop-only",
+                          "mobile-only"
+                        ]
                       }
                     },
                     "required": [
@@ -1407,6 +1423,14 @@ export const homeCoreSchema={
                           {
                             "type": "null"
                           }
+                        ]
+                      },
+                      "imageVisibility": {
+                        "type": "string",
+                        "enum": [
+                          "all",
+                          "desktop-only",
+                          "mobile-only"
                         ]
                       }
                     },
@@ -1955,6 +1979,14 @@ export const homeCoreSchema={
                 "hideTitle": {
                   "type": "boolean",
                   "description": "Hide the form heading at this placement only; omitted means visible."
+                },
+                "imageVisibility": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "desktop-only",
+                    "mobile-only"
+                  ]
                 }
               },
               "required": [

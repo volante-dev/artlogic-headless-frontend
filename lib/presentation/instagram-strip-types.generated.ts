@@ -233,6 +233,8 @@ export interface components {
                 };
                 decorative?: boolean;
                 focalPoint?: components["schemas"]["PresentationFocalPoint"];
+                /** @enum {string} */
+                imageVisibility?: "all" | "desktop-only" | "mobile-only";
             };
         };
         PresentationArtworkSelectionSection: {
@@ -293,6 +295,8 @@ export interface components {
                     };
                     decorative?: boolean;
                     focalPoint?: components["schemas"]["PresentationFocalPoint"];
+                    /** @enum {string} */
+                    imageVisibility?: "all" | "desktop-only" | "mobile-only";
                 }[];
             };
         };
@@ -322,6 +326,8 @@ export interface components {
                     };
                     decorative?: boolean;
                     focalPoint?: components["schemas"]["PresentationFocalPoint"];
+                    /** @enum {string} */
+                    imageVisibility?: "all" | "desktop-only" | "mobile-only";
                 }[];
             };
         };
@@ -459,6 +465,8 @@ export interface components {
                 imageSide: "left" | "right";
                 /** @description Hide the form heading at this placement only; omitted means visible. */
                 hideTitle?: boolean;
+                /** @enum {string} */
+                imageVisibility?: "all" | "desktop-only" | "mobile-only";
             };
         };
         PresentationGaleristSettings: {
@@ -1489,4 +1497,4 @@ export interface operations {
     };
 }
 
-export const sourceSha256="25fdc0796411c52ffbc8fee303db62117dd2e84ca4bee9c71f53231c81120cca";
+export const sourceSha256="316baf242c9320795d6385a02ad7fa278838f1ac46739e6e151c1dd426785df0";

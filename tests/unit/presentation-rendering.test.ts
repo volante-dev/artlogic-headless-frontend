@@ -38,6 +38,15 @@ describe("closed presentation rendering",()=>{
     for(const change of [{type:"remote-code"},{schemaVersion:2},{variant:"unregistered"}])expect(()=>assertRenderableSection({...section,...change} as PresentationSection)).toThrow("unsupported_presentation_section");
     expect(()=>renderToStaticMarkup(createElement(PageRenderer,{presentation:{...presentation([section]),profileId:"unregistered"},siteName:"Gallery"}))).toThrow("unsupported_presentation_profile");
   });
+  it("emits visibility on the image and keeps the accompanying expertise copy renderable",()=>{
+    const image:PresentationAsset={id,kind:"image",path:"/v1/public/presentation-assets/"+id+"?variant=w640",mimeType:"image/webp",byteSize:500,width:640,height:640};
+    const section:PresentationSection={id,type:"textImage",schemaVersion:1,variant:"imageRight",props:{image,imageVisibility:"desktop-only",alt:"Code QR",heading:"Envoyer un objet",body:"Contactez la galerie sur WhatsApp."}};
+    const html=renderToStaticMarkup(createElement(PageRenderer,{presentation:presentation([section],"expertise"),siteName:"Gallery"}));
+    expect(html).toContain('data-image-visibility="desktop-only"');
+    expect(html).toContain('data-image-layout="desktop-only"');
+    expect(html).toContain('alt="Code QR"');
+    expect(html).toContain("Contactez la galerie sur WhatsApp.");
+  });
   it("uses only actual private image variants and preserves alt and captions",()=>{
     const image:PresentationAsset={id,kind:"image",path:"/v1/public/presentation-assets/"+id+"?variant=w1280",mimeType:"image/webp",byteSize:500,width:1280,height:800,variants:[{variant:"w640",width:640,height:400,path:"/v1/public/presentation-assets/"+id+"?variant=w640"},{variant:"w1280",width:1280,height:800,path:"/v1/public/presentation-assets/"+id+"?variant=w1280"}]};
     const html=renderToStaticMarkup(createElement(SectionImage,{image,alt:"Sculpture",caption:"Private origin omitted"}));expect(html).toContain(" 640w");expect(html).toContain(" 1280w");expect(html).not.toContain("1920w");expect(html).not.toContain("_next/image");expect(html).not.toContain("/v1/public/");expect(html).toContain('alt="Sculpture"');expect(html).toContain("<figcaption");

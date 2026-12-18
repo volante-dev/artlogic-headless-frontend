@@ -3764,6 +3764,14 @@ export const teamSchemas = {
                             "x",
                             "y"
                           ]
+                        },
+                        "imageVisibility": {
+                          "type": "string",
+                          "enum": [
+                            "all",
+                            "desktop-only",
+                            "mobile-only"
+                          ]
                         }
                       },
                       "required": []
@@ -4147,6 +4155,14 @@ export const teamSchemas = {
                                   "x",
                                   "y"
                                 ]
+                              },
+                              "imageVisibility": {
+                                "type": "string",
+                                "enum": [
+                                  "all",
+                                  "desktop-only",
+                                  "mobile-only"
+                                ]
                               }
                             },
                             "required": [
@@ -4295,6 +4311,14 @@ export const teamSchemas = {
                                 "required": [
                                   "x",
                                   "y"
+                                ]
+                              },
+                              "imageVisibility": {
+                                "type": "string",
+                                "enum": [
+                                  "all",
+                                  "desktop-only",
+                                  "mobile-only"
                                 ]
                               }
                             },
@@ -5048,6 +5072,14 @@ export const teamSchemas = {
                         "hideTitle": {
                           "type": "boolean",
                           "description": "Hide the form heading at this placement only; omitted means visible."
+                        },
+                        "imageVisibility": {
+                          "type": "string",
+                          "enum": [
+                            "all",
+                            "desktop-only",
+                            "mobile-only"
+                          ]
                         }
                       },
                       "required": [

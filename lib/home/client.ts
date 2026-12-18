@@ -10,7 +10,7 @@ export async function boundedHomeJson(response:Response,max=HOME_RESPONSE_MAX):P
 }
 export async function getPublicHome(expected:HomeExpected){
  const config=loadConfig(),started=performance.now(),query=new URLSearchParams({locale:expected.locale,revision:expected.policy.publicRevision,catalogue:expected.catalogue});
- const response=await fetch(stringValue(config,"BACKEND_URL").replace(/\/$/,"")+"/v1/public/home?"+query,{headers:{Accept:"application/json","X-Home-Projection-Contract":"1","X-Site-Language-Contract":"1","X-Site-Language-Revision":expected.policy.publicRevision,"X-Artwork-Address-Contract":"1","X-Page-SEO-Contract":"1","X-Footer-Location-Contract":"1","X-Team-Position-Contract":"1","X-Presentation-Animated-Webp":"1"},cache:"no-store",redirect:"error",signal:AbortSignal.timeout(numberValue(config,"PUBLIC_PAGE_REQUEST_TIMEOUT_MS"))});
+ const response=await fetch(stringValue(config,"BACKEND_URL").replace(/\/$/,"")+"/v1/public/home?"+query,{headers:{Accept:"application/json","X-Home-Projection-Contract":"1","X-Site-Language-Contract":"1","X-Site-Language-Revision":expected.policy.publicRevision,"X-Artwork-Address-Contract":"1","X-Page-SEO-Contract":"1","X-Footer-Location-Contract":"1","X-Team-Position-Contract":"1","X-Presentation-Animated-Webp":"1","X-Section-Image-Visibility-Contract":"1"},cache:"no-store",redirect:"error",signal:AbortSignal.timeout(numberValue(config,"PUBLIC_PAGE_REQUEST_TIMEOUT_MS"))});
  const negotiated=response.headers.get("x-home-projection-contract")==="1";
  if(response.status!==200){
   const raw=negotiated?await boundedHomeJson(response,65536).catch(()=>null):null;if(!negotiated)await response.body?.cancel().catch(()=>undefined);

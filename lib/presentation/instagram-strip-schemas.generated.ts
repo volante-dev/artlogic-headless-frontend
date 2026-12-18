@@ -2323,6 +2323,14 @@ export const instagramStripSchemas = {
               },
               "focalPoint": {
                 "$ref": "#/$defs/PresentationFocalPoint"
+              },
+              "imageVisibility": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "desktop-only",
+                  "mobile-only"
+                ]
               }
             },
             "required": []
@@ -2603,6 +2611,14 @@ export const instagramStripSchemas = {
                     },
                     "focalPoint": {
                       "$ref": "#/$defs/PresentationFocalPoint"
+                    },
+                    "imageVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "all",
+                        "desktop-only",
+                        "mobile-only"
+                      ]
                     }
                   },
                   "required": [
@@ -2735,6 +2751,14 @@ export const instagramStripSchemas = {
                     },
                     "focalPoint": {
                       "$ref": "#/$defs/PresentationFocalPoint"
+                    },
+                    "imageVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "all",
+                        "desktop-only",
+                        "mobile-only"
+                      ]
                     }
                   },
                   "required": [
@@ -3298,6 +3322,14 @@ export const instagramStripSchemas = {
               "hideTitle": {
                 "type": "boolean",
                 "description": "Hide the form heading at this placement only; omitted means visible."
+              },
+              "imageVisibility": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "desktop-only",
+                  "mobile-only"
+                ]
               }
             },
             "required": [
@@ -4162,6 +4194,14 @@ export const instagramStripSchemas = {
               },
               "focalPoint": {
                 "$ref": "#/$defs/PresentationFocalPoint"
+              },
+              "imageVisibility": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "desktop-only",
+                  "mobile-only"
+                ]
               }
             },
             "required": []
@@ -4442,6 +4482,14 @@ export const instagramStripSchemas = {
                     },
                     "focalPoint": {
                       "$ref": "#/$defs/PresentationFocalPoint"
+                    },
+                    "imageVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "all",
+                        "desktop-only",
+                        "mobile-only"
+                      ]
                     }
                   },
                   "required": [
@@ -4574,6 +4622,14 @@ export const instagramStripSchemas = {
                     },
                     "focalPoint": {
                       "$ref": "#/$defs/PresentationFocalPoint"
+                    },
+                    "imageVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "all",
+                        "desktop-only",
+                        "mobile-only"
+                      ]
                     }
                   },
                   "required": [
@@ -5137,6 +5193,14 @@ export const instagramStripSchemas = {
               "hideTitle": {
                 "type": "boolean",
                 "description": "Hide the form heading at this placement only; omitted means visible."
+              },
+              "imageVisibility": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "desktop-only",
+                  "mobile-only"
+                ]
               }
             },
             "required": [

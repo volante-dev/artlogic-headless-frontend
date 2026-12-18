@@ -5,3 +5,7 @@
 .content{min-width:0;padding:clamp(24px,4vw,64px);align-self:center}
 .right .image{order:2}
 @media(max-width:899px){.section{grid-template-columns:minmax(0,1fr);min-height:0}.image{height:50svh;min-height:260px}.right .image{order:0}}
+
+@media (width >= 768px) {
+ .section[data-image-layout="mobile-only"] { grid-template-columns:minmax(0,1fr); min-height:0; }
+}

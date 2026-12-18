@@ -27,3 +27,12 @@
 @media(max-width:950px) { .grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px; } }
 @media(max-width:767px) { .split,.list > li { grid-template-columns:1fr; gap:32px; } .imageRight > :first-child { order:0; } .strip { grid-auto-columns:85%; gap:2px; } }
 @media(max-width:500px) { .grid { grid-template-columns:1fr; } }
+
+@media (width < 768px) {
+ .responsiveImage[data-image-visibility="desktop-only"] { display:none; }
+ .split[data-image-layout="desktop-only"],.list > .editorial[data-image-layout="desktop-only"] { grid-template-columns:minmax(0,1fr); }
+}
+@media (width >= 768px) {
+ .responsiveImage[data-image-visibility="mobile-only"] { display:none; }
+ .split[data-image-layout="mobile-only"],.list > .editorial[data-image-layout="mobile-only"] { grid-template-columns:minmax(0,1fr); }
+}
