@@ -7661,6 +7661,10 @@ export interface components {
                 srcPath: string;
                 alt: string;
                 image?: components["schemas"]["EditorialImageMetadata"];
+                focalPoint?: {
+                    x: number;
+                    y: number;
+                };
             } | null;
             authors: components["schemas"]["EditorialAuthorCard"][];
             exhibitionPeriod?: {
@@ -8606,6 +8610,11 @@ export interface components {
                 /** Format: uuid */
                 assetId: string;
                 alt: components["schemas"]["EditorialLocalizedText"];
+                /** @description Position normalisée de la couverture dans son cadre. Null réinitialise le cadrage. */
+                focalPoint?: {
+                    x: number;
+                    y: number;
+                } | null;
             } | null;
             authorIds: string[];
             categoryIds: string[];
@@ -8688,6 +8697,8 @@ export interface components {
             forms?: {
                 writable: boolean;
             };
+            /** @description Réglage du cadrage disponible sur demande du contrat de couverture. */
+            coverFocalPointWritable?: boolean;
         };
         EditorialCommandResult: {
             /** Format: uuid */
@@ -9087,6 +9098,10 @@ export interface components {
                 srcPath: string;
                 alt: string;
                 image?: components["schemas"]["EditorialImageMetadata"];
+                focalPoint?: {
+                    x: number;
+                    y: number;
+                };
             } | null;
             authors: components["schemas"]["EditorialPublicAuthor"][];
             terms: components["schemas"]["EditorialPublicTerm"][];
@@ -9191,6 +9206,10 @@ export interface components {
                 srcPath: string;
                 alt: string;
                 image?: components["schemas"]["EditorialImageMetadata"];
+                focalPoint?: {
+                    x: number;
+                    y: number;
+                };
             } | null;
             authors: components["schemas"]["EditorialPublicAuthor"][];
             terms: components["schemas"]["EditorialPublicTerm"][];
@@ -9518,6 +9537,11 @@ export interface components {
                     /** Format: uuid */
                     assetId: string;
                     alt: components["schemas"]["EditorialLocalizedText"];
+                    /** @description Position normalisée de la couverture dans son cadre. Null réinitialise le cadrage. */
+                    focalPoint?: {
+                        x: number;
+                        y: number;
+                    } | null;
                 } | null;
                 authorIds: string[];
                 categoryIds: string[];
@@ -9699,6 +9723,11 @@ export interface components {
                     /** Format: uuid */
                     assetId: string;
                     alt: components["schemas"]["EditorialLocalizedText"];
+                    /** @description Position normalisée de la couverture dans son cadre. Null réinitialise le cadrage. */
+                    focalPoint?: {
+                        x: number;
+                        y: number;
+                    } | null;
                 } | null;
                 authorIds: string[];
                 categoryIds: string[];
@@ -31783,7 +31812,10 @@ export interface operations {
     getEditorialCapabilities: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Inclut le point de cadrage facultatif de la couverture. */
+                "X-Editorial-Cover-Focus"?: "1";
+            };
             path?: never;
             cookie?: never;
         };
@@ -32169,7 +32201,10 @@ export interface operations {
     getEditorialArticle: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Inclut le point de cadrage facultatif de la couverture. */
+                "X-Editorial-Cover-Focus"?: "1";
+            };
             path: {
                 id: string;
             };
@@ -32295,6 +32330,8 @@ export interface operations {
             header: {
                 "If-Match": string;
                 "X-CSRF-Token": string;
+                /** @description Inclut le point de cadrage facultatif de la couverture. */
+                "X-Editorial-Cover-Focus"?: "1";
             };
             path: {
                 id: string;
@@ -32815,7 +32852,10 @@ export interface operations {
     getEditorialVersion: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Inclut le point de cadrage facultatif de la couverture. */
+                "X-Editorial-Cover-Focus"?: "1";
+            };
             path: {
                 id: string;
                 versionId: string;
@@ -36951,7 +36991,10 @@ export interface operations {
                 page?: number;
                 pageSize?: number;
             };
-            header?: never;
+            header?: {
+                /** @description Inclut le point de cadrage facultatif de la couverture. */
+                "X-Editorial-Cover-Focus"?: "1";
+            };
             path?: never;
             cookie?: never;
         };
@@ -37018,7 +37061,10 @@ export interface operations {
             query: {
                 locale: string;
             };
-            header?: never;
+            header?: {
+                /** @description Inclut le point de cadrage facultatif de la couverture. */
+                "X-Editorial-Cover-Focus"?: "1";
+            };
             path: {
                 kind: "publication" | "news" | "exhibition";
                 slug: string;
@@ -37228,7 +37274,10 @@ export interface operations {
     getEditorialPreview: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Inclut le point de cadrage facultatif de la couverture. */
+                "X-Editorial-Cover-Focus"?: "1";
+            };
             path: {
                 snapshotId: string;
             };
@@ -74586,4 +74635,4 @@ export interface operations {
     };
 }
 
-export const sourceSha256 = "440aabff1ee00cbcfd24f5637e893d25d96b4a01ec6d34e50c7cc9eca1c7f6b0";
+export const sourceSha256 = "35fa3051313bc2ec75023c16df1de97483e17b7ea76c02ba611ac95a4fb74c16";

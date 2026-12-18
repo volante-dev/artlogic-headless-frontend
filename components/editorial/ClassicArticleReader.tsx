@@ -4,6 +4,7 @@ import{ExhibitionPeriod}from"./ExhibitionPeriod";
 import {PublicationDate} from "./PublicationDate";
 import {useState,useEffect,useRef,type ComponentType} from "react";
 import {EditorialImage as Image} from "./EditorialImage";
+import {editorialCoverPosition} from '../../lib/editorial/image';
 import type {components} from "../../lib/api/generated";
 import {useSiteContent} from "../SiteContentProvider";
 import {Typography} from "../ui/Typography";
@@ -23,7 +24,7 @@ export function ClassicArticleReader({article,blockRegistry,imageTimeoutMs,terms
  const terms=article.terms.length>0&&<nav className={styles.terms} aria-label={messages["editorial.filters"]}>{article.terms.map(term=><FreshLink key={term.id} href={(locale===defaultLocale?"":"/"+locale)+"/"+articleKindDescriptors[article.kind].section+"?termIds="+term.id}>{term.label}</FreshLink>)}</nav>;
  return <article data-editorial-document className={styles.article}>
   <header ref={hero} data-editorial-header-parallax={headerParallax||undefined} className={`${styles.hero} ${article.cover?styles.withCover:styles.withoutCover}`}>
-   {article.cover&&failed!==article.cover.srcPath&&<Image key={article.cover.srcPath+":"+attempt} fill priority sizes="100vw" image={article.cover.image} src={article.cover.srcPath} alt={article.cover.alt} className={styles.cover} onLoad={()=>setCoverLoaded(article.cover!.srcPath)} onError={()=>setFailed(article.cover!.srcPath)}/>}
+   {article.cover&&failed!==article.cover.srcPath&&<Image key={article.cover.srcPath+":"+attempt} fill priority sizes="100vw" image={article.cover.image} src={article.cover.srcPath} alt={article.cover.alt} className={styles.cover} style={editorialCoverPosition(article.cover.focalPoint)} onLoad={()=>setCoverLoaded(article.cover!.srcPath)} onError={()=>setFailed(article.cover!.srcPath)}/>}
    <div ref={heading} data-editorial-header-copy className={styles.heading}>
     {article.title&&<Typography component="h1" variant="h1" className={styles.title}>{article.title}</Typography>}
     {article.exhibitionPeriod&&<ExhibitionPeriod value={article.exhibitionPeriod} locale={locale} className={styles.period}/>}

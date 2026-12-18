@@ -2,6 +2,9 @@ import type {components} from '../api/generated';
 import {physicalImageDescriptor} from '../media/public-image-descriptor';
 import {publicImageResource,type ImageDescriptor} from '../media/public-image-url';
 type Metadata=components['schemas']['EditorialImageMetadata'];
+export function editorialCoverPosition(point:{x:number;y:number}|null|undefined){
+ return point?{objectPosition:`${(point.x*100).toFixed(2)}% ${(point.y*100).toFixed(2)}%`}:undefined;
+}
 export function editorialImageDescriptor(path:string,image?:Metadata):ImageDescriptor|undefined{
  const resource=publicImageResource(path);
  return resource&&image?physicalImageDescriptor(resource,image,image.sourceVersion):undefined;

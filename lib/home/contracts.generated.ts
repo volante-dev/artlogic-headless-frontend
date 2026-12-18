@@ -1724,6 +1724,26 @@ export const homeCoreSchema={
                     },
                     "image": {
                       "$ref": "#/$defs/HomePresentationPublic/$defs/EditorialImageMetadata"
+                    },
+                    "focalPoint": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y"
+                      ]
                     }
                   },
                   "required": [

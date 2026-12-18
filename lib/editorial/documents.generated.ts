@@ -179,6 +179,11 @@ export interface components {
                 /** Format: uuid */
                 assetId: string;
                 alt: components["schemas"]["EditorialLocalizedText"];
+                /** @description Position normalisée de la couverture dans son cadre. Null réinitialise le cadrage. */
+                focalPoint?: {
+                    x: number;
+                    y: number;
+                } | null;
             } | null;
             authorIds: string[];
             categoryIds: string[];
@@ -285,4 +290,4 @@ export interface components {
 export type $defs = Record<string, never>;
 export type operations = Record<string, never>;
 
-export const editorialSourceSha256 = "bf3f40f47fe98b8cd1ed2b9604666ead1c944906d302f02c8922f94bd2f9f6e9";
+export const editorialSourceSha256 = "ee826d794dd22d6450656ef68a7df4fddfe5d857575de22bc7383208e03b19a6";
