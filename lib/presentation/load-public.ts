@@ -4,7 +4,7 @@ import {cache} from "react";
 import {connection} from "next/server";
 import {headers} from "next/headers";
 import {requestRoutingPolicy} from "../i18n/request-language";
-import {getPublicPresentation} from "./client";
+import {getPublicGaleristPresentation,getPublicPresentation} from "./client";
 import type {PageKey,PublicPresentation} from "./types";
 import {loadPublicNavigation} from "../navigation/load-public";
 
@@ -20,8 +20,7 @@ export const loadPublicPresentation=cache(async()=>{
   if(context.get("x-site-page-key")==="galerist"){
     const release=context.get("x-site-page-release-id"),canonical=context.get("x-site-page-canonical");
     if(!release||!canonical||!/^[-0-9a-f]{36}$/i.test(release))throw new Error("invalid_page_context");
-    const result=await getPublicPresentation("galerist",locale,release,context.get("x-vercel-id")??undefined,true,true,true,preloadNavigation);
-    if(result.releaseId!==release||result.pageIdentity?.canonicalPath!==canonical)throw new Error("presentation_release_changed");return result;
+    return getPublicGaleristPresentation(locale,release,canonical,context.get("x-vercel-id")??undefined,preloadNavigation);
   }
   // Legal pages share the contact page's published branding, navigation and footer.
   const pageKey:PageKey=["/legal","/terms","/privacy","/link-in-bio","/masterpieces"].includes(path)||path==='/store'||path.startsWith('/store/')?"contact":path==="/"?"home":(path.startsWith("/artworks/")||path.startsWith("/masterpieces/"))?"artworkDetail":path.startsWith("/publications/")?"publications":path.startsWith("/news/")?"news":path.startsWith("/exhibitions/")?"exhibitions":path.slice(1) as PageKey;

@@ -2,6 +2,7 @@ import {runtimeMessageInitialValues} from '../../lib/i18n/runtime-initials.gener
 import {expect,it,vi,beforeEach} from 'vitest';
 const state=vi.hoisted(()=>({site:{siteName:'Galerie',description:'',locale:'fr',siteOrigin:'https://site.example',policy:{defaultLocale:'fr',locales:[{code:'fr',label:'Français'},{code:'en',label:'English'}]},messages:{'page.publications.title':'Publications'} as Record<string,string>},presentation:null as null|{metaDescription?:string;metaTitle?:string}}));
 vi.mock('../../lib/i18n/load-site-content',()=>({loadSiteContent:async()=>state.site}));
+vi.mock('../../lib/home/load-public-home',()=>({loadPublicHome:async()=>null}));
 vi.mock('../../lib/presentation/load-public',()=>({loadPublicPresentation:async()=>state.presentation}));
 vi.mock('../../lib/presentation/load-page',()=>({PublicPage:()=>null}));
 import {sectionMetadata} from '../../components/PageShell';

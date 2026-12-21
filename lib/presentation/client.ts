@@ -5,7 +5,7 @@ import {loadPresentationWithExtensions} from "./public-extensions";
 import "server-only";
 import {diagnosticId,failureKind,presentationReadLog,type PresentationReadEvent} from "./diagnostics";
 import {loadConfig,stringValue,numberValue} from "../config/env";
-import {PublicApiError,responseLanguagePolicyChanged} from "../api/client";
+import {PublicApiError,responseConflictCode} from "../api/client";
 import {pageKeys,type PageKey,type PublicPresentation} from "./types";
 import {validatePresentationAddress,validatePublicPresentation} from "./validate-response";
 
@@ -20,6 +20,21 @@ export async function getPublicPresentation(pageKey:PageKey,locale:string,expect
  return loadPresentationWithExtensions(()=>getPublicBasePresentation(pageKey,locale,expectedReleaseId,renderId,addresses,location,signal),{instagram,expectedReleaseId,onBase,signal});
 }
 
+export async function getPublicGaleristPresentation(locale:string,releaseId:string,canonicalPath:string,renderId?:string,onBase?:(presentation:PublicPresentation)=>void){
+ try{
+  const presentation=await getPublicPresentation('galerist',locale,releaseId,renderId,true,true,true,onBase);
+  if(presentation.releaseId!==releaseId||presentation.pageIdentity?.canonicalPath!==canonicalPath)throw new Error('presentation_release_changed');
+  return presentation;
+ }catch(error){
+  if(!(error instanceof PublicApiError)||error.code!=='presentation_release_changed')throw error;
+  // The address response already contains the validated base of the new release.
+  const slug=decodeURIComponent(canonicalPath.split('/').at(-1)!);
+  const address=await getPresentationAddress(slug,locale);
+  if(address.kind!=='canonical'||address.canonicalPath!==canonicalPath)throw error;
+  return loadPresentationWithExtensions(async()=>address.presentation,{instagram:true,expectedReleaseId:address.releaseId,onBase});
+ }
+}
+
 async function presentationJson<T>(operation:'presentation'|'page-address',query:URLSearchParams,locale:string,validate:(raw:unknown)=>T,pageKey?:string,renderId?:string,addresses=true,location=true,signal?:AbortSignal):Promise<T>{
  const config=loadConfig(),readId=crypto.randomUUID(),timeoutMs=numberValue(config,"PUBLIC_PAGE_REQUEST_TIMEOUT_MS"),started=performance.now();
  const base={readId,operation,timeoutMs,pageKey,locale,renderId:diagnosticId(renderId)};
@@ -32,7 +47,14 @@ async function presentationJson<T>(operation:'presentation'|'page-address',query
  catch(error){log('fetch',failureKind(error));throw new PublicApiError(503,"presentation_unavailable");}
  const headersMs=performance.now()-started;
  const upstream={headersMs,apiDataCache:diagnosticId(response.headers.get('x-public-read-cache')),apiInstanceId:diagnosticId(response.headers.get('x-api-instance-id')),apiInitializationId:diagnosticId(response.headers.get('x-api-initialization-id')),status:response.status,apiRequestId:diagnosticId(response.headers.get('x-request-id')),apiEdgeId:diagnosticId(response.headers.get('x-vercel-id'))};
- if(operation==='presentation'?response.status!==200:!response.ok){log('http',upstream);const changed=await responseLanguagePolicyChanged(response);await response.body?.cancel();throw new PublicApiError([400,404,409,429].includes(response.status)?response.status:503,changed?'language_policy_changed':response.status===404?"not_found":"presentation_unavailable");}
+ if(operation==='presentation'?response.status!==200:!response.ok){
+  log('http',upstream);
+  const conflict=await responseConflictCode(response);
+  await response.body?.cancel().catch(()=>undefined);
+  const status=[400,404,409,429].includes(response.status)?response.status:503;
+  if(conflict==='language_policy_changed'||conflict==='presentation_release_changed')throw new PublicApiError(status,conflict);
+  throw new PublicApiError(status,status===404?'not_found':'presentation_unavailable');
+ }
  const reader=response.body?.getReader();if(!reader){log('body',upstream);throw new PublicApiError(503,"invalid_response");}
  let phase:PresentationReadEvent['phase']='body',bytes=0;
  try{

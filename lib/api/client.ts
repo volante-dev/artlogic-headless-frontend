@@ -39,12 +39,18 @@ export async function publicJson(path:string,options?:{cardFocus?:boolean;artwor
   return boundedPublicJson(response,path.startsWith('/v1/public/languages/content?')?4194304:10485760);
 }
 /** Error bodies are bounded independently of the successful business payload. */
+export async function responseConflictCode(response:Response):Promise<string|undefined>{
+ if(response.status!==409)return;
+ try{
+  const value=await boundedPublicJson(response,65536);
+  if(value&&typeof value==='object'&&'error' in value&&value.error&&typeof value.error==='object'&&'code' in value.error&&typeof value.error.code==='string')return value.error.code;
+ }catch{/* An invalid error body is still an unclassified conflict. */}
+}
 export async function responseLanguagePolicyChanged(response:Response):Promise<boolean>{
- if(response.status!==409)return false;
- try{const value=await boundedPublicJson(response,65536);return Boolean(value&&typeof value==='object'&&'error'in value&&value.error&&typeof value.error==='object'&&'code'in value.error&&value.error.code==='language_policy_changed');}catch{return false;}
+ return await responseConflictCode(response)==='language_policy_changed';
 }
 async function boundedPublicJson(response:Response,limit:number):Promise<unknown>{
   const reader=response.body?.getReader();if(!reader)throw new PublicApiError(503,"invalid_response");
   try{let size=0;const chunks:Uint8Array[]=[];for(;;){const chunk=await reader.read();if(chunk.done)break;size+=chunk.value.length;if(size>limit)throw new Error();chunks.push(chunk.value);}return JSON.parse(Buffer.concat(chunks).toString("utf8"));}
-  catch{throw new PublicApiError(503,"invalid_response");}finally{await reader.cancel().catch(()=>undefined);}
+  catch{throw new PublicApiError(503,"invalid_response");}finally{await reader.cancel().catch(()=>undefined);reader.releaseLock();}
 }
