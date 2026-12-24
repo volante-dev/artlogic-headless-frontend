@@ -20,5 +20,8 @@ async function serve(request:Request){
    catch{return denied(409,"instagram_release_changed");}
   }
   return Response.json({schemaVersion:1,requestedReleaseId:releaseId,projection},{headers:noStore});
- }catch(error){return denied(error instanceof InstagramReadError&&error.status===404?404:503,error instanceof InstagramReadError&&error.status===404?"not_found":"instagram_unavailable");}
+ }catch(error){
+  // The visitor only sees a missing strip: without this trace the reason of a 503 is lost.
+  if(!(error instanceof InstagramReadError&&error.status===404))console.warn(JSON.stringify({event:"public_instagram_unavailable",pageKey,locale,reason:error instanceof InstagramReadError?error.message:error instanceof Error&&/^[A-Za-z0-9_.-]{1,80}$/.test(error.message)?error.message:error instanceof Error?error.name:"unknown"}));
+  return denied(error instanceof InstagramReadError&&error.status===404?404:503,error instanceof InstagramReadError&&error.status===404?"not_found":"instagram_unavailable");}
 }

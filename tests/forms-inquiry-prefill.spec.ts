@@ -17,3 +17,14 @@ test('prefills the artwork, remembers confirmed identity and preserves edited dr
  await page.goto('/?artwork=b');await expect(page.getByLabel('Nom',{exact:true})).toHaveValue('Camille Martin');await expect(page.getByLabel('Adresse e-mail',{exact:true})).toHaveValue('camille@example.test');await expect(page.getByLabel('Sujet',{exact:true})).toHaveValue(/Objet B/);await expect(page.getByLabel('Message',{exact:true})).toHaveValue(/Objet B/);
  await page.getByLabel('Sujet',{exact:true}).fill('Sujet personnel');await page.getByLabel('Message',{exact:true}).fill('');await page.reload();await expect(page.getByLabel('Sujet',{exact:true})).toHaveValue('Sujet personnel');await expect(page.getByLabel('Message',{exact:true})).toHaveValue('');expect(submitted).toBe(1);expect(errors).toEqual([]);
 });
+test('opens a form with a single request, and reads it again only to show why it is closed',async({page,context})=>{
+ const calls:string[]=[];let closed=false;
+ await context.route('**/api/forms/**',async route=>{
+  const request=route.request(),path=new URL(request.url()).pathname;calls.push(request.method()+(path.endsWith('/sessions')?' session':' form'));
+  if(path.endsWith('/sessions'))return closed?route.fulfill({status:409,json:{error:{code:'form_closed',message:'Closed',requestId:crypto.randomUUID()}}}):route.fulfill({json:{sessionId:crypto.randomUUID(),versionId:'90000000-0000-4000-8000-000000000020',capability:'A'.repeat(43),document:createFormTemplate('contact',['fr','en']),expiresAt:new Date(Date.now()+3600000).toISOString(),limits:{maxObjects:10,maxImages:50,maxSourceBytes:25000000,maxTotalSourceBytes:500000000,imageMaxEdge:2000,sessionTtlSeconds:3600}}});
+  return route.fulfill({json:{availability:'closed',closedMessage:'La galerie est fermée jusqu’au 5 janvier.'}});
+ });
+ await page.goto('/?artwork=a');await expect(page.getByLabel('Message',{exact:true})).toBeVisible();expect(new Set(calls)).toEqual(new Set(['POST session']));
+ calls.length=0;closed=true;await page.evaluate(()=>sessionStorage.clear());await page.goto('/?artwork=b');
+ await expect(page.getByRole('status')).toHaveText('closed');expect(calls.slice(0,2)).toEqual(['POST session','GET form']);
+});

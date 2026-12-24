@@ -9,6 +9,9 @@ import {loadConfig} from "../config/env";
 import {artworkRequestContext} from "./artwork-document-request";
 import {artworkFetchSignal} from "./artwork-document-budget";
 import {loadSiteContent} from "../i18n/load-site-content";
+import {requestRoutingPolicy} from "../i18n/request-language";
+import {headers} from "next/headers";
+import {connection} from "next/server";
 /** Request-local memoization only; visibility is never cached between requests. */
 export const resolveArtworkDocument=cache(async(reference:string,locale:string)=>{
   if(loadConfig().PUBLIC_ARTWORK_DOCUMENT_RENDER_ENABLED==="true"){
@@ -21,6 +24,17 @@ export const resolveArtworkDocument=cache(async(reference:string,locale:string)=
   if(experience.presentationReleaseId!==presentation.releaseId)throw new Error("artwork_release_changed");
   return {experience,presentation,optimized:false as const,loaderPreview:null};
 });
+/** The visitor budget covers the translations and the artwork: start the artwork without waiting for the texts.
+ * The page awaits the same request-local promise, and reports its failure itself. */
+export async function warmArtworkDocument(reference:string):Promise<void>{
+  if(loadConfig().PUBLIC_ARTWORK_DOCUMENT_RENDER_ENABLED==="true")return;
+  try{
+    await connection();
+    const context=await headers();if(context.get("x-site-language-unavailable")==="1")return;
+    const policy=await requestRoutingPolicy(),requested=context.get("x-site-locale");
+    await resolveArtworkDocument(reference,policy.locales.some(l=>l.code===requested)?requested!:policy.defaultLocale);
+  }catch{/* Reported by the page. */}
+}
 export async function artworkMetadata(reference:string,locale:string):Promise<Metadata>{
   const site=await loadSiteContent(),m=site.messages;
   try{

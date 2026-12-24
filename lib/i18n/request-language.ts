@@ -2,6 +2,7 @@ import 'server-only';
 import {AsyncLocalStorage} from 'node:async_hooks';
 import {cache} from 'react';
 import {headers} from 'next/headers';
+import {connection} from 'next/server';
 import {loadConfig,stringValue} from '../config/env';
 import {readRuntimeLanguagePolicy} from './runtime-policy';
 import type {RuntimePolicyRead} from './runtime-policy-transport';
@@ -11,7 +12,8 @@ export function withRuntimeLanguageRequest<T>(read:RuntimePolicyRead,work:()=>T)
 const fromRequest=cache(async():Promise<RuntimePolicyRead>=>{
  const context=await headers(),config=loadConfig(),value=context.get(languageContextHeader);
  if(context.get('x-site-language-unavailable')==='1')return {kind:'unavailable',reason:'unavailable'};
- if(value){try{const decoded=decodeLanguageRequest(value,stringValue(config,'SITE_ID'));return {kind:'runtime',...decoded};}catch{return {kind:'unavailable',reason:'expired'};}}
+ // The lease is compared with the current time, which must never be frozen in a prerendered page.
+ if(value){await connection();try{const decoded=decodeLanguageRequest(value,stringValue(config,'SITE_ID'));return {kind:'runtime',...decoded};}catch{return {kind:'unavailable',reason:'expired'};}}
  return readRuntimeLanguagePolicy();
 });
 /** Proxy state is explicit; render state crosses runtimes through sanitized request headers. */

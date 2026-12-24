@@ -1,6 +1,7 @@
 import "server-only";
 import {loadConfig,numberValue,stringValue} from "../config/env";
 import {PublicApiError} from "../api/client";
+import {publicReadCache} from "../api/public-read-cache";
 import {HOME_RESPONSE_MAX} from "./contracts.generated";
 import {validatePublicHome,type HomeExpected} from "./validate-public-home";
 export async function boundedHomeJson(response:Response,max=HOME_RESPONSE_MAX):Promise<unknown>{
@@ -9,8 +10,8 @@ export async function boundedHomeJson(response:Response,max=HOME_RESPONSE_MAX):P
  catch{throw new PublicApiError(503,"invalid_response");}finally{await reader.cancel().catch(()=>undefined);reader.releaseLock();}
 }
 export async function getPublicHome(expected:HomeExpected){
- const config=loadConfig(),started=performance.now(),query=new URLSearchParams({locale:expected.locale,revision:expected.policy.publicRevision,catalogue:expected.catalogue});
- const response=await fetch(stringValue(config,"BACKEND_URL").replace(/\/$/,"")+"/v1/public/home?"+query,{headers:{Accept:"application/json","X-Home-Projection-Contract":"1","X-Site-Language-Contract":"1","X-Site-Language-Revision":expected.policy.publicRevision,"X-Artwork-Address-Contract":"1","X-Page-SEO-Contract":"1","X-Footer-Location-Contract":"1","X-Team-Position-Contract":"1","X-Presentation-Animated-Webp":"1","X-Section-Image-Visibility-Contract":"1"},cache:"no-store",redirect:"error",signal:AbortSignal.timeout(numberValue(config,"PUBLIC_PAGE_REQUEST_TIMEOUT_MS"))});
+ const config=loadConfig(),query=new URLSearchParams({locale:expected.locale,revision:expected.policy.publicRevision,catalogue:expected.catalogue});
+ const response=await fetch(stringValue(config,"BACKEND_URL").replace(/\/$/,"")+"/v1/public/home?"+query,{headers:{Accept:"application/json","X-Home-Projection-Contract":"1","X-Site-Language-Contract":"1","X-Site-Language-Revision":expected.policy.publicRevision,"X-Artwork-Address-Contract":"1","X-Page-SEO-Contract":"1","X-Footer-Location-Contract":"1","X-Team-Position-Contract":"1","X-Presentation-Animated-Webp":"1","X-Section-Image-Visibility-Contract":"1"},...publicReadCache,redirect:"error",signal:AbortSignal.timeout(numberValue(config,"PUBLIC_PAGE_REQUEST_TIMEOUT_MS"))});
  const negotiated=response.headers.get("x-home-projection-contract")==="1";
  if(response.status!==200){
   const raw=negotiated?await boundedHomeJson(response,65536).catch(()=>null):null;if(!negotiated)await response.body?.cancel().catch(()=>undefined);
@@ -21,5 +22,5 @@ export async function getPublicHome(expected:HomeExpected){
  }
  if(!negotiated||response.headers.get("content-type")?.split(";")[0]!=="application/json"){await response.body?.cancel();throw new PublicApiError(503,"invalid_response");}
  const body=await boundedHomeJson(response);
- return validatePublicHome(body,expected,response.headers,performance.now()-started);
+ return validatePublicHome(body,expected);
 }

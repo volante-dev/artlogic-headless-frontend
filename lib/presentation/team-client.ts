@@ -2,11 +2,12 @@ import "server-only";
 import {cache} from "react";
 import {loadConfig,stringValue,numberValue} from "../config/env";
 import {validateTeamCapabilities,validateTeamProjection} from "./validate-team-response";
+import {publicReadCache} from "../api/public-read-cache";
 import type {PublicPresentation} from "./types";
 import type {TeamExtension} from "./team-types";
 export class TeamReleaseChanged extends Error {}
 export async function teamJson(path:string,headers:Record<string,string>={},signal?:AbortSignal){
- const config=loadConfig(),response=await fetch(stringValue(config,"BACKEND_URL").replace(/\/$/,"")+path,{headers:{Accept:"application/json","X-Team-Position-Contract":"1",...headers},cache:"no-store",redirect:"error",signal:signal?AbortSignal.any([signal,AbortSignal.timeout(Math.min(3000,numberValue(config,"PUBLIC_PAGE_REQUEST_TIMEOUT_MS")))]):AbortSignal.timeout(Math.min(3000,numberValue(config,"PUBLIC_PAGE_REQUEST_TIMEOUT_MS")))});
+ const config=loadConfig(),response=await fetch(stringValue(config,"BACKEND_URL").replace(/\/$/,"")+path,{headers:{Accept:"application/json","X-Team-Position-Contract":"1",...headers},...(path.startsWith("/v1/public/")?publicReadCache:{cache:"no-store" as const}),redirect:"error",signal:signal?AbortSignal.any([signal,AbortSignal.timeout(Math.min(3000,numberValue(config,"PUBLIC_PAGE_REQUEST_TIMEOUT_MS")))]):AbortSignal.timeout(Math.min(3000,numberValue(config,"PUBLIC_PAGE_REQUEST_TIMEOUT_MS")))});
  if(!response.ok){
   if(response.status===409&&path.startsWith("/v1/public/presentation/team?")){
    const reader=response.body?.getReader();let body="";

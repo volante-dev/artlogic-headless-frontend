@@ -17,7 +17,8 @@ import {hasRuntimeModule} from "../../lib/i18n/site-messages";
 import {hasAuthorizedInstagram} from "../instagram-strip/feed-state";
 export async function ContactPage({searchParams}:{searchParams?:Promise<{artwork?:string|string[];masterpiece?:string|string[]}>}={}){
  const config=loadConfig(),cutover=config.FORMS_ENABLED==="true"&&config.FORMS_CONTACT_CUTOVER==="true";
- const [configuration,site]=await Promise.all([cutover?Promise.resolve(null):readContactConfiguration(),loadSiteContent()]);let presentation;try{presentation=await loadPublicPresentation();}catch{/* The legacy path remains available only before cutover. */}
+ // Without a presentation, the legacy path remains available only before cutover.
+ const [configuration,site,published]=await Promise.all([cutover?Promise.resolve(null):readContactConfiguration(),loadSiteContent(),loadPublicPresentation().catch(()=>undefined)]);let presentation=published;
  const query=await(searchParams??Promise.resolve({artwork:undefined,masterpiece:undefined})),id=query.artwork,baseArtwork=typeof id==="string"?await readContactArtwork(id,site.locale,site.policy.defaultLocale,site.messages["artwork.untitled"]):null;
  let artwork:PublicContactArtwork|null=baseArtwork;
  const reference=query.masterpiece;let similarUnavailable=false;
