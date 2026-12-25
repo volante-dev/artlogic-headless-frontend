@@ -9,5 +9,6 @@ export function failureKind(error:unknown){
 export type PresentationReadEvent={readId:string;operation:'presentation'|'page-address';phase:'start'|'complete'|'fetch'|'http'|'body'|'json'|'validation';durationMs:number;timeoutMs:number;pageKey?:string;locale:string;renderId?:string;status?:number;apiRequestId?:string;apiEdgeId?:string;apiInstanceId?:string;apiInitializationId?:string;apiDataCache?:string;headersMs?:number;bodyMs?:number;jsonMs?:number;validationMs?:number;bytes?:number;errorType?:string;networkCode?:string};
 export function presentationReadLog(event:PresentationReadEvent){
  const data={event:'public_presentation_read',...event,durationMs:Math.max(0,Math.round(event.durationMs))};
- if(['start','complete'].includes(event.phase))console.info(JSON.stringify(data));else console.error(JSON.stringify(data));
+ // An unknown address is an ordinary 404, often a scanner, not a failure of the site.
+ if(['start','complete'].includes(event.phase)||event.operation==='page-address'&&event.phase==='http'&&event.status===404)console.info(JSON.stringify(data));else console.error(JSON.stringify(data));
 }

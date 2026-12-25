@@ -4,7 +4,7 @@ import {beforeEach,afterEach,it,expect,vi} from 'vitest';
 vi.mock('server-only',()=>({}));
 vi.mock('../../lib/config/env',()=>({loadConfig:()=>({BACKEND_URL:'https://api.test',PUBLIC_PAGE_REQUEST_TIMEOUT_MS:45000,SITE_PROFILE:'default'}),stringValue:(c:Record<string,string>,k:string)=>c[k],numberValue:(c:Record<string,number>,k:string)=>c[k]}));
 vi.mock('../../lib/presentation/validate-response',()=>({validatePublicPresentation:(value:unknown)=>{if(!(value as {valid?:boolean}).valid)throw Error('private body and credentials');return value;},validatePresentationAddress:(v:unknown)=>v}));
-import {getPublicGaleristPresentation,getPublicPresentation} from '../../lib/presentation/client';
+import {getPresentationAddress,getPublicGaleristPresentation,getPublicPresentation} from '../../lib/presentation/client';
 const artworkAddresses={schemaVersion:1,mode:'active',addressRevision:'1',contextRevision:'ctx.1',items:[]};
 let info:ReturnType<typeof vi.spyOn>,error:ReturnType<typeof vi.spyOn>;
 beforeEach(()=>{info=vi.spyOn(console,'info').mockImplementation(()=>{});error=vi.spyOn(console,'error').mockImplementation(()=>{});});
@@ -58,4 +58,12 @@ it('preserves the typed language conflict without starting a presentation retry'
   .mockResolvedValueOnce(Response.json({error:{code:'language_policy_changed'}},{status:409}));
  await expect(getPublicGaleristPresentation('fr','old-release','/lucas-ratton')).rejects.toMatchObject({status:409,code:'language_policy_changed'});
  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('records an unknown address as information and a refused one as an error',async()=>{
+ const fetch=vi.spyOn(globalThis,'fetch').mockResolvedValueOnce(new Response('{}',{status:404}));
+ await expect(getPresentationAddress('wordpress','fr')).rejects.toMatchObject({status:404});
+ expect(error).not.toHaveBeenCalled();expect(JSON.parse(String(info.mock.calls.at(-1)![0]))).toMatchObject({operation:'page-address',phase:'http',status:404});
+ fetch.mockResolvedValueOnce(new Response('{}',{status:503}));
+ await expect(getPresentationAddress('contact','fr')).rejects.toMatchObject({status:503});expect(error).toHaveBeenCalledTimes(1);
 });
