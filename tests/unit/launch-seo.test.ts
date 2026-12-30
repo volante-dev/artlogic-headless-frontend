@@ -9,6 +9,8 @@ import nextConfig from "../../next.config";
 import {artworkHistoryFallback} from "../../lib/seo/artwork-legacy-routing";
 
 const state=vi.hoisted(()=>({gallery:vi.fn(),editorial:vi.fn(),presentation:vi.fn(),linkInBio:vi.fn(),config:{SITE_ORIGIN:"https://canonical.example",EDITORIAL_ENABLED:"true",LINK_IN_BIO_ENABLED:"false"}}));
+const editorialSections=vi.hoisted(()=>vi.fn());
+vi.mock("../../lib/navigation/editorial-sections",()=>({getEditorialSections:editorialSections}));
 const policy={defaultLocale:"fr",locales:[{code:"fr",label:"Français"},{code:"en",label:"English"}]};
 vi.mock("next/server",()=>({connection:async()=>{}}));
 vi.mock("../../lib/config/env",()=>({loadConfig:()=>state.config,stringValue:(c:Record<string,string>,k:string)=>c[k],configuredLocalePolicy:()=>policy}));
@@ -22,6 +24,7 @@ import sitemap from "../../app/sitemap";
 
 beforeEach(()=>{
  vi.clearAllMocks();state.config.LINK_IN_BIO_ENABLED="false";state.linkInBio.mockResolvedValue({schemaVersion:1,supported:true,enabled:true,published:true,routeClaimed:true,locales:["fr","en"]});
+ editorialSections.mockResolvedValue({news:true,exhibitions:true,publications:true});
  state.presentation.mockResolvedValue({releaseId:"published-release",pageIdentity:{alternatePaths:{fr:"/lucas-ratton",en:"/en/lucas-ratton"}}});
  state.gallery.mockImplementation(async({page}:{page:number})=>({items:[{id:"11111111-1111-4111-8111-111111111111",publicAddress:publishedArtworkAddress("11111111-1111-4111-8111-111111111111",page===1?"published-one":"published-two")}],page,pageSize:100,pageCount:2,totalItems:101,catalogRevision:9}));
  state.editorial.mockImplementation(async(kind:string,locale:string)=>({items:[{canonicalPath:(locale==="en"?"/en":"")+"/"+({publication:"publications",news:"news",exhibition:"exhibitions"}[kind])+"/published-article"}],pageSize:48,total:1,catalogRevision:"17"}));
@@ -71,6 +74,18 @@ it("includes every published artwork page, legal pages and articles in each publ
 it("fails instead of advertising a silently truncated or inconsistent catalogue",async()=>{
  state.gallery.mockRejectedValueOnce(new Error("catalog_changed"));
  await expect(sitemap()).rejects.toThrow("catalog_changed");
+});
+
+it("removes disabled editorial lists and keeps published article addresses in each language",async()=>{
+ editorialSections.mockResolvedValue({news:false,exhibitions:true,publications:false});
+ const urls=(await sitemap()).map(item=>item.url);
+ for(const prefix of ["","/en"]){
+  expect(urls).not.toContain("https://canonical.example"+prefix+"/publications");
+  expect(urls).not.toContain("https://canonical.example"+prefix+"/news");
+  expect(urls).toContain("https://canonical.example"+prefix+"/publications/published-article");
+  expect(urls).toContain("https://canonical.example"+prefix+"/news/published-article");
+  expect(urls).toContain("https://canonical.example"+prefix+"/exhibitions");
+ }
 });
 
 it("advertises Link in bio only when its frontend flag, publication and route are active",async()=>{

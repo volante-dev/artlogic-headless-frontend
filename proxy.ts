@@ -1,3 +1,4 @@
+import {isEditorialSection} from "./lib/editorial/article-kind";
 import {logArtworkRequest} from "./lib/artworks/artwork-document-diagnostics";
 import {ARTWORK_ROUTING_CONTEXT,ARTWORK_ROUTING_ID,ARTWORK_ROUTING_PATH,currentArtworkRequestContext,newArtworkRequestContext,setArtworkRequestContext,stripArtworkRequestContext,withArtworkRequestContext} from "./lib/artworks/artwork-document-request";
 import {ARTWORK_TRACE_HEADER,artworkFetchSignal} from "./lib/artworks/artwork-document-budget";
@@ -68,6 +69,15 @@ async function routePublicRequest(request:NextRequest,context:Headers,policy:Rou
   const pathname=request.nextUrl.pathname;let route=classifyRoute(pathname,policy);
   const publicQuery=new URLSearchParams(request.nextUrl.searchParams);publicQuery.delete("_rsc");
   context.set("x-site-locale",route.locale);context.set("x-site-path",route.logicalPath);context.set("x-site-section",route.section??"");context.set("x-site-query",preservedQuery(route,publicQuery));
+  const section=route.section;
+  if(route.kind==="section"&&section&&isEditorialSection(section)){
+    const {getEditorialSections}=await import("./lib/navigation/editorial-sections");
+    if(!(await getEditorialSections())[section]){
+      context.set("x-site-error","page");context.set("x-site-page-status","404");
+      if(request.headers.get("rsc")==="1")return NextResponse.json({error:{code:"not_found"}},{status:404,headers:privateHeaders});
+      return NextResponse.rewrite(new URL("/_not-found",request.url),{status:404,headers:privateHeaders,request:{headers:context}});
+    }
+  }
   if((route.kind==='masterpieces'||route.kind==='masterpiece')&&loadConfig().MASTERPIECES_RENDER_ENABLED!=='true'){
     return NextResponse.rewrite(new URL('/_not-found',request.url),{status:404,headers:{...privateHeaders,'X-Robots-Tag':'noindex, nofollow'},request:{headers:context}});
   }
